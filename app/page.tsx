@@ -5,16 +5,19 @@ import Link from 'next/link';
 
 export default function HomePage() {
   const [modoCalma, setModoCalma] = useState(false);
-  const [menuAbierto, setMenuAbierto] = useState(false);
 
   return (
-    <main className={`min-h-screen transition-colors duration-300 ${modoCalma ? 'bg-[#FAF8F5] text-[#2C3E35]' : 'bg-slate-900 text-white'}`}>
+    <main className={`min-h-screen transition-colors duration-300 ${modoCalma ? 'bg-[#FAF8F5] text-[#2C3E35]' : 'bg-[#0F172A] text-white'}`}>
       {/* Header Principal */}
-      <header className="max-w-7xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/50 relative">
-        <div className="flex items-center gap-3">
-          <img src="/LOGO_asl.png" alt="ASL Ideas SpA Logo" className="w-12 h-12 object-contain" />
+      <header className="max-w-7xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#2D6A4F]/30">
+        <div className="flex items-center gap-4">
+          <img
+            src="/logo-asl.png.png"
+            alt="Logo ASL Ideas SpA"
+            className="w-16 h-16 object-contain rounded-2xl bg-white p-1.5 shadow-lg border-2 border-[#B08D4B]/40"
+          />
           <div>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-emerald-400">
+            <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#2D6A4F] dark:text-[#84A59D]">
               ASL Ideas SpA
             </h1>
             <p className="text-xs text-slate-300">
@@ -24,56 +27,16 @@ export default function HomePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Menu Desplegable de 3 Lineas */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuAbierto(!menuAbierto)}
-              className="px-3 py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition flex items-center gap-2"
-              aria-label="Abrir Menu de Navegacion"
-            >
-              <div className="space-y-1">
-                <span className="block w-4 h-0.5 bg-slate-200"></span>
-                <span className="block w-4 h-0.5 bg-slate-200"></span>
-                <span className="block w-4 h-0.5 bg-slate-200"></span>
-              </div>
-              <span>Menu</span>
-            </button>
-
-            {menuAbierto && (
-              <div className="absolute right-0 mt-2 w-64 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-4 z-50 text-xs space-y-3">
-                <div className="font-bold text-emerald-400 pb-1 border-b border-slate-700">Navegacion & Oficinas</div>
-                <ul className="space-y-2 text-slate-200">
-                  <li><Link href="#oficinas" onClick={() => setMenuAbierto(false)} className="hover:text-emerald-400 block py-1">Salas & Vitrinas Virtuales</Link></li>
-                  <li><Link href="/sala-virtual" onClick={() => setMenuAbierto(false)} className="hover:text-emerald-400 block py-1">Agendar Cita B2B</Link></li>
-                </ul>
-                <div className="font-bold text-emerald-400 pt-2 pb-1 border-b border-slate-700">Redes Sociales Oficiales</div>
-                <div className="grid grid-cols-2 gap-2 text-slate-300">
-                  <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-emerald-400">LinkedIn</a>
-                  <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-emerald-400">Instagram</a>
-                  <a href="https://tiktok.com" target="_blank" rel="noreferrer" className="hover:text-emerald-400">TikTok</a>
-                  <a href="https://youtube.com" target="_blank" rel="noreferrer" className="hover:text-emerald-400">YouTube</a>
-                  <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-emerald-400">Facebook</a>
-                </div>
-                <div className="font-bold text-emerald-400 pt-2 pb-1 border-b border-slate-700">Contacto Directo</div>
-                <div className="text-slate-300 space-y-1">
-                  <p>Fono: +56 9 8330 2145</p>
-                  <p>Correo: contacto@aslideas.cl</p>
-                </div>
-              </div>
-            )}
-          </div>
-
           <button
             type="button"
             onClick={() => setModoCalma(!modoCalma)}
-            className="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+            className="px-4 py-2 text-xs font-bold rounded-xl bg-[#1B4D3E] text-white border border-[#B08D4B]/40 hover:bg-[#2D6A4F] transition shadow-sm"
           >
             {modoCalma ? 'Modo Calma Activo (TEA)' : 'Activar Modo Calma (TEA)'}
           </button>
           <Link
             href="/sala-virtual"
-            className="px-4 py-2 text-xs font-bold rounded-xl bg-[#52796F] text-white hover:bg-[#1B4D3E] transition shadow-md block"
+            className="px-4 py-2 text-xs font-bold rounded-xl bg-[#E8829C] text-white hover:bg-[#d66d87] transition shadow-md block"
           >
             Sala Virtual B2B
           </Link>
@@ -82,138 +45,273 @@ export default function HomePage() {
 
       {/* Banner Propuesta de Valor */}
       <section className="max-w-7xl mx-auto px-4 py-10 text-center space-y-4">
-        <span className="bg-[#52796F]/20 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider">
-          Desarrollo de Apps & Vitrinas Virtuales
+        <span className="bg-[#E8829C]/20 text-[#E8829C] border border-[#E8829C]/40 text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider inline-block">
+          Plataforma Visual & Soluciones Accesibles para PYMEs
         </span>
         <h2 className="text-2xl md:text-4xl font-black text-white max-w-4xl mx-auto leading-tight">
-          Diseño y Vitrinas Virtuales para PYMEs & Soluciones Tecnologicas Accesibles
+          Diseño y Vitrinas Virtuales para PYMEs y Comercios Asociados
         </h2>
         <p className="text-sm md:text-base text-slate-300 max-w-3xl mx-auto leading-relaxed">
-          Diseñamos y desarrollamos soluciones tecnologicas amables e interfaces visuales a medida para potenciar emprendedores, PYMEs y comercios en cualquier area del mercado. ASL Ideas SpA Casa Matriz combina diseño grafico de alta sensibilidad visual con ingenieria de software accesible, adaptada para personas neurodivergentes y neurotipicas.
+          Diseñamos y desarrollamos soluciones tecnológicas amables e interfaces visuales a medida para potenciar emprendedores, PYMEs y comercios en cualquier área del mercado. ASL Ideas SpA combina diseño gráfico de alta sensibilidad visual con ingeniería de software accesible, adaptada para personas neurodivergentes y neurotípicas.
         </p>
       </section>
 
-      {/* Secciones de las 4 Oficinas Virtuales */}
-      <section id="oficinas" className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* Secciones de las 4 Oficinas Virtuales Principales */}
+      <section className="max-w-7xl mx-auto px-4 pb-12 grid grid-cols-1 md:grid-cols-2 gap-8">
         
-        {/* OFICINA 01: ASL IDEAS SPA (Casa Matriz & Alianzas B2B) */}
-        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
+        {/* OFICINA 01: ASL IDEAS SPA (Casa Matriz) */}
+        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#1B4D3E]/60 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 01
-              </span>
-              <span className="text-xs text-emerald-400 font-bold">Casa Matriz & Alianzas B2B</span>
+              <div className="flex items-center gap-3">
+                <img src="/logo-asl.png.png" alt="Logo ASL Ideas" className="w-12 h-12 object-contain rounded-xl bg-white p-1 shadow-md border border-slate-600" />
+                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  Oficina 01
+                </span>
+              </div>
+              <span className="text-xs text-[#B08D4B] font-bold">Casa Matriz & Desarrollo PYME</span>
             </div>
             <h3 className="text-xl font-extrabold text-white">
-              ASL Ideas SpA — Desarrollo de Apps & Vitrinas Virtuales
+              ASL Ideas SpA — Casa Matriz & Vitrinas Virtuales
             </h3>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              <strong>Quienes Somos:</strong> Fundados por una Diseñadora Grafica con neurodivergencia (TEA 1 / TDAH), creamos interfaces amables que eliminan la sobrecarga sensorial y potencian las ventas y la presencia digital de comercios y emprendimientos.
+              <strong>Quiénes Somos:</strong> Fundados por una Diseñadora Gráfica con neurodivergencia (TEA 1 / TDAH), creamos desarrollo de software, plataformas visuales y soluciones accesibles para comercios e instituciones.
             </p>
             <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
-              <h4 className="font-bold text-emerald-400">Servicios Destacados:</h4>
+              <h4 className="font-bold text-[#E8829C]">Servicios & Desarrollo a la Medida:</h4>
               <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li>Diseño de Vitrinas Virtuales a medida para comercio asociado.</li>
-                <li>Desarrollo de Aplicaciones Web amables e intuitivas.</li>
-                <li>Asesoria y prototipado visual adaptado para neurodivergencias.</li>
+                <li><strong>Vitrinas Virtuales:</strong> Plataformas interactivas para exhibición y venta de productos.</li>
+                <li><strong>Diseño Accesible:</strong> Interfaces sin sobrecarga sensorial para público diverso.</li>
+                <li><strong>Integración B2B:</strong> Redes comerciales y herramientas de agendamiento.</li>
               </ul>
             </div>
           </div>
           <Link
             href="/sala-virtual?app=ASL%20Ideas%20SpA"
-            className="w-full py-3 bg-[#52796F] hover:bg-[#1B4D3E] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block"
+            className="w-full py-3 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block border border-[#B08D4B]/30"
           >
-            Ingresar a Casa Matriz B2B
+            Ingresar a Casa Matriz & Red B2B
           </Link>
         </div>
 
-        {/* OFICINA 02: LAWENMOLL */}
-        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
+        {/* OFICINA 02: LAWENMOLL (Servicios Integrativos & Comercio) */}
+        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#1B4D3E]/60 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 02
-              </span>
-              <span className="text-xs text-emerald-400 font-bold">Plataforma Visual B2B</span>
+              <div className="flex items-center gap-3">
+                <img src="/logo-lawenmoll.jpg.png" alt="Logo LAWENMOLL" className="w-12 h-12 object-contain rounded-xl bg-white p-1 shadow-md border border-slate-600" />
+                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  Oficina 02
+                </span>
+              </div>
+              <span className="text-xs text-[#B08D4B] font-bold">Gestión Visual & Integración</span>
             </div>
             <h3 className="text-xl font-extrabold text-white">
-              LAWENMOLL — Gestion Visual de Servicios & Alianzas
+              LAWENMOLL — Vitrina de Servicios & Plataforma B2B
             </h3>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Plataforma visual e interfaz accesible diseñada para gestionar vitrinas de servicios, integracion comercial y catalogos digitales interactivos para PYMEs.
+              Plataforma visual e interfaz accesible diseñada para gestionar vitrinas de servicios, formularios interactivos y agendamiento para profesionales e instituciones.
             </p>
             <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
-              <h4 className="font-bold text-emerald-400">Modulos de Integracion:</h4>
+              <h4 className="font-bold text-[#E8829C]">Características Principales:</h4>
               <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li>Catalogos digitales accesibles y amables.</li>
-                <li>Integracion de vitrinas de servicios B2B.</li>
-                <li>Agendamiento y gestion de citas comerciales.</li>
+                <li>Catálogos interactivos con gestión visual avanzada.</li>
+                <li>Agendamiento y salas de reunión B2B amables.</li>
+                <li>Fichas digitales estructuradas y personalizables.</li>
               </ul>
             </div>
           </div>
           <Link
             href="/sala-virtual?app=LAWENMOLL"
-            className="w-full py-3 bg-[#52796F] hover:bg-[#1B4D3E] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block"
+            className="w-full py-3 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block border border-[#B08D4B]/30"
           >
             Ingresar a LAWENMOLL
           </Link>
         </div>
 
-        {/* OFICINA 03: WELLNESS WEB APP (En Construcción) */}
-        <div className="bg-slate-800/50 p-6 rounded-3xl border-2 border-slate-700/50 shadow-xl flex flex-col justify-between space-y-5 opacity-90">
+        {/* OFICINA 03: WELLNESS WEB APP (En Desarrollo) */}
+        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-amber-500/40 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="bg-amber-600/30 text-amber-300 border border-amber-500/40 text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                En Construccion - Proximamente
-              </span>
-              <span className="text-xs text-amber-300 font-bold">Oficina 03</span>
+              <div className="flex items-center gap-3">
+                <img src="/logo-wellness.jpg.jpg" alt="Logo Wellness Web App" className="w-12 h-12 object-contain rounded-xl bg-white p-1 shadow-md border border-slate-600" />
+                <span className="bg-amber-600 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  En Desarrollo
+                </span>
+              </div>
+              <span className="text-xs text-amber-400 font-bold">Próximamente</span>
             </div>
-            <h3 className="text-xl font-extrabold text-slate-200">
-              Wellness Web App — Vitrina Interactiva
+            <h3 className="text-xl font-extrabold text-white">
+              Wellness Web App — Movimiento Adaptado & Gastronomía Consciente
             </h3>
-            <p className="text-xs md:text-sm text-slate-400 leading-relaxed">
-              Espacio visual en desarrollo para la conexion de emprendimientos del area del movimiento adaptado, estilo de vida y contenidos interactivos.
+            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
+              Espacio visual e interactivo en desarrollo para conectar movimiento, cocina saludable y pausas activas para comercios y usuarios.
             </p>
-            <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 text-xs text-slate-400 space-y-1">
-              <p>Modulo proximo a ser liberado para la red de comercios asociados.</p>
+            <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
+              <h4 className="font-bold text-amber-400">En Desarrollo:</h4>
+              <ul className="space-y-1 text-slate-300 list-disc list-inside">
+                <li>Plataforma en proceso de diseño visual y maquetación.</li>
+                <li>Integración de vitrinas de profesores y especialistas.</li>
+                <li>Módulos de pausas activas para entornos laborales.</li>
+              </ul>
             </div>
           </div>
           <button
+            type="button"
             disabled
-            className="w-full py-3 bg-slate-700 text-slate-400 font-bold text-xs rounded-xl cursor-not-allowed text-center block"
+            className="w-full py-3 bg-slate-700 text-slate-400 font-bold text-xs rounded-xl cursor-not-allowed text-center shadow block border border-slate-600"
           >
-            En Construccion
+            En Desarrollo — Próximamente
           </button>
         </div>
 
-        {/* OFICINA 04: BIENESTAR (En Construcción) */}
-        <div className="bg-slate-800/50 p-6 rounded-3xl border-2 border-slate-700/50 shadow-xl flex flex-col justify-between space-y-5 opacity-90">
+        {/* OFICINA 04: BIENESTAR (En Desarrollo) */}
+        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-amber-500/40 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="bg-amber-600/30 text-amber-300 border border-amber-500/40 text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                En Construccion - Proximamente
-              </span>
-              <span className="text-xs text-amber-300 font-bold">Oficina 04</span>
+              <div className="flex items-center gap-3">
+                <img src="/logo-bienestar.png.png" alt="Logo Bienestar" className="w-12 h-12 object-contain rounded-xl bg-white p-1 shadow-md border border-slate-600" />
+                <span className="bg-amber-600 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  En Desarrollo
+                </span>
+              </div>
+              <span className="text-xs text-amber-400 font-bold">Próximamente</span>
             </div>
-            <h3 className="text-xl font-extrabold text-slate-200">
-              Bienestar — Marketplace & Messaging App
+            <h3 className="text-xl font-extrabold text-white">
+              Bienestar — App de Mensajería & Shopping PYME
             </h3>
-            <p className="text-xs md:text-sm text-slate-400 leading-relaxed">
-              App interactiva de comunicacion, recomendacion de PYMEs y vitrina comercial para visibilizar emprendimientos de la red.
+            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
+              App interactiva de comunicación, hábitos y marketplace para conectar usuarios con comercios asociados y PYMEs locales.
             </p>
-            <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 text-xs text-slate-400 space-y-1">
-              <p>Modulo proximo a ser liberado para la comunidad de usuarios y negocios.</p>
+            <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
+              <h4 className="font-bold text-amber-400">En Desarrollo:</h4>
+              <ul className="space-y-1 text-slate-300 list-disc list-inside">
+                <li>Marketplace e integración comercial PYME.</li>
+                <li>Módulos de comunicación y recordatorios.</li>
+                <li>Canal directo para emprendedores y clientes.</li>
+              </ul>
             </div>
           </div>
           <button
+            type="button"
             disabled
-            className="w-full py-3 bg-slate-700 text-slate-400 font-bold text-xs rounded-xl cursor-not-allowed text-center block"
+            className="w-full py-3 bg-slate-700 text-slate-400 font-bold text-xs rounded-xl cursor-not-allowed text-center shadow block border border-slate-600"
           >
-            En Construccion
+            En Desarrollo — Próximamente
           </button>
         </div>
 
+      </section>
+
+      {/* Sección Adicional: Más Aplicaciones & Ecosistema de Vitrinas PYME */}
+      <section className="max-w-7xl mx-auto px-4 pb-16 space-y-6">
+        <div className="text-center space-y-2 border-t border-slate-800 pt-10">
+          <span className="bg-[#1B4D3E]/40 text-[#84A59D] border border-[#2D6A4F]/50 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider inline-block">
+            Nuevas Plataformas & Aplicaciones PYME
+          </span>
+          <h3 className="text-2xl md:text-3xl font-black text-white">
+            Más Aplicaciones en Desarrollo & Vitrinas Asociadas
+          </h3>
+          <p className="text-xs md:text-sm text-slate-300 max-w-2xl mx-auto">
+            Expandimos el ecosistema con nuevas vitrinas digitales e interfaces adaptadas para comunidades, comercios y emprendimientos temáticos.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          {/* App 01: P@pitos luchones */}
+          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 hover:border-[#E8829C]/50 transition flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold bg-amber-600 text-white px-2.5 py-0.5 rounded-full uppercase">
+                  En Desarrollo
+                </span>
+                <span className="text-[10px] text-slate-400 font-medium">Comunidad PYME</span>
+              </div>
+              <h4 className="text-lg font-bold text-white">P@pitos Luchones</h4>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Plataforma y vitrina virtual para emprendedores, padres trabajadores y comercios familiares independientes.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled
+              className="w-full py-2 bg-slate-700 text-slate-400 text-xs font-bold rounded-lg cursor-not-allowed"
+            >
+              Próximamente
+            </button>
+          </div>
+
+          {/* App 02: Nvikingos */}
+          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 hover:border-[#E8829C]/50 transition flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold bg-amber-600 text-white px-2.5 py-0.5 rounded-full uppercase">
+                  En Desarrollo
+                </span>
+                <span className="text-[10px] text-slate-400 font-medium">Tienda & Marca</span>
+              </div>
+              <h4 className="text-lg font-bold text-white">Nvikingos</h4>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Vitrina interactiva y catálogo comercial enfocado en productos temáticos, diseño e identidad artesanal.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled
+              className="w-full py-2 bg-slate-700 text-slate-400 text-xs font-bold rounded-lg cursor-not-allowed"
+            >
+              Próximamente
+            </button>
+          </div>
+
+          {/* App 03: solos trueques */}
+          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 hover:border-[#E8829C]/50 transition flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold bg-amber-600 text-white px-2.5 py-0.5 rounded-full uppercase">
+                  En Desarrollo
+                </span>
+                <span className="text-[10px] text-slate-400 font-medium">Intercambio B2B</span>
+              </div>
+              <h4 className="text-lg font-bold text-white">Solos Trueques</h4>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Plataforma colaborativa de economía circular y trueque directo de bienes y servicios entre PYMEs.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled
+              className="w-full py-2 bg-slate-700 text-slate-400 text-xs font-bold rounded-lg cursor-not-allowed"
+            >
+              Próximamente
+            </button>
+          </div>
+
+          {/* App 04: todo aventura */}
+          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 hover:border-[#E8829C]/50 transition flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold bg-amber-600 text-white px-2.5 py-0.5 rounded-full uppercase">
+                  En Desarrollo
+                </span>
+                <span className="text-[10px] text-slate-400 font-medium">Turismo & Recreación</span>
+              </div>
+              <h4 className="text-lg font-bold text-white">Todo Aventura</h4>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Vitrina digital para tour operadores, actividades al aire libre y servicios de entretenimiento accesible.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled
+              className="w-full py-2 bg-slate-700 text-slate-400 text-xs font-bold rounded-lg cursor-not-allowed"
+            >
+              Próximamente
+            </button>
+          </div>
+
+        </div>
       </section>
     </main>
   );
