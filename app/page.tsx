@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 
-// Tipos explícitos de TypeScript
 interface PortalOficina {
   id: string;
   nombre: string;
@@ -65,66 +64,67 @@ export default function HomePage() {
     },
     {
       id: 'bienestar-comunidad',
-      nombre: 'Bienestar / Sabiduría Ancestral',
-      subtitulo: 'Fitoterapia Nativa y Comunidad Inclusiva',
+      nombre: 'Sabiduría Ancestral / Bienestar',
+      subtitulo: 'Comunidad Inclusiva y Fitoterapia Nativa',
       logo: '/logo-bienestar.png.png',
       oficinaNum: 'Oficina Virtual 04',
-      leyes: ['Fitoterapia Nativa', 'Comercio Justo PYME'],
-      descripcionCorta: 'Red de apoyo comunitario, fitoterapia nativa y herramientas de pausa mental.',
-      descripcionLarga: 'Comunidad dedicada a la educación en medicina natural, botiquín ancestral y comercio justo para artesanos y productores locales. Incluye módulos de descanso (Módulo Morfeo).',
-      serviciosClave: ['Catálogo de Fitoterapia Nativa', 'Módulo Morfeo (Descanso Guíado)', 'Red Comunitaria PYME'],
-      beneficios: ['Conexión con botánica local', 'Espacio seguro e inclusivo', 'Fomento del comercio local'],
+      leyes: ['Fitoterapia Nativa', 'Red de Apoyo PYME'],
+      descripcionCorta: 'Comunidad interactiva de descanso, botiquín natural y vitrina de comercio justo.',
+      descripcionLarga: 'Espacio comunitario de contención y descanso con el Módulo Morfeo, guía de fitoterapia nativa chilena y vitrina interactiva para emprendedores de productos saludables.',
+      serviciosClave: ['Módulo Morfeo (Higiene del Sueño)', 'Guía de Plantas Medicinales', 'Vitrina de Comercio Justo'],
+      beneficios: ['Mejora comprobada del descanso', 'Conexión con la sabiduria ancestral', 'Apoyo directo a pequeños productores'],
       enConstruccion: true,
     },
   ];
 
-  // Función helper con tipos explícitos para id y mode para evitar errores TS7006
+  const alianzasPyme = [
+    { nombre: 'P@pitos Luchones', rubro: 'Comunidad & Crianza Respetuosa', descripcion: 'Espacio de orientación familiar y apoyo mutuo.' },
+    { nombre: 'Nvikingos', rubro: 'Gastronomía & Nutrición Proteica', descripcion: 'Alimentación saludable y consciente para deportistas.' },
+    { nombre: 'Solos Trueques', rubro: 'Economía Circular & Sustentabilidad', descripcion: 'Plataforma de intercambio justo de bienes y servicios.' },
+    { nombre: 'Todo Aventura', rubro: 'Turismo Inclusivo & Naturaleza', descripcion: 'Rutas accesibles para personas neurodivergentes.' },
+  ];
+
   const obtenerEnlacePortal = (id: string, mode: 'oficina' | 'agendar' = 'oficina'): string => {
-    const portal = portales.find((p: PortalOficina) => p.id === id);
+    const portal = portales.find((p) => p.id === id);
     const nombreApp = portal ? portal.nombre : 'ASL Ideas SpA';
     const logoApp = portal ? portal.logo : '/logo-asl.png.png';
-    const query = `app=${encodeURIComponent(nombreApp)}&logo=${encodeURIComponent(logoApp)}`;
-    
+
     if (mode === 'agendar') {
-      return `/sala-virtual?${query}&tab=agendar`;
+      return `/contacto?asunto=Reunión B2B - ${encodeURIComponent(nombreApp)}`;
     }
-    return `/sala-virtual?${query}`;
+    return `/sala-virtual?app=${encodeURIComponent(nombreApp)}&logo=${encodeURIComponent(logoApp)}`;
   };
 
   return (
-    <main className={`min-h-screen transition-colors duration-300 ${modoCalma ? 'bg-[#E6E7D5] text-[#2C3E35]' : 'bg-[#121E19] text-white'}`}>
+    <main className={`min-h-screen transition-colors duration-300 font-sans ${modoCalma ? 'bg-[#FAF8F5] text-[#2C3E35]' : 'bg-[#121E19] text-white'}`}>
       
-      {/* Header Principal Responsivo */}
-      <header className={`border-b transition-colors ${modoCalma ? 'bg-[#FAF8F5]/90 border-[#97A884]/40' : 'bg-[#1A2822]/90 border-[#2D6A4F]/40'}`}>
+      {/* BARRA SUPERIOR ESTRUCTURADA */}
+      <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors ${modoCalma ? 'bg-[#FAF8F5]/95 border-[#97A884]/30' : 'bg-[#1A2822]/95 border-[#2D6A4F]/40'}`}>
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
           
-          {/* Logo Corporativo e Identidad */}
+          {/* LOGO INSTITUCIONAL DE CABECERA (1.3 cm = 52px) */}
           <div className="flex items-center gap-3">
-            <div className="w-[52px] h-[52px] rounded-2xl bg-white p-1 shadow-md border border-[#E6C693] flex items-center justify-center">
-              <img 
-                src="/logo-asl.png.png" 
-                alt="Logo ASL Ideas SpA" 
-                className="w-full h-full object-contain" 
-              />
-            </div>
+            <img 
+              src="/logo-asl.png.png" 
+              alt="Logo ASL Ideas SpA" 
+              className="w-[52px] h-[52px] object-contain rounded-2xl bg-white p-1 shadow-md border border-[#E8829C]/40" 
+            />
             <div>
               <h1 className={`text-xl md:text-2xl font-black tracking-tight ${modoCalma ? 'text-[#1B4D3E]' : 'text-[#E8829C]'}`}>
                 ASL Ideas SpA
               </h1>
-              <p className={`text-xs font-bold ${modoCalma ? 'text-[#52796F]' : 'text-slate-300'}`}>
+              <p className={`text-xs font-medium ${modoCalma ? 'text-[#52796F]' : 'text-slate-300'}`}>
                 Visualización, Diseño & Desarrollo de Aplicaciones a Medida
               </p>
             </div>
           </div>
 
-          {/* Menú de Botones y Accesibilidad */}
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            
-            {/* Botón Modo Calma TEA */}
+          {/* BOTONES PRINCIPALES Y NAVEGACIÓN */}
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-3">
             <button
               type="button"
               onClick={() => setModoCalma(!modoCalma)}
-              className={`px-4 py-2 text-xs font-extrabold rounded-xl border transition shadow-sm ${
+              className={`px-4 py-2 text-xs font-bold rounded-xl border transition shadow-sm ${
                 modoCalma 
                   ? 'bg-[#CDD6A9] text-[#1B4D3E] border-[#97A884] hover:bg-[#b8c292]' 
                   : 'bg-[#1A2822] text-[#FFE29A] border-[#2D6A4F] hover:bg-[#253A30]'
@@ -133,7 +133,7 @@ export default function HomePage() {
               {modoCalma ? '🌿 Modo Calma Activo (TEA)' : 'Activar Modo Calma (TEA)'}
             </button>
 
-            {/* Menú Desplegable Ingresar a Sala */}
+            {/* DROPDOWN SALAS VIRTUALES */}
             <div className="relative">
               <button
                 type="button"
@@ -141,7 +141,7 @@ export default function HomePage() {
                   setDropdownSalasOpen(!dropdownSalasOpen);
                   setDropdownCitasOpen(false);
                 }}
-                className={`px-4 py-2 text-xs font-black rounded-xl border transition shadow-sm flex items-center gap-1.5 ${
+                className={`px-4 py-2 text-xs font-extrabold rounded-xl border transition shadow-md flex items-center gap-1.5 ${
                   modoCalma 
                     ? 'bg-[#1B4D3E] text-white border-[#1B4D3E] hover:bg-[#2D6A4F]' 
                     : 'bg-[#E8829C] text-slate-900 border-[#E8829C] hover:bg-[#d8708c]'
@@ -151,26 +151,24 @@ export default function HomePage() {
               </button>
 
               {dropdownSalasOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#97A884]/40 py-2 z-50">
-                  <div className="px-4 py-1.5 text-[10px] font-black text-[#52796F] uppercase border-b border-slate-100">
-                    Seleccionar Oficina Virtual
-                  </div>
-                  {portales.map((portal: PortalOficina) => (
+                <div className={`absolute right-0 mt-2 w-64 rounded-2xl border shadow-xl py-2 z-50 ${modoCalma ? 'bg-white border-[#97A884]/60 text-[#2C3E35]' : 'bg-[#1A2822] border-[#2D6A4F] text-white'}`}>
+                  {portales.map((portal) => (
                     <Link
-                      key={portal.id}
+                      key={`sala-${portal.id}`}
                       href={obtenerEnlacePortal(portal.id, 'oficina')}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#2C3E35] hover:bg-[#FAF8F5] transition border-b border-slate-50 last:border-0"
                       onClick={() => setDropdownSalasOpen(false)}
+                      className={`block px-4 py-2.5 text-xs font-semibold transition border-b last:border-b-0 ${
+                        modoCalma ? 'hover:bg-[#FAF8F5] text-[#1B4D3E] border-slate-100' : 'hover:bg-[#121E19] text-slate-200 border-slate-800'
+                      }`}
                     >
-                      <img src={portal.logo} alt={portal.nombre} className="w-5 h-5 object-contain rounded-full bg-slate-100" />
-                      <span className="font-bold">{portal.nombre}</span>
+                      {portal.nombre}
                     </Link>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Menú Desplegable Agendar Reuniones */}
+            {/* DROPDOWN CITAS B2B */}
             <div className="relative">
               <button
                 type="button"
@@ -178,36 +176,33 @@ export default function HomePage() {
                   setDropdownCitasOpen(!dropdownCitasOpen);
                   setDropdownSalasOpen(false);
                 }}
-                className={`px-4 py-2 text-xs font-black rounded-xl border transition shadow-sm flex items-center gap-1.5 ${
+                className={`px-4 py-2 text-xs font-extrabold rounded-xl border transition shadow-md flex items-center gap-1.5 ${
                   modoCalma 
                     ? 'bg-[#DC8D6C] text-white border-[#DC8D6C] hover:bg-[#c97b5a]' 
                     : 'bg-[#2D6A4F] text-white border-[#2D6A4F] hover:bg-[#255740]'
                 }`}
               >
-                Agenda de Reuniones ▾
+                Agenda B2B ▾
               </button>
 
               {dropdownCitasOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#97A884]/40 py-2 z-50">
-                  <div className="px-4 py-1.5 text-[10px] font-black text-[#52796F] uppercase border-b border-slate-100">
-                    Agendar Cita B2B / Consultoría
-                  </div>
-                  {portales.map((portal: PortalOficina) => (
+                <div className={`absolute right-0 mt-2 w-64 rounded-2xl border shadow-xl py-2 z-50 ${modoCalma ? 'bg-white border-[#97A884]/60 text-[#2C3E35]' : 'bg-[#1A2822] border-[#2D6A4F] text-white'}`}>
+                  {portales.map((portal) => (
                     <Link
-                      key={`agenda-${portal.id}`}
+                      key={`cita-${portal.id}`}
                       href={obtenerEnlacePortal(portal.id, 'agendar')}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#2C3E35] hover:bg-[#FAF8F5] transition border-b border-slate-50 last:border-0"
                       onClick={() => setDropdownCitasOpen(false)}
+                      className={`block px-4 py-2.5 text-xs font-semibold transition border-b last:border-b-0 ${
+                        modoCalma ? 'hover:bg-[#FAF8F5] text-[#1B4D3E] border-slate-100' : 'hover:bg-[#121E19] text-slate-200 border-slate-800'
+                      }`}
                     >
-                      <img src={portal.logo} alt={portal.nombre} className="w-5 h-5 object-contain rounded-full bg-slate-100" />
-                      <span className="font-bold">{portal.nombre}</span>
+                      Reunión con {portal.nombre}
                     </Link>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Enlace Administración */}
             <Link
               href="/admin"
               className={`px-3 py-2 text-xs font-bold rounded-xl border transition ${
@@ -216,16 +211,15 @@ export default function HomePage() {
                   : 'bg-[#121E19] text-slate-300 border-slate-700 hover:bg-[#1A2822]'
               }`}
             >
-              Administración
+              Admin
             </Link>
-
           </div>
         </div>
       </header>
 
-      {/* Hero Section & Propuesta de Valor */}
+      {/* BANNER PROPUESTA DE VALOR (LEY TEA N° 21.545) */}
       <section className="max-w-7xl mx-auto px-4 py-10 text-center space-y-4">
-        <span className={`inline-block border text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider ${
+        <span className={`inline-block border text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider ${
           modoCalma 
             ? 'bg-[#CDD6A9]/40 text-[#1B4D3E] border-[#97A884]' 
             : 'bg-[#E8829C]/20 text-[#E8829C] border-[#E8829C]/40'
@@ -240,22 +234,21 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* Cuadrícula de las 4 Oficinas Virtuales */}
+      {/* SECCIÓN DE LAS 4 OFICINAS VIRTUALES */}
       <section className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-2 gap-8">
-        {portales.map((portal: PortalOficina) => (
+        {portales.map((portal) => (
           <div
             key={portal.id}
-            className={`p-6 rounded-3xl border-2 shadow-lg flex flex-col justify-between space-y-5 transition-all ${
+            className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-6 transition-all ${
               modoCalma 
                 ? 'bg-white border-[#E6C693]/80 hover:border-[#97A884]' 
                 : 'bg-[#1A2822] border-[#2D6A4F] hover:border-[#E8829C]'
             }`}
           >
             <div className="space-y-4">
-              
-              {/* Encabezado Tarjeta */}
-              <div className="flex items-center justify-between">
-                <span className={`text-[10px] font-black px-3 py-1 rounded-full uppercase ${
+              {/* HEADER DE TARJETA CON LOGO CALIBRADO A 1.0 cm (40px) */}
+              <div className="flex items-center justify-between gap-3">
+                <span className={`text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider ${
                   modoCalma 
                     ? 'bg-[#1B4D3E] text-white' 
                     : 'bg-[#2D6A4F] text-white'
@@ -263,62 +256,59 @@ export default function HomePage() {
                   {portal.oficinaNum}
                 </span>
 
-                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
-                  portal.enConstruccion
-                    ? 'bg-[#FFE29A] text-[#8A5A00] border-[#E6C693]'
-                    : 'bg-[#CDD6A9] text-[#1B4D3E] border-[#97A884]'
-                }`}>
-                  {portal.enConstruccion ? 'En Construcción' : 'Oficina Activa'}
-                </span>
-              </div>
-
-              {/* Título & Logo Circular (40px / 1.0cm) */}
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 p-0.5 shadow-sm flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    portal.enConstruccion
+                      ? 'bg-[#FFE29A] text-[#8A5A00] border-[#E6C693]'
+                      : 'bg-[#CDD6A9] text-[#1B4D3E] border-[#97A884]'
+                  }`}>
+                    {portal.enConstruccion ? 'En Construcción' : 'Oficina Activa'}
+                  </span>
+                  
+                  {/* LOGO DE TARJETA EN EXACTOS 40px (1.0 cm) */}
                   <img 
                     src={portal.logo} 
-                    alt={portal.nombre} 
-                    className="w-full h-full object-contain rounded-full" 
+                    alt={`Logo ${portal.nombre}`} 
+                    className="w-10 h-10 object-contain rounded-xl bg-white p-1 border shadow-sm"
                   />
-                </div>
-                <div>
-                  <h3 className={`text-xl font-extrabold ${modoCalma ? 'text-[#1B4D3E]' : 'text-white'}`}>
-                    {portal.nombre}
-                  </h3>
-                  <p className={`text-xs font-semibold ${modoCalma ? 'text-[#8A5A00]' : 'text-[#E8829C]'}`}>
-                    {portal.subtitulo}
-                  </p>
                 </div>
               </div>
 
-              {/* Descripción */}
+              {/* TÍTULO Y DESCRIPCIÓN */}
+              <div>
+                <h3 className={`text-xl font-extrabold ${modoCalma ? 'text-[#1B4D3E]' : 'text-white'}`}>
+                  {portal.nombre}
+                </h3>
+                <p className={`text-xs font-bold mt-0.5 ${modoCalma ? 'text-[#8A5A00]' : 'text-[#E8829C]'}`}>
+                  {portal.subtitulo}
+                </p>
+              </div>
+
               <p className={`text-xs md:text-sm leading-relaxed ${modoCalma ? 'text-[#52796F]' : 'text-slate-300'}`}>
                 {portal.descripcionLarga}
               </p>
 
-              {/* Cuadro de Leyes y Beneficios */}
+              {/* LEYES Y BENEFICIOS */}
               <div className={`p-4 rounded-2xl border text-xs space-y-2 ${
                 modoCalma 
                   ? 'bg-[#FAF8F5] border-[#E6C693]/60' 
                   : 'bg-[#121E19] border-[#2D6A4F]/60'
               }`}>
                 <h4 className={`font-bold ${modoCalma ? 'text-[#1B4D3E]' : 'text-[#E8829C]'}`}>
-                  Marco Legal & Servicios Clave:
+                  Marco Normativo & Servicios:
                 </h4>
-                <ul className="space-y-1 text-slate-600 list-disc list-inside">
-                  {portal.beneficios.map((beneficio: string, idx: number) => (
-                    <li key={idx} className={modoCalma ? 'text-[#52796F]' : 'text-slate-300'}>
-                      {beneficio}
-                    </li>
+                <ul className="space-y-1 list-disc list-inside text-slate-600 dark:text-slate-300">
+                  {portal.serviciosClave.map((servicio, idx) => (
+                    <li key={idx}>{servicio}</li>
                   ))}
                 </ul>
               </div>
             </div>
 
-            {/* Botón de Acción a la Sala */}
+            {/* BOTÓN DE INGRESO A LA SALA */}
             <Link
               href={obtenerEnlacePortal(portal.id, 'oficina')}
-              className={`w-full py-3 text-center text-xs font-black rounded-xl transition shadow-md block ${
+              className={`w-full py-3.5 font-extrabold text-xs rounded-2xl transition text-center shadow-lg block uppercase tracking-wider ${
                 portal.enConstruccion
                   ? modoCalma 
                     ? 'bg-[#CDD6A9] text-[#1B4D3E] hover:bg-[#b8c292]' 
@@ -330,24 +320,52 @@ export default function HomePage() {
             >
               Ingresar a {portal.nombre}
             </Link>
-
           </div>
         ))}
       </section>
 
-      {/* Footer Ley TEA y Ciberseguridad */}
-      <footer className={`border-t py-8 text-center text-xs ${
-        modoCalma 
-          ? 'bg-[#FAF8F5] border-[#97A884]/40 text-[#52796F]' 
-          : 'bg-[#1A2822] border-[#2D6A4F]/40 text-slate-400'
-      }`}>
-        <p className="font-bold">
-          ASL Ideas SpA — Plataforma accesible bajo Ley TEA N° 21.545 y Ciberseguridad Ley N° 21.663.
-        </p>
-        <p className="mt-1 opacity-80">
-          Santiago, Chile. Todos los derechos reservados.
-        </p>
-      </footer>
+      {/* SECCIÓN PRÓXIMAS ALIANZAS PYME */}
+      <section className="max-w-7xl mx-auto px-4 pb-20">
+        <div className="text-center mb-8">
+          <h3 className={`text-xl md:text-2xl font-black ${modoCalma ? 'text-[#1B4D3E]' : 'text-white'}`}>
+            Próximas Alianzas PYME & Comercio Asociado
+          </h3>
+          <p className={`text-xs md:text-sm mt-1 ${modoCalma ? 'text-[#52796F]' : 'text-slate-400'}`}>
+            Espacios adaptados para visibilización e integración laboral inclusiva.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {alianzasPyme.map((alianza, index) => (
+            <div 
+              key={index}
+              className={`p-5 rounded-2xl border transition shadow-md flex flex-col justify-between ${
+                modoCalma 
+                  ? 'bg-white border-[#97A884]/40 hover:border-[#1B4D3E]' 
+                  : 'bg-[#1A2822] border-[#2D6A4F]/60 hover:border-[#E8829C]'
+              }`}
+            >
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#E8829C]/20 text-[#E8829C] rounded-md">
+                  Alianza PYME
+                </span>
+                <h4 className={`text-base font-bold mt-2 ${modoCalma ? 'text-[#1B4D3E]' : 'text-white'}`}>
+                  {alianza.nombre}
+                </h4>
+                <p className="text-[11px] font-medium text-[#8A5A00] mt-0.5">
+                  {alianza.rubro}
+                </p>
+                <p className={`text-xs mt-2 ${modoCalma ? 'text-[#52796F]' : 'text-slate-300'}`}>
+                  {alianza.descripcion}
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[10px] font-semibold text-slate-400">
+                Integración en progreso
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
     </main>
   );
