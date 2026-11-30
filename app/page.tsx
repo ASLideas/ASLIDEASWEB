@@ -3,266 +3,318 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 
+interface PortalItem {
+  id: string;
+  nombre: string;
+  subtitulo: string;
+  logo: string;
+  oficinaNum: string;
+  leyes: string[];
+  descripcionCorta: string;
+  descripcionLarga: string;
+  serviciosClave: string[];
+  beneficios: string[];
+  enConstruccion: boolean;
+  linkApp: string;
+}
+
+const portales: PortalItem[] = [
+  {
+    id: 'asl-ideas-b2b',
+    nombre: 'ASL Ideas SpA',
+    subtitulo: 'CASA MATRIZ - DESARROLLO B2B Y LICENCIAS INCLUSIVAS',
+    logo: '/logo-asl.png.png',
+    oficinaNum: 'OFICINA VIRTUAL 01',
+    leyes: ['Ley TEA N° 21.545', 'Accesibilidad Cognitiva UI/UX'],
+    descripcionCorta: 'Centro de innovación y gestión corporativa B2B en salud digital accesible.',
+    descripcionLarga: 'Especialistas en desarrollo de software accesible a medida para municipalidades, empresas e instituciones de salud. Creamos vitrinas virtuales y entornos digitales amables con baja carga sensorial.',
+    serviciosClave: ['Licencias B2B de Software', 'Vitrinas Virtuales PYME', 'Consultoría UI/UX en Ley TEA'],
+    beneficios: ['Entornos de baja carga sensorial', 'Integración ágil con Supabase', 'Cumplimiento normativo estricto'],
+    enConstruccion: false,
+    linkApp: '/sala-virtual?app=ASL%20Ideas%20SpA',
+  },
+  {
+    id: 'lawenmoll-salud',
+    nombre: 'LAWENMOLL',
+    subtitulo: 'SALUD INTEGRATIVA Y FICHAS CLÍNICAS PROTEGIDAS',
+    logo: '/logo-lawenmoll.jpg.png',
+    oficinaNum: 'OFICINA VIRTUAL 02',
+    leyes: ['Ley N° 21.663 - Ciberseguridad', 'Ficha Clínica SOAP'],
+    descripcionCorta: 'Evaluación metabólica inteligente y gestión clínica encriptada de nivel médico.',
+    descripcionLarga: 'Plataforma para el diagnóstico preventivo y acompañamiento en enfermedades crónicas no transmisibles. Permite realizar tests de composición metabólica, emisión de reportes y consultas con terapeutas.',
+    serviciosClave: ['Test de Bienestar Inteligente', 'Fichas SOAP Encriptadas', 'Telemedicina Integrativa'],
+    beneficios: ['Datos de salud protegidos (Ley N° 21.663)', 'Seguimiento metabólico personalizado', 'Atención personalizada sin estrés'],
+    enConstruccion: false,
+    linkApp: '/sala-virtual?app=LAWENMOLL',
+  },
+  {
+    id: 'wellness-web-app',
+    nombre: 'Wellness Web App',
+    subtitulo: 'MOVIMIENTO ADAPTADO Y PAUSAS ACTIVAS',
+    logo: '/logo-wellness.jpg.jpg',
+    oficinaNum: 'OFICINA VIRTUAL 03',
+    leyes: ['Movimiento Sin Impacto', 'Salas Interactivas Temáticas'],
+    descripcionCorta: 'Salas virtuales en vivo y videoteca de entrenamiento adaptado sin impacto articular.',
+    descripcionLarga: 'Espacio enfocado en la reducción del cortisol urbano y la activación física amable. Diseñado para personas con sobrepeso, dolor articular o movilidad reducida mediante salas interactivas.',
+    serviciosClave: ['Salas Virtuales Temáticas', 'Ejercicios Adaptados Sin Salto', 'Cocina Demostrativa'],
+    beneficios: ['Reducción efectiva del cortisol', 'Entrenamiento amable sin lesiones', 'Videoteca 24/7 disponible'],
+    enConstruccion: true,
+    linkApp: '/sala-virtual?app=Wellness%20Web%20App',
+  },
+  {
+    id: 'sabiduria-ancestral',
+    nombre: 'Sabiduría Ancestral / Bienestar',
+    subtitulo: 'COMUNIDAD INCLUSIVA Y FITOTERAPIA NATIVA',
+    logo: '/logo-bienestar.png.png',
+    oficinaNum: 'OFICINA VIRTUAL 04',
+    leyes: ['Diario Mural Popular', 'Recetario Nativo PDF'],
+    descripcionCorta: 'Comunidad para la divulgación de medicina herbolaria nativa y secretos familiares.',
+    descripcionLarga: 'Portal interactivo dedicado a preservar y difundir los conocimientos tradicionales de fitoterapia chilena. Incluye diario mural colaborativo de la comunidad y descarga directa de recetarios en PDF.',
+    serviciosClave: ['Diario Mural Secretos de la Abuela', 'Recetario Herbolario en PDF', 'Asistente Empático Virtual'],
+    beneficios: ['Rescate de tradiciones nativas', 'Material descargable ilustrado', 'Comunidad de apoyo sin juicios'],
+    enConstruccion: true,
+    linkApp: '/sala-virtual?app=Bienestar',
+  },
+];
+
 export default function HomePage() {
   const [modoCalma, setModoCalma] = useState(false);
+  const [openContacto, setOpenContacto] = useState(false);
 
   return (
-    <main className={`min-h-screen transition-colors duration-300 ${modoCalma ? 'bg-[#FAF8F5] text-[#2C3E35]' : 'bg-[#0F172A] text-white'}`}>
-      {/* Header Principal */}
-      <header className="max-w-7xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#2D6A4F]/30">
-        <div className="flex items-center gap-4">
-          <img
-            src="/logo-asl.png.png"
-            alt="Logo ASL Ideas SpA"
-            className="w-16 h-16 object-contain rounded-2xl bg-white p-1.5 shadow-lg border-2 border-[#B08D4B]/60 flex-shrink-0"
-          />
+    <main className={`min-h-screen font-sans transition-colors duration-300 ${modoCalma ? 'bg-[#FAF8F5] text-[#2C3E35]' : 'bg-[#FAF8F5] text-[#2F3E46]'}`}>
+      {/* Header Estilo Lotus Corporativo Oficial */}
+      <header className="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-4 border-b border-[#84A59D]/30 sticky top-0 bg-[#FAF8F5]/95 backdrop-blur-md z-50">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-white p-1 shadow-md border-2 border-[#84A59D]/40 flex items-center justify-center">
+            <img src="/logo-asl.png.png" alt="ASL Ideas Logo" className="w-full h-full object-contain" />
+          </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#2D6A4F] dark:text-[#84A59D]">
+            <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#1B4D3E]">
               ASL Ideas SpA
             </h1>
-            <p className="text-xs md:text-sm text-slate-300">
-              Ecosistema de Salud Digital Inclusiva & Red Cuerpo y Alma
+            <p className="text-xs text-[#52796F] font-bold tracking-wide uppercase">
+              Estrategia de Salud Digital Inclusiva &amp; Red Cuerpo y Alma
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Botones de Navegación Header */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setModoCalma(!modoCalma)}
-            className="px-4 py-2.5 text-xs font-bold rounded-xl bg-[#1B4D3E] text-white border border-[#B08D4B]/40 hover:bg-[#2D6A4F] transition shadow-sm"
+            className="px-3.5 py-2 text-xs font-bold rounded-xl bg-[#E6E7D5] text-[#1B4D3E] border border-[#97A884] hover:bg-[#CDD6A9] transition shadow-xs"
           >
             {modoCalma ? '🌿 Modo Calma Activo (TEA)' : 'Activar Modo Calma (TEA)'}
           </button>
+
           <Link
             href="/sala-virtual"
-            className="px-5 py-2.5 text-xs font-bold rounded-xl bg-[#E8829C] text-white hover:bg-[#d66d87] transition shadow-md block"
+            className="px-4 py-2 text-xs font-bold rounded-xl bg-[#1B4D3E] text-white hover:bg-[#2D6A4F] transition shadow-sm flex items-center gap-1 uppercase tracking-wider"
           >
-            Sala Virtual B2B
+            Ingresar a Sala ▾
           </Link>
+
+          <Link
+            href="/sala-virtual?tab=agenda"
+            className="px-4 py-2 text-xs font-bold rounded-xl bg-[#E6E7D5] text-[#1B4D3E] border border-[#97A884] hover:bg-[#CDD6A9] transition shadow-xs"
+          >
+            Agenda de Reuniones ▾
+          </Link>
+
+          {/* Menú Desplegable Contacto & Redes */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenContacto(!openContacto)}
+              className="px-3.5 py-2 text-xs font-bold rounded-xl bg-white text-[#1B4D3E] border border-[#84A59D] hover:bg-[#E6E7D5] transition shadow-xs flex items-center gap-1 cursor-pointer"
+            >
+              <span>Contacto &amp; Redes</span>
+              <span className="text-[10px]">{openContacto ? '▲' : '▼'}</span>
+            </button>
+
+            {openContacto && (
+              <div className="absolute right-0 mt-2 w-64 bg-[#FAF8F5] border-2 border-[#84A59D] rounded-2xl shadow-xl p-4 space-y-3 z-50 text-xs text-[#2F3E46]">
+                <div className="border-b border-[#84A59D]/30 pb-2">
+                  <p className="font-extrabold text-[#1B4D3E]">Contacto Directo</p>
+                </div>
+                <div className="flex items-center gap-2 hover:text-[#1B4D3E] font-bold transition">
+                  <span>💬 WhatsApp:</span>
+                  <span>+56 9 8330 2145</span>
+                </div>
+                <div className="flex items-center gap-2 hover:text-[#1B4D3E] font-bold transition">
+                  <span>✉️ Correo:</span>
+                  <span>contacto@aslideas.cl</span>
+                </div>
+                <hr className="border-[#84A59D]/30 my-1" />
+                <div className="space-y-1">
+                  <p className="font-extrabold text-[#1B4D3E]">Redes Sociales</p>
+                  <div className="flex gap-3 pt-1 font-semibold text-[#52796F]">
+                    <span>LinkedIn</span>
+                    <span>Instagram</span>
+                  </div>
+                </div>
+                <hr className="border-[#84A59D]/30 my-1" />
+                <Link
+                  href="/admin"
+                  className="block text-[#1B4D3E] font-extrabold hover:underline pt-1"
+                  onClick={() => setOpenContacto(false)}
+                >
+                  ⚙️ Administración ASL
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Banner Propuesta de Valor & Red Cuerpo y Alma */}
+      {/* Banner Principal de la Propuesta de Valor Lotus */}
       <section className="max-w-7xl mx-auto px-4 py-10 text-center space-y-4">
-        <span className="bg-[#E8829C]/20 text-[#E8829C] border border-[#E8829C]/40 text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider inline-block">
-          Únete a la Red &quot;Cuerpo y Alma&quot; B2B
-        </span>
-        <h2 className="text-2xl md:text-4xl font-black text-white max-w-4xl mx-auto leading-tight">
-          Transformamos la Salud Digital con Tecnología Amable, Accesible e Inclusiva
+        <div className="inline-block bg-[#E6E7D5] text-[#1B4D3E] border border-[#97A884] text-xs font-extrabold px-4 py-2 rounded-full uppercase tracking-wider shadow-xs">
+          TECNOLOGÍA CON ALMA &amp; EMPATÍA | BAJA CARGA SENSORIAL (LEY TEA N° 21.545)
+        </div>
+        
+        <h2 className="text-2xl md:text-4xl font-black text-[#1B4D3E] max-w-4xl mx-auto leading-tight">
+          Desarrollo y soluciones accesibles para PYME y comercio asociado
         </h2>
-        <p className="text-sm md:text-base text-slate-300 max-w-3xl mx-auto leading-relaxed">
-          Diseñado por y para neurodivergencias (TEA/TDAH) y condiciones crónicas. Al sumarte a nuestra red como empresa, profesional o colaborador B2B, te favoreces al multiplicar tu alcance y cambiar la calidad de vida de miles de personas.
+
+        <p className="text-sm md:text-base text-[#2F3E46] max-w-4xl mx-auto leading-relaxed bg-[#E6E7D5]/60 p-6 rounded-2xl border border-[#97A884]/40 shadow-sm">
+          Desarrollamos soluciones tecnológicas amables diseñadas por y para personas con neurodivergencia y condiciones crónicas de salud, unificando el sistema metabólico, el movimiento adaptado y la sabiduría preventiva. <strong>ASL Ideas SpA Casa Matriz</strong> es la creadora de las tres aplicaciones del ecosistema, desarrolladora de soluciones a medida para el emprendedor.
         </p>
       </section>
 
-      {/* Secciones de las 4 Oficinas Virtuales */}
+      {/* Grid de las 4 Oficinas Virtuales Versión Lotus */}
       <section className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-2 gap-8">
-        
-        {/* OFICINA 01: ASL IDEAS SPA (Quiénes Somos & Red B2B) */}
-        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#1B4D3E]/60 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 01
-              </span>
-              <span className="text-xs text-[#B08D4B] font-bold">Casa Matriz & Alianzas B2B</span>
+        {portales.map((portal) => (
+          <div
+            key={portal.id}
+            className="bg-[#E6E7D5]/70 p-6 sm:p-8 rounded-3xl border-2 border-[#97A884] shadow-lg flex flex-col justify-between space-y-6 hover:shadow-xl transition-all duration-200"
+          >
+            <div className="space-y-4">
+              {/* Cabecera Tarjeta: Logo Circular Medido (~1.5 cm) + Títulos + Badge Estado */}
+              <div className="flex items-start justify-between gap-3 border-b border-[#97A884]/30 pb-4">
+                <div className="flex items-center gap-3">
+                  {/* Logo Circular con Proporción Medida (~1.5 cm / 56px-64px) */}
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-[#84A59D] p-1.5 flex items-center justify-center shadow-md flex-shrink-0">
+                    <img src={portal.logo} alt={portal.nombre} className="w-full h-full object-contain rounded-full" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black tracking-widest text-[#1B4D3E] uppercase block">
+                      {portal.oficinaNum}
+                    </span>
+                    <h3 className="text-xl font-extrabold text-[#1B4D3E]">
+                      {portal.nombre}
+                    </h3>
+                    <p className="text-[11px] font-bold text-[#52796F] uppercase tracking-tight">
+                      {portal.subtitulo}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider flex-shrink-0 ${
+                    portal.enConstruccion
+                      ? 'bg-[#FFE29A] text-[#8A5A00] border border-[#E6C693]'
+                      : 'bg-[#CDD6A9] text-[#1B4D3E] border border-[#97A884]'
+                  }`}
+                >
+                  {portal.enConstruccion ? 'En Construcción' : 'Oficina Oficial Activa'}
+                </span>
+              </div>
+
+              {/* Descripción Principal */}
+              <p className="text-xs sm:text-sm font-semibold text-[#1B4D3E] leading-snug">
+                {portal.descripcionCorta}
+              </p>
+              <p className="text-xs text-[#2F3E46] leading-relaxed">
+                {portal.descripcionLarga}
+              </p>
+
+              {/* Módulos Clave */}
+              <div className="bg-white/80 p-4 rounded-2xl border border-[#97A884]/40 text-xs space-y-2">
+                <h4 className="font-extrabold text-[#1B4D3E] uppercase tracking-wider text-[11px]">
+                  Servicios y Módulos Clave:
+                </h4>
+                <ul className="space-y-1 text-[#2F3E46] list-disc list-inside font-medium">
+                  {portal.serviciosClave.map((servicio, idx) => (
+                    <li key={idx}>{servicio}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Etiquetas de Leyes y Normativas */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {portal.leyes.map((ley, idx) => (
+                  <span
+                    key={idx}
+                    className="text-[10px] font-bold px-3 py-1 rounded-full bg-[#E6E7D5] text-[#1B4D3E] border border-[#97A884]"
+                  >
+                    {ley}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            <div className="flex items-center gap-4">
-              <img 
-                src="/logo-asl.png.png" 
-                alt="Logo ASL Ideas" 
-                className="w-14 h-14 object-contain rounded-xl bg-white p-1 border-2 border-[#B08D4B]/40 shadow-md flex-shrink-0" 
-              />
-              <h3 className="text-xl font-extrabold text-white leading-snug">
-                ASL Ideas SpA — Quiénes Somos & Red &quot;Cuerpo y Alma&quot;
-              </h3>
-            </div>
+            {/* Acciones de Ingreso / Agendamiento */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <Link
+                href={portal.linkApp}
+                className={`py-3 px-4 text-xs font-black rounded-xl transition text-center shadow-md block ${
+                  portal.enConstruccion
+                    ? 'bg-[#52796F]/80 text-white cursor-pointer hover:bg-[#1B4D3E]'
+                    : 'bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white'
+                }`}
+              >
+                Ver Ficha / Ingresar
+              </Link>
 
-            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              <strong>Quiénes Somos:</strong> Fundados por una Diseñadora Gráfica con neurodivergencia (TEA 1 / TDAH) y condiciones crónicas, transformamos la vivencia del autocuidado eliminando la sobrecarga sensorial y la culpa.
-            </p>
-
-            <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
-              <h4 className="font-bold text-[#E8829C]">Beneficios de Suscribirse y Ser Colaborador B2B:</h4>
-              <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li><strong>Beneficio de Red:</strong> Formarás parte de la red &quot;Cuerpo y Alma&quot;, siendo favorecido para llegar a muchas más personas y potenciar tu impacto.</li>
-                <li><strong>Cumplimiento Normativo:</strong> Consultoría en Ley TEA N° 21.545 y Ley de Ciberseguridad N° 21.663.</li>
-                <li><strong>Vitrinas Accesibles:</strong> Software e infraestructura amable adaptada para PYMEs.</li>
-              </ul>
+              <Link
+                href={`${portal.linkApp}&tab=agenda`}
+                className="py-3 px-4 bg-white hover:bg-[#E6E7D5] text-[#1B4D3E] border border-[#97A884] font-bold text-xs rounded-xl transition text-center shadow-xs block"
+              >
+                Agenda de Reuniones
+              </Link>
             </div>
           </div>
-          <Link
-            href="/sala-virtual?app=ASL%20Ideas%20SpA"
-            className="w-full py-3 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block border border-[#B08D4B]/30 uppercase tracking-wider"
-          >
-            Ingresar a Casa Matriz & Red B2B
-          </Link>
-        </div>
-
-        {/* OFICINA 02: LAWENMOLL (Salud Integrativa) */}
-        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#1B4D3E]/60 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 02
-              </span>
-              <span className="text-xs text-[#B08D4B] font-bold">Diagnóstico & Telemedicina</span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <img 
-                src="/logo-lawenmoll.jpg.png" 
-                alt="Logo LAWENMOLL" 
-                className="w-14 h-14 object-contain rounded-xl bg-white p-1 border-2 border-[#1B4D3E] shadow-md flex-shrink-0" 
-              />
-              <h3 className="text-xl font-extrabold text-white leading-snug">
-                LAWENMOLL — Salud Integrativa & Fichas Cifradas
-              </h3>
-            </div>
-
-            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Plataforma inteligente de evaluación metabólica y seguimiento clínico integrativo, diseñada para conectar pacientes con terapeutas y médicos de forma segura.
-            </p>
-
-            <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
-              <h4 className="font-bold text-[#E8829C]">Características Principales:</h4>
-              <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li>Test Metabólico y Composición Corporal Inteligente.</li>
-                <li>Fichas Clínicas SOAP encriptadas bajo estándar Ley N° 21.663.</li>
-                <li>Telemedicina integrativa con seguimiento continuo.</li>
-              </ul>
-            </div>
-          </div>
-          <Link
-            href="/sala-virtual?app=LAWENMOLL"
-            className="w-full py-3 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block border border-[#B08D4B]/30 uppercase tracking-wider"
-          >
-            Ingresar a LAWENMOLL
-          </Link>
-        </div>
-
-        {/* OFICINA 03: WELLNESS WEB APP */}
-        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#E8829C]/50 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="bg-[#E8829C] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 03
-              </span>
-              <span className="text-xs text-[#E8829C] font-bold">En Desarrollo — Próximamente</span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <img 
-                src="/logo-wellness.jpg.jpg" 
-                alt="Logo Wellness Web App" 
-                className="w-14 h-14 object-contain rounded-xl bg-white p-1 border-2 border-[#E8829C]/40 shadow-md flex-shrink-0" 
-              />
-              <h3 className="text-xl font-extrabold text-white leading-snug">
-                Wellness Web App — Movimiento Adaptado & Gastronomía
-              </h3>
-            </div>
-
-            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Espacio visual e interactivo para conectar mente y cuerpo. Rutinas de ejercicio sin salto para proteger tus articulaciones y reducir el cortisol urbano, junto a recetas saludables sin dietas punitivas.
-            </p>
-
-            <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
-              <h4 className="font-bold text-[#E8829C]">Experiencia Interactiva & Conexión:</h4>
-              <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li><strong>Conexión con Profesores:</strong> Clases en vivo en salas virtuales o visita perfiles de instructores.</li>
-                <li><strong>Gastronomía Saludable:</strong> Cocina demostrativa e ideas de alimentación nutritiva.</li>
-                <li><strong>Pausas Activas:</strong> Módulos anti-estrés diseñados para el entorno laboral y personal.</li>
-              </ul>
-            </div>
-          </div>
-          <button
-            disabled
-            className="w-full py-3 bg-slate-700 text-slate-400 font-bold text-xs rounded-xl cursor-not-allowed text-center uppercase tracking-wider"
-          >
-            En Desarrollo — Próximamente
-          </button>
-        </div>
-
-        {/* OFICINA 04: BIENESTAR */}
-        <div className="bg-slate-800/80 p-6 rounded-3xl border-2 border-[#1B4D3E]/60 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 04
-              </span>
-              <span className="text-xs text-[#B08D4B] font-bold">En Desarrollo — Próximamente</span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <img 
-                src="/logo-bienestar.png.png" 
-                alt="Logo Bienestar" 
-                className="w-14 h-14 object-contain rounded-xl bg-white p-1 border-2 border-[#1B4D3E] shadow-md flex-shrink-0" 
-              />
-              <h3 className="text-xl font-extrabold text-white leading-snug">
-                Bienestar — App de Mensajería, Salud Holística & Shopping PYME
-              </h3>
-            </div>
-
-            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              App interactiva de comunicación y retroalimentación en salud. Permite gestionar tu vida diaria, cuidar tu salud emocional y conectar con las mejores PYMEs y emprendimientos.
-            </p>
-
-            <div className="bg-slate-900/90 p-4 rounded-2xl border border-slate-700 text-xs space-y-2">
-              <h4 className="font-bold text-[#E8829C]">Módulos de Bienestar & Marketplace:</h4>
-              <ul className="space-y-1 text-slate-300 list-disc list-inside">
-                <li><strong>Salud & Hábitos:</strong> Registro de horas médicas, agua, ánimo y sugerencia física.</li>
-                <li><strong>Módulo Morfeo:</strong> Seguimiento y recomendación para un descanso reparador.</li>
-                <li><strong>Chat, Agenda & Shopping:</strong> Conecta usuarios con PYMEs recomendadas.</li>
-              </ul>
-            </div>
-          </div>
-          <button
-            disabled
-            className="w-full py-3 bg-slate-700 text-slate-400 font-bold text-xs rounded-xl cursor-not-allowed text-center uppercase tracking-wider"
-          >
-            En Desarrollo — Próximamente
-          </button>
-        </div>
-
+        ))}
       </section>
 
-      {/* Sección Adicional: Más Aplicaciones PYME en Desarrollo */}
-      <section className="max-w-7xl mx-auto px-4 pb-20">
-        <div className="border-t border-slate-700/60 pt-10 text-center mb-8">
-          <h3 className="text-xl md:text-2xl font-black text-white">
-            Más Aplicaciones & Vitrinas ASL Ideas SpA (En Desarrollo)
-          </h3>
-          <p className="text-xs md:text-sm text-slate-400 mt-1">
-            Próximos lanzamientos e iniciativas de comercio asociado para la comunidad PYME
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 space-y-2">
-            <span className="text-[10px] font-extrabold bg-[#E8829C]/20 text-[#E8829C] px-2.5 py-0.5 rounded-full uppercase">Próximamente</span>
-            <h4 className="font-bold text-white text-base">P@pitos Luchones</h4>
-            <p className="text-xs text-slate-300">Vitrina y comunidad para emprendedores y comercios familiares independientes.</p>
+      {/* Sección Adicional: Otras Aplicaciones PYME en Desarrollo */}
+      <section className="max-w-7xl mx-auto px-4 pb-16">
+        <div className="bg-[#E6E7D5]/40 p-6 sm:p-8 rounded-3xl border-2 border-[#97A884]/60">
+          <div className="text-center space-y-2 mb-8">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#1B4D3E] bg-[#CDD6A9] px-3 py-1 rounded-full border border-[#97A884]">
+              Próximos Lanzamientos Ecosistema PYME
+            </span>
+            <h3 className="text-xl sm:text-2xl font-black text-[#1B4D3E]">
+              Más Aplicaciones &amp; Vitrinas Asociadas
+            </h3>
+            <p className="text-xs text-[#52796F] font-semibold max-w-2xl mx-auto">
+              Soluciones digitales complementarias desarrolladas a medida para comunidades e iniciativas independientes.
+            </p>
           </div>
 
-          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 space-y-2">
-            <span className="text-[10px] font-extrabold bg-[#E8829C]/20 text-[#E8829C] px-2.5 py-0.5 rounded-full uppercase">Próximamente</span>
-            <h4 className="font-bold text-white text-base">Nvikingos</h4>
-            <p className="text-xs text-slate-300">Tienda interactiva y catálogo comercial temático/artesanal.</p>
-          </div>
-
-          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 space-y-2">
-            <span className="text-[10px] font-extrabold bg-[#E8829C]/20 text-[#E8829C] px-2.5 py-0.5 rounded-full uppercase">Próximamente</span>
-            <h4 className="font-bold text-white text-base">Solos Trueques</h4>
-            <p className="text-xs text-slate-300">Plataforma colaborativa de trueque y cooperación B2B entre PYMEs.</p>
-          </div>
-
-          <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 space-y-2">
-            <span className="text-[10px] font-extrabold bg-[#E8829C]/20 text-[#E8829C] px-2.5 py-0.5 rounded-full uppercase">Próximamente</span>
-            <h4 className="font-bold text-white text-base">Todo Aventura</h4>
-            <p className="text-xs text-slate-300">Vitrina digital para turismo, recreación y actividades al aire libre.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { nombre: 'P@pitos Luchones', desc: 'Comunidad e iniciativas familiares independientes', tag: 'Vitrina PYME' },
+              { nombre: 'Nvikingos', desc: 'Catálogo visual temático para marcas artesanales', tag: 'E-Commerce' },
+              { nombre: 'Solos Trueques', desc: 'Plataforma colaborativa de intercambio B2B', tag: 'Comunidad' },
+              { nombre: 'Todo Aventura', desc: 'Vitrina digital para turismo y actividades al aire libre', tag: 'Turismo' },
+            ].map((app, idx) => (
+              <div key={idx} className="bg-white p-5 rounded-2xl border border-[#97A884]/40 shadow-xs space-y-2 flex flex-col justify-between">
+                <div>
+                  <span className="text-[9px] font-extrabold text-[#52796F] uppercase bg-[#E6E7D5] px-2 py-0.5 rounded-md">
+                    {app.tag}
+                  </span>
+                  <h4 className="font-extrabold text-sm text-[#1B4D3E] mt-2">{app.nombre}</h4>
+                  <p className="text-xs text-[#2F3E46] mt-1">{app.desc}</p>
+                </div>
+                <span className="text-[10px] font-bold text-[#8A5A00] bg-[#FFE29A] px-2.5 py-1 rounded-full text-center block mt-3">
+                  En Desarrollo — Próximamente
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
