@@ -8,10 +8,14 @@ export default function HomePage() {
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   return (
-    <main className="min-h-screen bg-[#FAF8F5] text-[#1B4D3E]">
+    <main className={`min-h-screen transition-colors duration-500 ${
+      modoCalma ? 'bg-[#F0F4F1] text-[#2C4A3E]' : 'bg-[#FAF8F5] text-[#1B4D3E]'
+    }`}>
       
-      {/* Header Principal - Ley TEA N° 21.545 */}
-      <header className="bg-[#1B4D3E] text-white shadow-md sticky top-0 z-50">
+      {/* Header Principal - Adaptable con Modo Calma (TEA) */}
+      <header className={`transition-colors duration-500 text-white shadow-md sticky top-0 z-50 ${
+        modoCalma ? 'bg-[#52796F]' : 'bg-[#1B4D3E]'
+      }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
           
           {/* Logo Principal ASL Ideas SpA */}
@@ -36,7 +40,11 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setModoCalma(!modoCalma)}
-              className="hidden sm:inline-flex px-4 py-2 text-xs font-bold rounded-xl bg-[#2D6A4F] text-white hover:bg-[#1B4D3E] transition border border-[#B08D4B]/40 shadow-sm cursor-pointer"
+              className={`px-4 py-2 text-xs font-bold rounded-xl transition shadow-md cursor-pointer border ${
+                modoCalma 
+                  ? 'bg-[#84A59D] text-white border-white hover:bg-[#52796F]' 
+                  : 'bg-[#2D6A4F] text-white border-[#B08D4B]/40 hover:bg-[#1B4D3E]'
+              }`}
             >
               {modoCalma ? 'Modo Calma Activo (TEA)' : 'Activar Modo Calma (TEA)'}
             </button>
@@ -53,7 +61,9 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setMenuAbierto(!menuAbierto)}
                 aria-label="Abrir Menú"
-                className="w-10 h-10 rounded-xl bg-[#2D6A4F] text-white flex flex-col items-center justify-center gap-1 hover:bg-[#1B4D3E] transition shadow-md cursor-pointer"
+                className={`w-10 h-10 rounded-xl text-white flex flex-col items-center justify-center gap-1 transition shadow-md cursor-pointer ${
+                  modoCalma ? 'bg-[#84A59D] hover:bg-[#52796F]' : 'bg-[#2D6A4F] hover:bg-[#1B4D3E]'
+                }`}
               >
                 <span className="w-5 h-0.5 bg-white rounded-full"></span>
                 <span className="w-5 h-0.5 bg-white rounded-full"></span>
@@ -98,13 +108,21 @@ export default function HomePage() {
 
       {/* Hero Banner */}
       <section className="max-w-7xl mx-auto px-4 py-10 text-center space-y-4">
-        <span className="inline-block bg-[#E8A5A5]/30 text-[#1B4D3E] border border-[#E8A5A5] text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider">
+        <span className={`inline-block border text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider transition-colors duration-500 ${
+          modoCalma 
+            ? 'bg-[#84A59D]/20 text-[#2C4A3E] border-[#84A59D]' 
+            : 'bg-[#E8A5A5]/30 text-[#1B4D3E] border-[#E8A5A5]'
+        }`}>
           Red Cuerpo y Alma B2B — Inclusión & Ley TEA N° 21.545
         </span>
-        <h2 className="text-2xl md:text-4xl font-black max-w-4xl mx-auto leading-tight text-[#1B4D3E]">
+        <h2 className={`text-2xl md:text-4xl font-black max-w-4xl mx-auto leading-tight transition-colors duration-500 ${
+          modoCalma ? 'text-[#2C4A3E]' : 'text-[#1B4D3E]'
+        }`}>
           Desarrollo y soluciones accesibles para PYME y comercio asociado
         </h2>
-        <p className="text-sm md:text-base max-w-3xl mx-auto leading-relaxed text-[#2D6A4F] font-medium">
+        <p className={`text-sm md:text-base max-w-3xl mx-auto leading-relaxed font-medium transition-colors duration-500 ${
+          modoCalma ? 'text-[#52796F]' : 'text-[#2D6A4F]'
+        }`}>
           Diseñado por y para neurodivergencias (TEA/TDAH) y condiciones crónicas de salud. Al sumarte a nuestra red B2B, te favoreces al multiplicar tu alcance y cambiar la calidad de vida de miles de personas.
         </p>
       </section>
@@ -113,105 +131,145 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-2 gap-8">
 
         {/* OFICINA 01 */}
-        <div className="bg-white p-6 rounded-3xl border-2 border-[#1B4D3E]/30 shadow-xl flex flex-col justify-between space-y-5">
+        <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-5 transition-all duration-500 ${
+          modoCalma 
+            ? 'bg-[#F7F9F7] border-[#84A59D]' 
+            : 'bg-white border-[#1B4D3E]/30'
+        }`}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+              <span className={`text-white text-[10px] font-black px-3 py-1 rounded-full uppercase ${
+                modoCalma ? 'bg-[#52796F]' : 'bg-[#1B4D3E]'
+              }`}>
                 Oficina 01
               </span>
-              <span className="text-xs text-[#1B4D3E] font-extrabold">Casa Matriz & Alianzas B2B</span>
+              <span className={`text-xs font-extrabold ${modoCalma ? 'text-[#52796F]' : 'text-[#1B4D3E]'}`}>
+                Casa Matriz & Alianzas B2B
+              </span>
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#1B4D3E]/20 shadow-md flex items-center justify-center shrink-0">
                 <img src="/logo-asl.png.png" alt="Logo ASL Ideas" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
-                <h3 className="text-xl font-extrabold text-[#1B4D3E]">ASL Ideas SpA</h3>
+                <h3 className={`text-xl font-extrabold ${modoCalma ? 'text-[#2C4A3E]' : 'text-[#1B4D3E]'}`}>ASL Ideas SpA</h3>
                 <p className="text-xs md:text-sm text-slate-700 leading-relaxed mt-1">
                   Diseño y desarrollo de software B2B, vitrinas virtuales y consultoría UI/UX adaptada a Ley TEA N° 21.545 y ciberseguridad Ley N° 21.663.
                 </p>
               </div>
             </div>
           </div>
-          <Link href="/sala-virtual?app=ASL%20Ideas%20SpA" className="w-full py-3 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white font-bold text-xs rounded-xl transition text-center shadow-md block">
+          <Link href="/sala-virtual?app=ASL%20Ideas%20SpA" className={`w-full py-3 text-white font-bold text-xs rounded-xl transition text-center shadow-md block ${
+            modoCalma ? 'bg-[#52796F] hover:bg-[#84A59D]' : 'bg-[#1B4D3E] hover:bg-[#2D6A4F]'
+          }`}>
             Ingresar a Casa Matriz B2B
           </Link>
         </div>
 
         {/* OFICINA 02 */}
-        <div className="bg-white p-6 rounded-3xl border-2 border-[#2D6A4F]/30 shadow-xl flex flex-col justify-between space-y-5">
+        <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-5 transition-all duration-500 ${
+          modoCalma 
+            ? 'bg-[#F7F9F7] border-[#84A59D]' 
+            : 'bg-white border-[#2D6A4F]/30'
+        }`}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#2D6A4F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+              <span className={`text-white text-[10px] font-black px-3 py-1 rounded-full uppercase ${
+                modoCalma ? 'bg-[#52796F]' : 'bg-[#2D6A4F]'
+              }`}>
                 Oficina 02
               </span>
-              <span className="text-xs text-[#2D6A4F] font-extrabold">Salud Integrativa & Fichas Cifradas</span>
+              <span className={`text-xs font-extrabold ${modoCalma ? 'text-[#52796F]' : 'text-[#2D6A4F]'}`}>
+                Salud Integrativa & Fichas Cifradas
+              </span>
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#2D6A4F]/20 shadow-md flex items-center justify-center shrink-0">
                 <img src="/logo-lawenmoll.jpg.png" alt="Logo LAWENMOLL" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
-                <h3 className="text-xl font-extrabold text-[#1B4D3E]">LAWENMOLL</h3>
+                <h3 className={`text-xl font-extrabold ${modoCalma ? 'text-[#2C4A3E]' : 'text-[#1B4D3E]'}`}>LAWENMOLL</h3>
                 <p className="text-xs md:text-sm text-slate-700 leading-relaxed mt-1">
                   Evaluación metabólica inteligente, fichas clínicas SOAP encriptadas (Ley N° 21.663) y plataforma de telemedicina integrativa.
                 </p>
               </div>
             </div>
           </div>
-          <Link href="/sala-virtual?app=LAWENMOLL" className="w-full py-3 bg-[#2D6A4F] hover:bg-[#1B4D3E] text-white font-bold text-xs rounded-xl transition text-center shadow-md block">
+          <Link href="/sala-virtual?app=LAWENMOLL" className={`w-full py-3 text-white font-bold text-xs rounded-xl transition text-center shadow-md block ${
+            modoCalma ? 'bg-[#52796F] hover:bg-[#84A59D]' : 'bg-[#2D6A4F] hover:bg-[#1B4D3E]'
+          }`}>
             Ingresar a LAWENMOLL
           </Link>
         </div>
 
         {/* OFICINA 03 */}
-        <div className="bg-white p-6 rounded-3xl border-2 border-[#B08D4B]/30 shadow-xl flex flex-col justify-between space-y-5">
+        <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-5 transition-all duration-500 ${
+          modoCalma 
+            ? 'bg-[#F7F9F7] border-[#84A59D]' 
+            : 'bg-white border-[#B08D4B]/30'
+        }`}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#B08D4B] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+              <span className={`text-white text-[10px] font-black px-3 py-1 rounded-full uppercase ${
+                modoCalma ? 'bg-[#84A59D]' : 'bg-[#B08D4B]'
+              }`}>
                 Oficina 03
               </span>
-              <span className="text-xs text-[#B08D4B] font-extrabold">Movimiento Adaptado & Pausas Activas</span>
+              <span className={`text-xs font-extrabold ${modoCalma ? 'text-[#52796F]' : 'text-[#B08D4B]'}`}>
+                Movimiento Adaptado & Pausas Activas
+              </span>
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#B08D4B]/20 shadow-md flex items-center justify-center shrink-0">
                 <img src="/logo-wellness.jpg.jpg" alt="Logo Wellness" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
-                <h3 className="text-xl font-extrabold text-[#1B4D3E]">Wellness Web App</h3>
+                <h3 className={`text-xl font-extrabold ${modoCalma ? 'text-[#2C4A3E]' : 'text-[#1B4D3E]'}`}>Wellness Web App</h3>
                 <p className="text-xs md:text-sm text-slate-700 leading-relaxed mt-1">
                   Salas virtuales en vivo (Lotus, Cielo, Bosque, Raíz), ejercicios sin impacto para reducir el cortisol y cocina demostrativa.
                 </p>
               </div>
             </div>
           </div>
-          <Link href="/sala-virtual?app=Wellness%20Web%20App" className="w-full py-3 bg-[#B08D4B] hover:bg-[#8e7039] text-white font-bold text-xs rounded-xl transition text-center shadow-md block">
+          <Link href="/sala-virtual?app=Wellness%20Web%20App" className={`w-full py-3 text-white font-bold text-xs rounded-xl transition text-center shadow-md block ${
+            modoCalma ? 'bg-[#84A59D] hover:bg-[#52796F]' : 'bg-[#B08D4B] hover:bg-[#8e7039]'
+          }`}>
             Ingresar a Wellness Web App
           </Link>
         </div>
 
         {/* OFICINA 04 */}
-        <div className="bg-white p-6 rounded-3xl border-2 border-[#1B4D3E]/30 shadow-xl flex flex-col justify-between space-y-5">
+        <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-5 transition-all duration-500 ${
+          modoCalma 
+            ? 'bg-[#F7F9F7] border-[#84A59D]' 
+            : 'bg-white border-[#1B4D3E]/30'
+        }`}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+              <span className={`text-white text-[10px] font-black px-3 py-1 rounded-full uppercase ${
+                modoCalma ? 'bg-[#52796F]' : 'bg-[#1B4D3E]'
+              }`}>
                 Oficina 04
               </span>
-              <span className="text-xs text-[#1B4D3E] font-extrabold">Comunidad & Herbolaria Nativa</span>
+              <span className={`text-xs font-extrabold ${modoCalma ? 'text-[#52796F]' : 'text-[#1B4D3E]'}`}>
+                Comunidad & Herbolaria Nativa
+              </span>
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#1B4D3E]/20 shadow-md flex items-center justify-center shrink-0">
                 <img src="/logo-bienestar.png.png" alt="Logo Sabiduría Ancestral" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
-                <h3 className="text-xl font-extrabold text-[#1B4D3E]">Sabiduría Ancestral / Bienestar</h3>
+                <h3 className={`text-xl font-extrabold ${modoCalma ? 'text-[#2C4A3E]' : 'text-[#1B4D3E]'}`}>Sabiduría Ancestral / Bienestar</h3>
                 <p className="text-xs md:text-sm text-slate-700 leading-relaxed mt-1">
                   Diario mural interactivo "Secretos de la Abuela", recetario herbolario nativo descargable en PDF y mensajería de bienestar.
                 </p>
               </div>
             </div>
           </div>
-          <Link href="/sala-virtual?app=Bienestar" className="w-full py-3 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white font-bold text-xs rounded-xl transition text-center shadow-md block">
+          <Link href="/sala-virtual?app=Bienestar" className={`w-full py-3 text-white font-bold text-xs rounded-xl transition text-center shadow-md block ${
+            modoCalma ? 'bg-[#52796F] hover:bg-[#84A59D]' : 'bg-[#1B4D3E] hover:bg-[#2D6A4F]'
+          }`}>
             Ingresar a Sabiduría Ancestral
           </Link>
         </div>
@@ -219,11 +277,15 @@ export default function HomePage() {
       </section>
 
       {/* Pie de Página Oficial */}
-      <footer className="bg-[#1B4D3E] text-white py-10 px-4 border-t-4 border-[#B08D4B]">
+      <footer className={`text-white py-10 px-4 border-t-4 transition-colors duration-500 ${
+        modoCalma 
+          ? 'bg-[#52796F] border-[#84A59D]' 
+          : 'bg-[#1B4D3E] border-[#B08D4B]'
+      }`}>
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
           <div>
             <h3 className="text-base font-black mb-2">ASL Ideas SpA</h3>
-            <p className="text-slate-200 leading-relaxed">
+            <p className="text-slate-100 leading-relaxed">
               Ecosistema de Soluciones Digitales y Diseños para PYMEs y Asociados.
               Inclusión y tecnología amable adaptada a la Ley TEA N° 21.545 y ciberseguridad Ley N° 21.663.
             </p>
@@ -236,12 +298,12 @@ export default function HomePage() {
           </div>
           <div>
             <h4 className="text-sm font-bold mb-2">Cumplimiento Normativo</h4>
-            <p className="text-slate-200 leading-relaxed">
+            <p className="text-slate-100 leading-relaxed">
               Plataforma desarrollada bajo estándares de accesibilidad cognitiva y protección de datos.
             </p>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto mt-8 pt-4 border-t border-[#2D6A4F] text-center text-slate-300 text-[11px]">
+        <div className="max-w-7xl mx-auto mt-8 pt-4 border-t border-white/20 text-center text-slate-200 text-[11px]">
           © 2026 ASL Ideas SpA. Todos los derechos reservados.
         </div>
       </footer>
