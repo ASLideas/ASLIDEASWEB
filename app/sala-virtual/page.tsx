@@ -1,112 +1,31 @@
 'use client';
 
-import React, { useState, useRef, useEffect, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
 function SalaVirtualContent() {
   const searchParams = useSearchParams();
-  const initialApp = searchParams.get('app') || 'Casa Matriz ASL Ideas SpA';
+  const portalParam = searchParams.get('app') || searchParams.get('portal') || 'Casa Matriz ASL Ideas SpA';
   const initialTab = (searchParams.get('tab') as any) || 'vivo';
 
   const [tabActiva, setTabActiva] = useState<'vivo' | 'cita'>(initialTab);
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
-  const [transcripcionesActiva, setTranscripcionesActiva] = useState(true);
   const [modoCalma, setModoCalma] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
-  // Selector de Cuadrícula de Pantallas
-  const [gridModo, setGridModo] = useState<'1' | '2' | '4'>('1');
-
-  // Vista activa de los 5 botones de la Sala Virtual
-  const [vistaSala, setVistaSala] = useState<'principal' | 'invitar' | 'archivos' | 'notas' | 'imprimir'>('principal');
-
-  // Archivos Adjuntos en Sala
-  const [archivos, setArchivos] = useState([
-    { nombre: 'Ficha_Tecnica_SOAP_Ley21663.pdf', fecha: '2026-11-25', tamano: '1.2 MB' },
-    { nombre: 'Convenio_Salud_Integrativa.docx', fecha: '2026-11-25', tamano: '840 KB' }
-  ]);
-  const [nuevoNombreArchivo, setNuevoNombreArchivo] = useState('');
-
-  // Notas Relevantes / Pizarra
-  const [notasPizarra, setNotasPizarra] = useState("Minuta de Reunion:\n- Acuerdos alcanzados en integracion B2B.\n- Proxima sesion programada.");
-
-  // Presentacion / Invitar Colaborador
-  const [invitadoEmail, setInvitadoEmail] = useState('');
-  const [invitadosLista, setInvitadosLista] = useState<string[]>([]);
-
-  // Formulario B2B Agendamiento
+  // Formulario B2B
   const [nombre, setNombre] = useState('');
   const [rut, setRut] = useState('');
   const [email, setEmail] = useState('');
   const [invitados, setInvitados] = useState('');
-  const [portal, setPortal] = useState(initialApp);
+  const [portal] = useState(portalParam);
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('10:00 AM');
 
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
-
-  // Transcripciones flotantes simuladas
-  const [subtitulos, setSubtitulos] = useState<string>('Transcripcion en tiempo real activa para accesibilidad TEA...');
-
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    if (camActiva) {
-      navigator.mediaDevices?.getUserMedia({ video: true })
-        .then((stream) => {
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-          }
-        })
-        .catch((err) => {
-          console.log('Camara no accesible o denegada:', err);
-        });
-    } else {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-        videoRef.current.srcObject = null;
-      }
-    }
-  }, [camActiva]);
-
-  const handleAgregarArchivo = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nuevoNombreArchivo.trim()) return;
-    setArchivos([
-      ...archivos,
-      {
-        nombre: nuevoNombreArchivo.trim(),
-        fecha: new Date().toISOString().split('T')[0],
-        tamano: '500 KB'
-      }
-    ]);
-    setNuevoNombreArchivo('');
-  };
-
-  const handleAgregarInvitado = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!invitadoEmail.trim()) return;
-    setInvitadosLista([...invitadosLista, invitadoEmail.trim()]);
-    setInvitadoEmail('');
-  };
-
-  const handleDescargarTranscripcion = () => {
-    const textoCompleto = "ACTA DE REUNION Y TRANSCRIPCION B2B\n" +
-      "Sala: " + initialApp + "\n" +
-      "Fecha: " + new Date().toLocaleDateString() + "\n\n" +
-      "=== MINUTA Y NOTAS ===\n" + notasPizarra + "\n\n" +
-      "=== TRANSCRIPCION ===\n" + subtitulos;
-
-    const element = document.createElement("a");
-    const file = new Blob([textoCompleto], { type: 'text/plain' });
-    element.href = URL.createObjectURL(file);
-    element.download = "Transcripcion_Acuerdos_" + initialApp.replace(/\s+/g, '_') + ".txt";
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-  };
 
   const handleSubmitCita = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,19 +34,16 @@ function SalaVirtualContent() {
 
     try {
       const { supabase } = await import('@/lib/supabaseClient').catch(() => ({ supabase: null as any }));
-      
       if (supabase) {
         const { error } = await supabase.from('citas_b2b').insert([
           { nombre, rut, email, invitados, portal, fecha, hora }
         ]);
         if (error) throw error;
       }
-
       setMensaje({
         tipo: 'exito',
-        texto: 'Cita confirmada y vinculada a la Video Reunión con éxito.'
+        texto: '¡Cita agendada y vinculada exitosamente a la Videollamada B2B!'
       });
-
       setNombre('');
       setRut('');
       setEmail('');
@@ -137,7 +53,7 @@ function SalaVirtualContent() {
       console.error('Error al agendar cita:', err);
       setMensaje({
         tipo: 'error',
-        texto: 'No se pudo registrar la cita. Por favor verifica los datos o intenta nuevamente.'
+        texto: 'No se pudo registrar la cita. Verifica la conexión o intenta nuevamente.'
       });
     } finally {
       setCargando(false);
@@ -145,553 +61,350 @@ function SalaVirtualContent() {
   };
 
   return (
-    <main className={`min-h-screen p-4 md:p-8 transition-colors duration-300 ${modoCalma ? 'bg-[#101D2B] text-[#E2E8F0]' : 'bg-[#FAF8F5] text-[#1B4D3E]'}`}>
-      
-      {/* Header Superior de la Sala */}
-      <header className={`max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b ${
-        modoCalma ? 'border-slate-700' : 'border-[#52796F]/30'
+    <main className={`min-h-screen transition-colors duration-500 ${
+      modoCalma ? 'bg-[#F0F7FF] text-[#0C4A6E]' : 'bg-[#FAF8F5] text-[#1B4D3E]'
+    }`}>
+      {/* Header Principal */}
+      <header className={`transition-colors duration-500 text-white shadow-md sticky top-0 z-50 ${
+        modoCalma ? 'bg-[#0369A1]' : 'bg-[#1B4D3E]'
       }`}>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#1B4D3E] text-white flex items-center justify-center font-black text-sm shadow-md border border-[#A8B58A]">
-            ASL
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <img 
+              src="/logo-asl.png.png" 
+              alt="Logo ASL Ideas SpA" 
+              className="w-14 h-14 md:w-16 md:h-16 object-contain rounded-2xl bg-white p-1.5 border-2 border-white/60 shadow-md"
+              onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+            />
+            <div>
+              <h1 className="text-lg md:text-xl font-black tracking-tight text-white">
+                Sala Virtual & Videollamada B2B
+              </h1>
+              <p className="text-xs text-[#BAE6FD] font-semibold">
+                {portal} — Inclusión & Ley TEA N° 21.545
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-black tracking-tight">{initialApp}</h1>
-            <p className="text-xs opacity-75 font-semibold">Sala Virtual B2B & Convenios Institucionales</p>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setModoCalma(!modoCalma)}
-            className={`px-3 py-1.5 text-xs font-bold rounded-xl border transition ${
-              modoCalma ? 'bg-[#78ACE9] text-[#101D2B] border-[#90B2D9]' : 'bg-[#A8B58A] text-[#1B4D3E] border-[#52796F]'
-            }`}
-          >
-            {modoCalma ? 'Modo Calma Activo' : 'Activar Modo Calma (TEA)'}
-          </button>
-          <a
-            href="/"
-            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#52796F] text-white hover:bg-[#1B4D3E] transition shadow-sm"
-          >
-            Volver a la Web
-          </a>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setModoCalma(!modoCalma)}
+              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition shadow-md border cursor-pointer ${
+                modoCalma 
+                  ? 'bg-[#0284C7] text-white border-white hover:bg-[#0369A1]' 
+                  : 'bg-[#2D6A4F] text-white border-[#B08D4B]/40 hover:bg-[#1B4D3E]'
+              }`}
+            >
+              {modoCalma ? 'Modo Azul Océano Activo' : 'Activar Modo Calma (TEA)'}
+            </button>
+
+            <Link
+              href="/"
+              className="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#B08D4B] text-white hover:bg-[#8e7039] transition shadow-md"
+            >
+              Volver al Inicio
+            </Link>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuAbierto(!menuAbierto)}
+                aria-label="Abrir Menú"
+                className={`w-9 h-9 rounded-xl text-white flex flex-col items-center justify-center gap-1 transition shadow-md cursor-pointer ${
+                  modoCalma ? 'bg-[#0284C7] hover:bg-[#0369A1]' : 'bg-[#2D6A4F] hover:bg-[#1B4D3E]'
+                }`}
+              >
+                <span className="w-4 h-0.5 bg-white rounded-full"></span>
+                <span className="w-4 h-0.5 bg-white rounded-full"></span>
+                <span className="w-4 h-0.5 bg-white rounded-full"></span>
+              </button>
+
+              {menuAbierto && (
+                <div className="absolute right-0 mt-3 w-72 bg-white text-[#1B4D3E] rounded-2xl shadow-2xl border-2 border-[#0369A1]/20 p-4 z-50 space-y-4">
+                  <div>
+                    <h4 className="text-xs font-black uppercase tracking-wider mb-2 border-b border-slate-200 pb-1 text-[#0C4A6E]">
+                      Navegación Sala Virtual
+                    </h4>
+                    <div className="space-y-1.5 text-xs font-bold">
+                      <button onClick={() => { setTabActiva('vivo'); setMenuAbierto(false); }} className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#F0F7FF]">
+                        1. Transmisión / Videollamada
+                      </button>
+                      <button onClick={() => { setTabActiva('cita'); setMenuAbierto(false); }} className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#F0F7FF]">
+                        2. Agendamiento B2B
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
-      {/* Navegacion por Pestanas (Sala en Vivo / Agendar Cita) */}
-      <div className="max-w-7xl mx-auto mb-6 flex flex-wrap gap-2 border-b border-slate-300/40 pb-2">
+      {/* Tabs de Navegación Interiores */}
+      <div className="max-w-7xl mx-auto px-4 pt-6 pb-2 flex gap-3">
         <button
           type="button"
           onClick={() => setTabActiva('vivo')}
-          className={`px-4 py-2 text-sm font-bold rounded-xl transition ${
+          className={`px-5 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
             tabActiva === 'vivo'
-              ? 'bg-[#1B4D3E] text-white shadow-md'
-              : 'bg-white/80 text-[#52796F] hover:bg-white border border-[#A8B58A]/30'
+              ? modoCalma ? 'bg-[#0369A1] text-white border-[#0369A1]' : 'bg-[#1B4D3E] text-white border-[#1B4D3E]'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Sala Virtual en Vivo
+          Sala Virtual / Videollamada en Vivo
         </button>
         <button
           type="button"
           onClick={() => setTabActiva('cita')}
-          className={`px-4 py-2 text-sm font-bold rounded-xl transition ${
+          className={`px-5 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
             tabActiva === 'cita'
-              ? 'bg-[#1B4D3E] text-white shadow-md'
-              : 'bg-white/80 text-[#52796F] hover:bg-white border border-[#A8B58A]/30'
+              ? modoCalma ? 'bg-[#0369A1] text-white border-[#0369A1]' : 'bg-[#1B4D3E] text-white border-[#1B4D3E]'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Agendar Cita en la Sala
+          Agendar Cita B2B
         </button>
       </div>
 
-      {/* PESTANA 1: SALA EN VIVO */}
+      {/* Vista 1: Videollamada en Vivo */}
       {tabActiva === 'vivo' && (
-        <section className="max-w-7xl mx-auto space-y-6">
-          
-          {/* BARRA DE LOS 5 BOTONES PRINCIPALES */}
-          <div className="bg-[#1B4D3E] p-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-2 border border-[#A8B58A]/40 text-white">
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setVistaSala('principal')}
-                className={`px-4 py-2 text-xs font-extrabold rounded-xl transition ${
-                  vistaSala === 'principal' ? 'bg-[#52796F] text-white shadow-md' : 'bg-[#1B4D3E] text-slate-200 hover:bg-[#52796F]/50'
-                }`}
-              >
-                Principal
-              </button>
-              <button
-                type="button"
-                onClick={() => setVistaSala('invitar')}
-                className={`px-4 py-2 text-xs font-extrabold rounded-xl transition ${
-                  vistaSala === 'invitar' ? 'bg-[#52796F] text-white shadow-md' : 'bg-[#1B4D3E] text-slate-200 hover:bg-[#52796F]/50'
-                }`}
-              >
-                Presentación / Invitar colaborador
-              </button>
-              <button
-                type="button"
-                onClick={() => setVistaSala('archivos')}
-                className={`px-4 py-2 text-xs font-extrabold rounded-xl transition ${
-                  vistaSala === 'archivos' ? 'bg-[#52796F] text-white shadow-md' : 'bg-[#1B4D3E] text-slate-200 hover:bg-[#52796F]/50'
-                }`}
-              >
-                Misión/Visión - Adjuntar archivo
-              </button>
-              <button
-                type="button"
-                onClick={() => setVistaSala('notas')}
-                className={`px-4 py-2 text-xs font-extrabold rounded-xl transition ${
-                  vistaSala === 'notas' ? 'bg-[#52796F] text-white shadow-md' : 'bg-[#1B4D3E] text-slate-200 hover:bg-[#52796F]/50'
-                }`}
-              >
-                Pizarra - Notas relevantes
-              </button>
-              <button
-                type="button"
-                onClick={() => setVistaSala('imprimir')}
-                className={`px-4 py-2 text-xs font-extrabold rounded-xl transition ${
-                  vistaSala === 'imprimir' ? 'bg-[#52796F] text-white shadow-md' : 'bg-[#1B4D3E] text-slate-200 hover:bg-[#52796F]/50'
-                }`}
-              >
-                Imprimir Transcripción y Acuerdos
-              </button>
+        <section className="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-4">
+            <div className={`relative aspect-video rounded-3xl overflow-hidden border-2 shadow-2xl flex flex-col items-center justify-center p-6 text-center transition-all duration-500 ${
+              modoCalma ? 'bg-[#0C4A6E] border-[#0284C7] text-white' : 'bg-[#1B4D3E] border-[#2D6A4F] text-white'
+            }`}>
+              <div className="w-20 h-20 rounded-full bg-white/10 border-2 border-white/30 flex items-center justify-center mb-4 shadow-inner">
+                <img src="/logo-asl.png.png" alt="Logo ASL" className="w-12 h-12 object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+              </div>
+              <span className="px-3 py-1 bg-white/20 text-white text-[10px] font-black uppercase rounded-full tracking-wider mb-2">
+                Conexión Segura — Ley N° 21.663
+              </span>
+              <h3 className="text-xl md:text-2xl font-black mb-1">
+                Videollamada en Vivo — {portal}
+              </h3>
+              <p className="text-xs text-white/80 max-w-md">
+                Espacio virtual accesible con baja sobrecarga sensorial para reuniones corporativas, asesorías clínicas y convenios institucionales.
+              </p>
             </div>
 
-            {/* Selector de Pantallas / Grid */}
-            <div className="flex items-center gap-2 bg-[#101D2B] px-3 py-1.5 rounded-xl border border-slate-700 text-xs">
-              <span className="font-bold text-slate-300">Pantalla:</span>
+            {/* Panel de Controles de Videollamada */}
+            <div className={`p-4 rounded-2xl border-2 flex flex-wrap items-center justify-center gap-4 transition-all duration-500 ${
+              modoCalma ? 'bg-white border-[#0284C7]/30 shadow-blue-100' : 'bg-white border-[#1B4D3E]/20 shadow-md'
+            }`}>
               <button
                 type="button"
-                onClick={() => setGridModo('1')}
-                className={`px-2 py-0.5 rounded font-bold ${gridModo === '1' ? 'bg-[#52796F] text-white' : 'text-slate-400 hover:text-white'}`}
+                onClick={() => setMicActivo(!micActivo)}
+                className={`px-5 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
+                  micActivo 
+                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' 
+                    : 'bg-red-600 text-white border-red-600'
+                }`}
               >
-                1
+                {micActivo ? 'Micrófono Activado' : 'Micrófono Desactivado'}
               </button>
+
               <button
                 type="button"
-                onClick={() => setGridModo('2')}
-                className={`px-2 py-0.5 rounded font-bold ${gridModo === '2' ? 'bg-[#52796F] text-white' : 'text-slate-400 hover:text-white'}`}
+                onClick={() => setCamActiva(!camActiva)}
+                className={`px-5 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
+                  camActiva 
+                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' 
+                    : 'bg-red-600 text-white border-red-600'
+                }`}
               >
-                2 (PYME Dual)
+                {camActiva ? 'Cámara Activada' : 'Cámara Desactivada'}
               </button>
+
               <button
                 type="button"
-                onClick={() => setGridModo('4')}
-                className={`px-2 py-0.5 rounded font-bold ${gridModo === '4' ? 'bg-[#52796F] text-white' : 'text-slate-400 hover:text-white'}`}
+                onClick={() => setTabActiva('cita')}
+                className="px-5 py-2.5 text-xs font-bold rounded-xl bg-[#B08D4B] text-white hover:bg-[#8e7039] transition shadow-sm"
               >
-                4 (Grid)
+                + Invitar Participantes
               </button>
             </div>
           </div>
 
-          {/* CONTENIDO SEGUN VISTA SELECCIONADA */}
-          
-          {/* VISTA 1: PRINCIPAL */}
-          {vistaSala === 'principal' && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-4">
-                
-                {/* Cuadrícula de Transmisión */}
-                <div className={`relative aspect-video bg-[#101D2B] rounded-3xl overflow-hidden border-2 border-[#52796F]/50 shadow-2xl p-2 ${
-                  gridModo === '2' ? 'grid grid-cols-2 gap-2' : gridModo === '4' ? 'grid grid-cols-2 grid-rows-2 gap-2' : 'flex items-center justify-center'
-                }`}>
-                  
-                  {/* Cámara Principal */}
-                  <div className="relative w-full h-full bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center">
-                    {camActiva ? (
-                      <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="text-center p-6 text-slate-300">
-                        <p className="text-xs uppercase font-bold tracking-wider text-[#E8A5A5] mb-1">Transmisión Principal en Vivo</p>
-                        <h3 className="text-lg font-black text-white">{initialApp}</h3>
-                        <p className="text-xs text-slate-400 mt-2">Cámara apagada. Haz clic en "Encender Cámara" para activar video.</p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Pantalla 2 en Cuadrícula */}
-                  {(gridModo === '2' || gridModo === '4') && (
-                    <div className="relative w-full h-full bg-slate-800 rounded-2xl flex items-center justify-center border border-slate-700 p-4 text-center">
-                      <p className="text-xs text-slate-300 font-bold">Invitado PYME 02 (Conectado)</p>
-                    </div>
-                  )}
-
-                  {/* Pantallas 3 y 4 en Cuadrícula */}
-                  {gridModo === '4' && (
-                    <>
-                      <div className="relative w-full h-full bg-slate-800 rounded-2xl flex items-center justify-center border border-slate-700 p-4 text-center">
-                        <p className="text-xs text-slate-300 font-bold">Invitado PYME 03 (Esperando)</p>
-                      </div>
-                      <div className="relative w-full h-full bg-slate-800 rounded-2xl flex items-center justify-center border border-slate-700 p-4 text-center">
-                        <p className="text-xs text-slate-300 font-bold">Invitado PYME 04 (Esperando)</p>
-                      </div>
-                    </>
-                  )}
-
-                  {/* Transcripción Flotante en Vivo */}
-                  {transcripcionesActiva && (
-                    <div className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-md p-3 rounded-xl border border-white/20 text-center text-xs text-emerald-300 font-medium">
-                      {subtitulos}
-                    </div>
-                  )}
-                </div>
-
-                {/* Botones de Control Directo de Videollamada */}
-                <div className="flex flex-wrap items-center justify-center gap-4 p-4 bg-white rounded-2xl border border-[#A8B58A] shadow-md">
-                  <button
-                    type="button"
-                    onClick={() => setMicActivo(!micActivo)}
-                    className={`px-5 py-2.5 text-xs font-black rounded-xl transition shadow-sm ${
-                      micActivo ? 'bg-[#52796F] text-white' : 'bg-red-600 text-white'
-                    }`}
-                  >
-                    {micActivo ? 'Micrófono Encendido' : 'Micrófono Silenciado'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setCamActiva(!camActiva)}
-                    className={`px-5 py-2.5 text-xs font-black rounded-xl transition shadow-sm ${
-                      camActiva ? 'bg-[#52796F] text-white' : 'bg-red-600 text-white'
-                    }`}
-                  >
-                    {camActiva ? 'Cámara Encendida' : 'Encender Cámara'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setTranscripcionesActiva(!transcripcionesActiva)}
-                    className={`px-5 py-2.5 text-xs font-black rounded-xl transition shadow-sm ${
-                      transcripcionesActiva ? 'bg-[#1B4D3E] text-white' : 'bg-slate-700 text-slate-200'
-                    }`}
-                  >
-                    {transcripcionesActiva ? 'Transcribir Reunión (Activo)' : 'Iniciar Transcripción'}
-                  </button>
-                </div>
-              </div>
-
-              {/* Panel de Informacion Lateral */}
-              <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/30 shadow-xl flex flex-col justify-between">
-                <div className="space-y-4">
-                  <h3 className="text-md font-black text-[#1B4D3E]">Información de la Sala</h3>
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    Espacio accesible diseñado con baja sobrecarga sensorial para reuniones institucionales y convenios B2B.
-                  </p>
-                  <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#A8B58A]/50 text-xs space-y-1">
-                    <p className="font-bold text-[#1B4D3E]">Estado de Sala:</p>
-                    <p className="text-slate-600">Conexión cifrada bajo estándar Ley N° 21.663.</p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setTabActiva('cita')}
-                  className="w-full py-3 bg-[#52796F] hover:bg-[#1B4D3E] text-white text-xs font-bold rounded-xl transition shadow-md mt-6 block text-center"
-                >
-                  Agregar Invitados / Agendar Cita B2B
-                </button>
+          {/* Lateral Informativo */}
+          <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-6 transition-all duration-500 ${
+            modoCalma ? 'bg-white border-[#0284C7]/40' : 'bg-white border-[#1B4D3E]/30'
+          }`}>
+            <div className="space-y-4">
+              <h3 className={`text-lg font-black ${modoCalma ? 'text-[#0C4A6E]' : 'text-[#1B4D3E]'}`}>
+                Estado de la Sesión
+              </h3>
+              <div className="space-y-2 text-xs text-slate-700">
+                <p><strong>Portal:</strong> {portal}</p>
+                <p><strong>Encriptación:</strong> TLS 1.3 (Ley N° 21.663)</p>
+                <p><strong>Accesibilidad:</strong> Norma Ley TEA N° 21.545</p>
+                <p><strong>Asistencia Directa:</strong> +56 9 8330 2145</p>
               </div>
             </div>
-          )}
 
-          {/* VISTA 2: PRESENTACION / INVITAR COLABORADOR */}
-          {vistaSala === 'invitar' && (
-            <div className="bg-white p-6 md:p-8 rounded-3xl border-2 border-[#52796F]/30 shadow-xl max-w-3xl mx-auto space-y-6 text-[#1B4D3E]">
-              <div>
-                <h3 className="text-xl font-black">Presentación & Invitar Colaborador</h3>
-                <p className="text-xs text-slate-600 mt-1">Ingresa el correo electrónico de tus socios o miembros de la PYME para enviar la clave de acceso a la llamada.</p>
-              </div>
+            <button
+              type="button"
+              onClick={() => setTabActiva('cita')}
+              className={`w-full py-3 text-white font-bold text-xs rounded-xl transition shadow-md text-center block ${
+                modoCalma ? 'bg-[#0369A1] hover:bg-[#0284C7]' : 'bg-[#1B4D3E] hover:bg-[#2D6A4F]'
+              }`}
+            >
+              Agendar Cita B2B
+            </button>
+          </div>
+        </section>
+      )}
 
-              <form onSubmit={handleAgregarInvitado} className="flex gap-3">
-                <input
-                  type="email"
-                  required
-                  placeholder="correo@socio-empresa.cl"
-                  value={invitadoEmail}
-                  onChange={(e) => setInvitadoEmail(e.target.value)}
-                  className="flex-1 px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs text-[#1B4D3E] focus:outline-none focus:border-[#52796F]"
-                />
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 bg-[#52796F] hover:bg-[#1B4D3E] text-white font-bold text-xs rounded-xl transition shadow-md"
-                >
-                  Enviar Invitación
-                </button>
-              </form>
-
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold text-[#1B4D3E]">Invitados Confirmados en esta Sesión:</h4>
-                {invitadosLista.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">No hay invitados adicionales registrados en la lista.</p>
-                ) : (
-                  <ul className="space-y-1 text-xs text-slate-700">
-                    {invitadosLista.map((inv, idx) => (
-                      <li key={idx} className="bg-[#FAF8F5] p-2 rounded-lg border border-slate-200">
-                        {inv}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+      {/* Vista 2: Formulario de Agendamiento B2B */}
+      {tabActiva === 'cita' && (
+        <section className="max-w-3xl mx-auto px-4 py-8">
+          <div className={`p-6 md:p-8 rounded-3xl border-2 shadow-2xl space-y-6 transition-all duration-500 ${
+            modoCalma ? 'bg-white border-[#0284C7]/40' : 'bg-white border-[#1B4D3E]/30'
+          }`}>
+            <div>
+              <h2 className={`text-xl md:text-2xl font-black mb-1 ${modoCalma ? 'text-[#0C4A6E]' : 'text-[#1B4D3E]'}`}>
+                Agendar Cita y Vincular a Videollamada B2B
+              </h2>
+              <p className="text-xs text-slate-600">
+                Completa los datos corporativos para reservar tu bloque de atención y recibir las credenciales cifradas de acceso.
+              </p>
             </div>
-          )}
 
-          {/* VISTA 3: MISION/VISION & ADJUNTAR ARCHIVOS */}
-          {vistaSala === 'archivos' && (
-            <div className="bg-white p-6 md:p-8 rounded-3xl border-2 border-[#52796F]/30 shadow-xl max-w-4xl mx-auto space-y-6 text-[#1B4D3E]">
-              <div>
-                <h3 className="text-xl font-black">Misión, Visión & Visor de Archivos Adjuntos</h3>
-                <p className="text-xs text-slate-600 mt-1">Revisa los lineamientos de la sala y los documentos adjuntados durante la videoconferencia.</p>
+            {mensaje && (
+              <div className={`p-4 rounded-2xl text-xs font-bold ${
+                mensaje.tipo === 'exito' 
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' 
+                  : 'bg-red-50 text-red-800 border border-red-300'
+              }`}>
+                {mensaje.texto}
               </div>
+            )}
 
-              {/* Mision y Vision */}
+            <form onSubmit={handleSubmitCita} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#A8B58A]/40 text-xs space-y-2">
-                  <h4 className="font-bold text-[#1B4D3E] text-sm">Misión Institucional</h4>
-                  <p className="text-slate-700 leading-relaxed">
-                    Transformar la salud digital y el autocuidado mediante soluciones tecnologicas amables, eliminando barreras sensoriales y promoviendo la inclusión efectiva.
-                  </p>
-                </div>
-                <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#A8B58A]/40 text-xs space-y-2">
-                  <h4 className="font-bold text-[#1B4D3E] text-sm">Visión Estratégica</h4>
-                  <p className="text-slate-700 leading-relaxed">
-                    Ser la red líder de salud y bienestar inclusivo B2B en América Latina, conectando personas con PYMEs comprometidas en un entorno seguro y accesible.
-                  </p>
-                </div>
-              </div>
-
-              {/* Adjuntar y Lista de Archivos */}
-              <div className="space-y-4 pt-2">
-                <h4 className="text-sm font-black text-[#1B4D3E]">Visor de Archivos de la Reunión</h4>
-                
-                <form onSubmit={handleAgregarArchivo} className="flex gap-3">
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                    Nombre Completo o Razón Social *
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="Nombre del archivo a adjuntar (ej: Minuta_Firmada.pdf)"
-                    value={nuevoNombreArchivo}
-                    onChange={(e) => setNuevoNombreArchivo(e.target.value)}
-                    className="flex-1 px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs text-[#1B4D3E] focus:outline-none focus:border-[#52796F]"
+                    placeholder="Ej: ASL Ideas SpA / Juan Pérez"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
                   />
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 bg-[#52796F] hover:bg-[#1B4D3E] text-white font-bold text-xs rounded-xl transition shadow-md"
-                  >
-                    Adjuntar Archivo
-                  </button>
-                </form>
-
-                <div className="space-y-2">
-                  {archivos.map((arc, i) => (
-                    <div key={i} className="flex items-center justify-between p-3 bg-[#FAF8F5] rounded-xl border border-slate-200 text-xs">
-                      <div>
-                        <p className="font-bold text-[#1B4D3E]">{arc.nombre}</p>
-                        <p className="text-[10px] text-slate-500">Subido: {arc.fecha} | Tamaño: {arc.tamano}</p>
-                      </div>
-                      <span className="px-3 py-1 bg-[#A8B58A]/30 text-[#1B4D3E] rounded-lg font-bold">
-                        Disponible
-                      </span>
-                    </div>
-                  ))}
                 </div>
-              </div>
-            </div>
-          )}
 
-          {/* VISTA 4: PIZARRA / NOTAS RELEVANTES */}
-          {vistaSala === 'notas' && (
-            <div className="bg-white p-6 md:p-8 rounded-3xl border-2 border-[#52796F]/30 shadow-xl max-w-4xl mx-auto space-y-4 text-[#1B4D3E]">
-              <div>
-                <h3 className="text-xl font-black">Pizarra & Bloc de Notas Relevantes</h3>
-                <p className="text-xs text-slate-600">Redacta las minutas, puntos clave y compromisos asumidos durante la sesión B2B.</p>
-              </div>
-
-              <textarea
-                rows={12}
-                value={notasPizarra}
-                onChange={(e) => setNotasPizarra(e.target.value)}
-                className="w-full p-4 bg-[#FAF8F5] border border-slate-300 rounded-2xl text-xs font-mono text-[#1B4D3E] focus:outline-none focus:border-[#52796F] leading-relaxed"
-                placeholder="Escribe las notas de la reunión..."
-              />
-            </div>
-          )}
-
-          {/* VISTA 5: IMPRIMIR TRANSCRIPCION Y ACUERDOS */}
-          {vistaSala === 'imprimir' && (
-            <div className="bg-white p-6 md:p-8 rounded-3xl border-2 border-[#52796F]/30 shadow-xl max-w-4xl mx-auto space-y-6 text-[#1B4D3E]">
-              <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xl font-black">Transcripción & Registro de Acuerdos</h3>
-                  <p className="text-xs text-slate-600">Descarga la transcripción oficial en texto o genera la impresión directa del acta.</p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleDescargarTranscripcion}
-                    className="px-4 py-2 bg-[#52796F] hover:bg-[#1B4D3E] text-white font-bold text-xs rounded-xl transition shadow-md"
-                  >
-                    Descargar (.txt)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="px-4 py-2 bg-[#1B4D3E] hover:bg-[#52796F] text-white font-bold text-xs rounded-xl transition shadow-md"
-                  >
-                    Imprimir Acta
-                  </button>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                    RUT Corporativo / Personal *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: 76.543.210-K"
+                    value={rut}
+                    onChange={(e) => setRut(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
+                  />
                 </div>
               </div>
 
-              <div className="bg-[#FAF8F5] p-5 rounded-2xl border border-slate-300 space-y-4 text-xs font-mono">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <h4 className="font-bold text-[#1B4D3E] uppercase text-[11px] mb-1">Notas y Minuta Acumulada:</h4>
-                  <pre className="whitespace-pre-wrap text-slate-800">{notasPizarra}</pre>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                    Correo Electrónico *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="contacto@empresa.cl"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
+                  />
                 </div>
-                <hr className="border-slate-300" />
+
                 <div>
-                  <h4 className="font-bold text-[#1B4D3E] uppercase text-[11px] mb-1">Transcripción en Tiempo Real:</h4>
-                  <p className="text-slate-800">{subtitulos}</p>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                    Correos de Invitados (Opcional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="gerencia@empresa.cl, ti@empresa.cl"
+                    value={invitados}
+                    onChange={(e) => setInvitados(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
+                  />
                 </div>
               </div>
-            </div>
-          )}
 
-        </section>
-      )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                    Fecha Preferente *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={fecha}
+                    onChange={(e) => setFecha(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
+                  />
+                </div>
 
-      {/* PESTANA 2: FORMULARIO DE AGENDAMIENTO B2B */}
-      {tabActiva === 'cita' && (
-        <section className="max-w-3xl mx-auto bg-white p-6 md:p-8 rounded-3xl border-2 border-[#52796F]/30 shadow-2xl text-[#1B4D3E]">
-          <div className="mb-6">
-            <h2 className="text-xl md:text-2xl font-black mb-2">
-              Agendar Cita en la Sala de {portal}
-            </h2>
-            <p className="text-xs md:text-sm text-slate-600">
-              Selecciona la fecha y bloque de atención B2B. Al agendar, la cita quedará automáticamente vinculada con la Video Reunión en vivo.
-            </p>
-          </div>
-
-          {mensaje && (
-            <div className={`p-4 mb-6 rounded-xl text-xs md:text-sm font-bold ${
-              mensaje.tipo === 'exito' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-100 text-red-800 border border-red-300'
-            }`}>
-              {mensaje.texto}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmitCita} className="space-y-4 text-left">
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                Nombre Completo o Empresa <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Ej: Centro Médico ASL / Juan Pérez"
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#52796F]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                RUT o RUT Tributario <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Ej: 76.543.210-K / 12.345.678-9"
-                value={rut}
-                onChange={(e) => setRut(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#52796F]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                Correo Electrónico <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="email"
-                required
-                placeholder="correo@ejemplo.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#52796F]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                Correos de Invitados Adicionales (Opcional)
-              </label>
-              <input
-                type="text"
-                placeholder="Ej: gerencia@empresa.cl, ti@empresa.cl"
-                value={invitados}
-                onChange={(e) => setInvitados(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#52796F]"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  Fecha Preferente <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={fecha}
-                  onChange={(e) => setFecha(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#52796F]"
-                />
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
+                    Bloque Horario *
+                  </label>
+                  <select
+                    value={hora}
+                    onChange={(e) => setHora(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
+                  >
+                    <option value="09:00 AM">09:00 AM</option>
+                    <option value="10:00 AM">10:00 AM</option>
+                    <option value="11:00 AM">11:00 AM</option>
+                    <option value="12:00 PM">12:00 PM</option>
+                    <option value="03:00 PM">03:00 PM</option>
+                    <option value="04:00 PM">04:00 PM</option>
+                    <option value="05:00 PM">05:00 PM</option>
+                  </select>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  Bloque Horario <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={hora}
-                  onChange={(e) => setHora(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[#FAF8F5] border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#52796F]"
-                >
-                  <option value="09:00 AM">09:00 AM</option>
-                  <option value="10:00 AM">10:00 AM</option>
-                  <option value="11:00 AM">11:00 AM</option>
-                  <option value="12:00 PM">12:00 PM</option>
-                  <option value="03:00 PM">03:00 PM</option>
-                  <option value="04:00 PM">04:00 PM</option>
-                  <option value="05:00 PM">05:00 PM</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="pt-4">
               <button
                 type="submit"
                 disabled={cargando}
-                className="w-full py-3 bg-[#52796F] hover:bg-[#1B4D3E] text-white text-xs font-bold rounded-xl transition shadow-md disabled:opacity-50"
+                className={`w-full py-3 text-white font-bold text-xs rounded-xl transition shadow-md block ${
+                  modoCalma ? 'bg-[#0369A1] hover:bg-[#0284C7]' : 'bg-[#1B4D3E] hover:bg-[#2D6A4F]'
+                }`}
               >
-                {cargando ? 'Guardando agendamiento...' : 'Confirmar Cita y Vincular a la Video Reunión'}
+                {cargando ? 'Procesando Agendamiento...' : 'Confirmar Cita B2B y Generar Enlace'}
               </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </section>
       )}
 
+      {/* Footer */}
+      <footer className={`text-white py-8 px-4 border-t-4 mt-12 transition-colors duration-500 ${
+        modoCalma ? 'bg-[#0C4A6E] border-[#38BDF8]' : 'bg-[#1B4D3E] border-[#B08D4B]'
+      }`}>
+        <div className="max-w-7xl mx-auto text-center text-xs space-y-2">
+          <p className="font-bold">ASL Ideas SpA — Plataforma de Sala Virtual & Videollamada B2B</p>
+          <p className="text-slate-200">Ley TEA N° 21.545 & Ciberseguridad Ley N° 21.663</p>
+        </div>
+      </footer>
     </main>
   );
 }
 
 export default function SalaVirtualPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-500">Cargando Sala Virtual...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-slate-500 text-xs">Cargando Sala Virtual...</div>}>
       <SalaVirtualContent />
     </Suspense>
   );
