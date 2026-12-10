@@ -10,7 +10,8 @@ interface ArchivoAdjunto {
   tamano: string;
   tipo: string;
   hora: string;
-  url?: string;
+  url: string;
+  esImagen: boolean;
 }
 
 interface LineaTranscripcion {
@@ -29,16 +30,16 @@ function SalaVirtualContent() {
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
   const [modoCalma, setModoCalma] = useState(false);
-  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [menuAgregarAbierto, setMenuAgregarAbierto] = useState(false);
 
-  // Funcionalidad 1: Transcripción en Vivo
+  // Transcripción en Vivo
   const [transcribiendo, setTranscribiendo] = useState(false);
   const [transcripciones, setTranscripciones] = useState<LineaTranscripcion[]>([
     {
       id: '1',
       hora: '10:00 AM',
       emisor: 'Sistema ASL',
-      texto: 'Transcripción en tiempo real inicializada bajo norma Ley N° 21.663.'
+      texto: 'Sesión iniciada bajo estándar de accesibilidad TEA (Ley N° 21.545) y cifrado Ley N° 21.663.'
     }
   ]);
 
@@ -47,9 +48,7 @@ function SalaVirtualContent() {
   const toggleTranscripcion = () => {
     if (transcribiendo) {
       setTranscribiendo(false);
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
+      if (recognitionRef.current) recognitionRef.current.stop();
     } else {
       setTranscribiendo(true);
       if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
@@ -62,38 +61,38 @@ function SalaVirtualContent() {
         recognition.onresult = (event: any) => {
           for (let i = event.resultIndex; i < event.results.length; ++i) {
             if (event.results[i].isFinal) {
-              const text = event.results[i][0].transcript;
-              const nuevaLinea: LineaTranscripcion = {
-                id: Date.now().toString(),
-                hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                emisor: 'Participante',
-                texto: text
-              };
-              setTranscripciones((prev) => [...prev, nuevaLinea]);
+              const text = event.results[i].transcript;
+              setTranscripciones((prev) => [
+                ...prev,
+                {
+                  id: Date.now().toString(),
+                  hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  emisor: 'Participante',
+                  texto: text
+                }
+              ]);
             }
           }
         };
-
-        recognition.onerror = (err: any) => {
-          console.log('Info audio:', err);
-        };
-
         recognition.start();
         recognitionRef.current = recognition;
       } else {
-        const sim: LineaTranscripcion = {
-          id: Date.now().toString(),
-          hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          emisor: 'Asistente ASL',
-          texto: 'Grabación de audio en vivo activada para la sesión.'
-        };
-        setTranscripciones((prev) => [...prev, sim]);
+        setTranscripciones((prev) => [
+          ...prev,
+          {
+            id: Date.now().toString(),
+            hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            emisor: 'Sistema ASL',
+            texto: 'Transcripción de voz activada para esta videollamada.'
+          }
+        ]);
       }
     }
   };
 
-  // Funcionalidad 2: Adjuntar Archivo
+  // Archivos Adjuntos con Previsualización
   const [archivos, setArchivos] = useState<ArchivoAdjunto[]>([]);
+  const [archivoPrevisualizar, setArchivoPrevisualizar] = useState<ArchivoAdjunto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleBotonAdjuntar = () => {
@@ -105,28 +104,30 @@ function SalaVirtualContent() {
     if (!files || files.length === 0) return;
 
     const file = files[0];
+    const objectUrl = URL.createObjectURL(file);
+    const esImagen = file.type.startsWith('image/');
+
     const nuevoArchivo: ArchivoAdjunto = {
       id: Date.now().toString(),
       nombre: file.name,
       tamano: (file.size / 1024).toFixed(1) + ' KB',
       tipo: file.type || 'Documento',
       hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      url: URL.createObjectURL(file)
+      url: objectUrl,
+      esImagen: esImagen
     };
 
     setArchivos((prev) => [...prev, nuevoArchivo]);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Funcionalidad 3: Escribir Notas B2B
+  // Notas B2B
   const [notas, setNotas] = useState('');
   const [notaGuardada, setNotaGuardada] = useState(false);
 
   useEffect(() => {
     const notasPrevias = localStorage.getItem('asl_notas_reunion');
-    if (notasPrevias) {
-      setNotas(notasPrevias);
-    }
+    if (notasPrevias) setNotas(notasPrevias);
   }, []);
 
   const handleGuardarNotas = () => {
@@ -140,7 +141,7 @@ function SalaVirtualContent() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Notas_Reunion_${portalParam.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.txt`;
+    a.download = `Notas_${portalParam.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -150,10 +151,8 @@ function SalaVirtualContent() {
   const [rut, setRut] = useState('');
   const [email, setEmail] = useState('');
   const [invitados, setInvitados] = useState('');
-  const [portal] = useState(portalParam);
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('10:00 AM');
-
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
 
@@ -166,13 +165,13 @@ function SalaVirtualContent() {
       const { supabase } = await import('@/lib/supabaseClient').catch(() => ({ supabase: null as any }));
       if (supabase) {
         const { error } = await supabase.from('citas_b2b').insert([
-          { nombre, rut, email, invitados, portal, fecha, hora }
+          { nombre, rut, email, invitados, portal: portalParam, fecha, hora }
         ]);
         if (error) throw error;
       }
       setMensaje({
         tipo: 'exito',
-        texto: '¡Cita agendada y vinculada exitosamente a la Videollamada B2B!'
+        texto: '¡Cita confirmada y vinculada a la Videollamada B2B!'
       });
       setNombre('');
       setRut('');
@@ -180,212 +179,252 @@ function SalaVirtualContent() {
       setInvitados('');
       setFecha('');
     } catch (err: any) {
-      console.error('Error al agendar cita:', err);
       setMensaje({
         tipo: 'error',
-        texto: 'No se pudo registrar la cita. Verifica la conexión o intenta nuevamente.'
+        texto: 'No se pudo agendar. Revisa la conexión o intenta de nuevo.'
       });
     } finally {
       setCargando(false);
     }
   };
 
+  // Tema de Color Único que cambia al conmutar Modo TEA
+  const theme = modoCalma
+    ? {
+        bg: 'bg-[#F0F7FF]',
+        text: 'text-[#0C4A6E]',
+        header: 'bg-[#0369A1]',
+        cardBg: 'bg-white',
+        border: 'border-[#0284C7]/30',
+        accent: 'bg-[#0369A1] hover:bg-[#0284C7] text-white',
+        activeBtn: 'bg-[#0284C7] text-white',
+        inactiveBtn: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+        videoBg: 'bg-[#0C4A6E] border-[#0284C7]'
+      }
+    : {
+        bg: 'bg-[#FAF8F5]',
+        text: 'text-[#1B4D3E]',
+        header: 'bg-[#1B4D3E]',
+        cardBg: 'bg-white',
+        border: 'border-[#1B4D3E]/20',
+        accent: 'bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white',
+        activeBtn: 'bg-[#1B4D3E] text-white',
+        inactiveBtn: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+        videoBg: 'bg-[#1B4D3E] border-[#2D6A4F]'
+      };
+
   return (
-    <main className={`min-h-screen transition-colors duration-500 ${
-      modoCalma ? 'bg-[#F0F7FF] text-[#0C4A6E]' : 'bg-[#FAF8F5] text-[#1B4D3E]'
-    }`}>
-      {/* Header Principal */}
-      <header className={`transition-colors duration-500 text-white shadow-md sticky top-0 z-50 ${
-        modoCalma ? 'bg-[#0369A1]' : 'bg-[#1B4D3E]'
-      }`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+    <main className={`min-h-screen transition-colors duration-500 ${theme.bg} ${theme.text}`}>
+      
+      {/* Header Limpio */}
+      <header className={`transition-colors duration-500 text-white shadow-md sticky top-0 z-50 ${theme.header}`}>
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <img 
               src="/logo-asl.png.png" 
               alt="Logo ASL Ideas SpA" 
-              className="w-14 h-14 md:w-16 md:h-16 object-contain rounded-2xl bg-white p-1.5 border-2 border-white/60 shadow-md"
+              className="w-12 h-12 object-contain rounded-xl bg-white p-1 shadow-sm"
               onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
             />
             <div>
-              <h1 className="text-lg md:text-xl font-black tracking-tight text-white">
-                Sala Virtual & Videollamada B2B
+              <h1 className="text-base md:text-lg font-bold tracking-tight text-white leading-tight">
+                Sala Virtual B2B
               </h1>
-              <p className="text-xs text-[#BAE6FD] font-semibold">
-                {portal} — Inclusión & Ley TEA N° 21.545
+              <p className="text-[11px] opacity-90 font-medium">
+                {portalParam}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setModoCalma(!modoCalma)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition shadow-md border cursor-pointer ${
-                modoCalma 
-                  ? 'bg-[#0284C7] text-white border-white hover:bg-[#0369A1]' 
-                  : 'bg-[#2D6A4F] text-white border-[#B08D4B]/40 hover:bg-[#1B4D3E]'
-              }`}
+              className="px-3 py-1.5 text-xs font-bold rounded-xl transition bg-white/15 hover:bg-white/25 text-white border border-white/30 shadow-sm cursor-pointer"
             >
-              {modoCalma ? 'Modo Azul Océano Activo' : 'Activar Modo Calma (TEA)'}
+              {modoCalma ? 'Modo Océano TEA' : 'Modo Calma TEA'}
             </button>
 
             <Link
               href="/"
-              className="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#B08D4B] text-white hover:bg-[#8e7039] transition shadow-md"
+              className="px-3 py-1.5 text-xs font-bold rounded-xl bg-[#B08D4B] hover:bg-[#8e7039] text-white transition shadow-sm"
             >
-              Volver al Inicio
+              Inicio
             </Link>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setMenuAbierto(!menuAbierto)}
-                aria-label="Abrir Menú"
-                className={`w-9 h-9 rounded-xl text-white flex flex-col items-center justify-center gap-1 transition shadow-md cursor-pointer ${
-                  modoCalma ? 'bg-[#0284C7] hover:bg-[#0369A1]' : 'bg-[#2D6A4F] hover:bg-[#1B4D3E]'
-                }`}
-              >
-                <span className="w-4 h-0.5 bg-white rounded-full"></span>
-                <span className="w-4 h-0.5 bg-white rounded-full"></span>
-                <span className="w-4 h-0.5 bg-white rounded-full"></span>
-              </button>
-
-              {menuAbierto && (
-                <div className="absolute right-0 mt-3 w-72 bg-white text-[#1B4D3E] rounded-2xl shadow-2xl border-2 border-[#0369A1]/20 p-4 z-50 space-y-4">
-                  <div>
-                    <h4 className="text-xs font-black uppercase tracking-wider mb-2 border-b border-slate-200 pb-1 text-[#0C4A6E]">
-                      Navegación Sala Virtual
-                    </h4>
-                    <div className="space-y-1.5 text-xs font-bold">
-                      <button onClick={() => { setTabActiva('vivo'); setMenuAbierto(false); }} className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#F0F7FF]">
-                        1. Videollamada & Herramientas
-                      </button>
-                      <button onClick={() => { setTabActiva('cita'); setMenuAbierto(false); }} className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-[#F0F7FF]">
-                        2. Agendamiento B2B
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         </div>
       </header>
 
-      {/* Tabs de Navegación Interiores */}
-      <div className="max-w-7xl mx-auto px-4 pt-6 pb-2 flex gap-3">
+      {/* Tabs Principales */}
+      <div className="max-w-7xl mx-auto px-4 pt-5 pb-2 flex gap-2">
         <button
           type="button"
           onClick={() => setTabActiva('vivo')}
-          className={`px-5 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
-            tabActiva === 'vivo'
-              ? modoCalma ? 'bg-[#0369A1] text-white border-[#0369A1]' : 'bg-[#1B4D3E] text-white border-[#1B4D3E]'
-              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          className={`px-4 py-2 text-xs font-bold rounded-xl transition shadow-sm border ${
+            tabActiva === 'vivo' ? theme.activeBtn : theme.inactiveBtn
           }`}
         >
-          Sala Virtual / Videollamada en Vivo
+          Videollamada en Vivo
         </button>
         <button
           type="button"
           onClick={() => setTabActiva('cita')}
-          className={`px-5 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
-            tabActiva === 'cita'
-              ? modoCalma ? 'bg-[#0369A1] text-white border-[#0369A1]' : 'bg-[#1B4D3E] text-white border-[#1B4D3E]'
-              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+          className={`px-4 py-2 text-xs font-bold rounded-xl transition shadow-sm border ${
+            tabActiva === 'cita' ? theme.activeBtn : theme.inactiveBtn
           }`}
         >
           Agendar Cita B2B
         </button>
       </div>
 
-      {/* Vista 1: Videollamada en Vivo + Herramientas Funcionales */}
+      {/* Vista 1: Videollamada Minimalista con Iconos */}
       {tabActiva === 'vivo' && (
-        <section className="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section className="max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          {/* Columna Izquierda (2/3): Videollamada + Controles */}
+          {/* Columna Izquierda: Pantalla + Iconos */}
           <div className="lg:col-span-2 space-y-4">
             
-            {/* Pantalla de Videollamada */}
-            <div className={`relative aspect-video rounded-3xl overflow-hidden border-2 shadow-2xl flex flex-col items-center justify-center p-6 text-center transition-all duration-500 ${
-              modoCalma ? 'bg-[#0C4A6E] border-[#0284C7] text-white' : 'bg-[#1B4D3E] border-[#2D6A4F] text-white'
-            }`}>
-              <div className="w-20 h-20 rounded-full bg-white/10 border-2 border-white/30 flex items-center justify-center mb-4 shadow-inner">
+            {/* Recuadro de Videollamada Limpio con Botón Floating '+' */}
+            <div className={`relative aspect-video rounded-3xl overflow-hidden border-2 shadow-xl flex flex-col items-center justify-center p-6 text-center text-white transition-all duration-500 ${theme.videoBg}`}>
+              
+              {/* Botón Flotante '+' (Agregar) en la esquina superior derecha */}
+              <div className="absolute top-4 right-4 z-20">
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMenuAgregarAbierto(!menuAgregarAbierto)}
+                    title="Agregar elemento o invitado"
+                    className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white border border-white/40 shadow-lg flex items-center justify-center transition transform hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+                    </svg>
+                  </button>
+
+                  {/* Popover del Botón Agregar */}
+                  {menuAgregarAbierto && (
+                    <div className="absolute right-0 mt-2 w-56 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-2 z-30 text-left space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => { handleBotonAdjuntar(); setMenuAgregarAbierto(false); }}
+                        className="w-full px-3 py-2 text-xs font-bold rounded-xl hover:bg-slate-100 flex items-center gap-2 text-slate-700 cursor-pointer"
+                      >
+                        <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                        </svg>
+                        Agregar Archivo
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => { setTabActiva('cita'); setMenuAgregarAbierto(false); }}
+                        className="w-full px-3 py-2 text-xs font-bold rounded-xl hover:bg-slate-100 flex items-center gap-2 text-slate-700 cursor-pointer"
+                      >
+                        <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        Agregar Invitado B2B
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Contenido Central Limpio */}
+              <div className="w-20 h-20 rounded-full bg-white/10 border border-white/30 flex items-center justify-center mb-3 shadow-inner">
                 <img src="/logo-asl.png.png" alt="Logo ASL" className="w-12 h-12 object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
-              <span className="px-3 py-1 bg-white/20 text-white text-[10px] font-black uppercase rounded-full tracking-wider mb-2">
-                Conexión Cifrada — Ley N° 21.663
-              </span>
-              <h3 className="text-xl md:text-2xl font-black mb-1">
-                Videollamada en Vivo — {portal}
+              <h3 className="text-lg md:text-xl font-bold mb-1">
+                {portalParam}
               </h3>
-              <p className="text-xs text-white/80 max-w-md mb-2">
-                Espacio de alta accesibilidad cognitiva diseñado sin distracciones ni destellos molestos.
+              <p className="text-xs text-white/80 max-w-sm">
+                Videollamada interactiva en tiempo real
               </p>
 
-              {/* Estado Visual de Audio/Video */}
-              <div className="flex items-center gap-3 mt-2">
-                <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${micActivo ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400' : 'bg-red-500/20 text-red-200 border border-red-400'}`}>
-                  {micActivo ? 'Micrófono En Vivo' : 'Micrófono Muteado'}
-                </span>
-                <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${camActiva ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400' : 'bg-red-500/20 text-red-200 border border-red-400'}`}>
-                  {camActiva ? 'Cámara En Vivo' : 'Cámara Apagada'}
-                </span>
+              {/* Indicadores de Estado discretos */}
+              <div className="flex items-center gap-2 mt-3">
+                <span className={`w-2.5 h-2.5 rounded-full ${micActivo ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`} title={micActivo ? 'Micrófono Activo' : 'Micrófono Muteado'}></span>
+                <span className={`w-2.5 h-2.5 rounded-full ${camActiva ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`} title={camActiva ? 'Cámara Activa' : 'Cámara Apagada'}></span>
                 {transcribiendo && (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400 animate-pulse">
-                    Transcripción Activa
-                  </span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping" title="Transcribiendo..."></span>
                 )}
               </div>
             </div>
 
-            {/* Barra de Botones Principales */}
-            <div className={`p-4 rounded-2xl border-2 flex flex-wrap items-center justify-center gap-3 transition-all duration-500 ${
-              modoCalma ? 'bg-white border-[#0284C7]/30 shadow-blue-100' : 'bg-white border-[#1B4D3E]/20 shadow-md'
-            }`}>
+            {/* Barra Inferior Limpia SOLO con ICONOS */}
+            <div className={`p-3 rounded-2xl border flex items-center justify-center gap-3 shadow-sm transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
+              
+              {/* Icono Micrófono */}
               <button
                 type="button"
                 onClick={() => setMicActivo(!micActivo)}
-                className={`px-4 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
+                title={micActivo ? 'Desactivar Micrófono' : 'Activar Micrófono'}
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   micActivo 
-                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' 
-                    : 'bg-red-600 text-white border-red-600'
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700' 
+                    : 'bg-red-500 text-white hover:bg-red-600'
                 }`}
               >
-                {micActivo ? 'Micrófono Encendido' : 'Micrófono Apagado'}
+                {micActivo ? (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                  </svg>
+                )}
               </button>
 
+              {/* Icono Cámara */}
               <button
                 type="button"
                 onClick={() => setCamActiva(!camActiva)}
-                className={`px-4 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
+                title={camActiva ? 'Desactivar Cámara' : 'Activar Cámara'}
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   camActiva 
-                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' 
-                    : 'bg-red-600 text-white border-red-600'
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700' 
+                    : 'bg-red-500 text-white hover:bg-red-600'
                 }`}
               >
-                {camActiva ? 'Cámara Encendida' : 'Cámara Apagada'}
+                {camActiva ? (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                  </svg>
+                )}
               </button>
 
-              {/* Botón 1: Transcribir Reunión */}
+              {/* Icono Transcribir (CC / Subtítulos) */}
               <button
                 type="button"
                 onClick={toggleTranscripcion}
-                className={`px-4 py-2.5 text-xs font-bold rounded-xl transition shadow-sm border ${
+                title={transcribiendo ? 'Detener Transcripción' : 'Transcribir Reunión'}
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   transcribiendo 
-                    ? 'bg-sky-600 text-white border-sky-600 animate-pulse' 
-                    : 'bg-slate-800 text-white border-slate-700 hover:bg-slate-700'
+                    ? 'bg-sky-600 text-white ring-2 ring-sky-300 animate-pulse' 
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300'
                 }`}
               >
-                {transcribiendo ? 'Detener Transcripción' : 'Transcribir Reunión'}
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                </svg>
               </button>
 
-              {/* Botón 2: Adjuntar Archivo */}
+              {/* Icono Adjuntar Archivo */}
               <button
                 type="button"
                 onClick={handleBotonAdjuntar}
-                className="px-4 py-2.5 text-xs font-bold rounded-xl bg-slate-800 text-white border border-slate-700 hover:bg-slate-700 transition shadow-sm"
+                title="Adjuntar Archivo"
+                className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 flex items-center justify-center transition shadow-sm cursor-pointer"
               >
-                Adjuntar Archivo
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
               </button>
 
               <input
@@ -395,36 +434,35 @@ function SalaVirtualContent() {
                 className="hidden"
               />
 
+              {/* Botón Icono '+' (Agregar/Invitar) */}
               <button
                 type="button"
                 onClick={() => setTabActiva('cita')}
-                className="px-4 py-2.5 text-xs font-bold rounded-xl bg-[#B08D4B] text-white hover:bg-[#8e7039] transition shadow-sm"
+                title="Agregar Invitados / Cita B2B"
+                className="w-11 h-11 rounded-2xl bg-[#B08D4B] hover:bg-[#8e7039] text-white flex items-center justify-center transition shadow-sm cursor-pointer"
               >
-                + Invitar Participantes
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+                </svg>
               </button>
+
             </div>
 
-            {/* Módulo de Transcripción en Vivo */}
-            <div className={`p-5 rounded-3xl border-2 shadow-lg space-y-3 transition-all duration-500 ${
-              modoCalma ? 'bg-white border-[#0284C7]/30' : 'bg-white border-[#1B4D3E]/20'
-            }`}>
+            {/* Recuadro de Transcripción en Vivo */}
+            <div className={`p-4 rounded-2xl border shadow-sm space-y-2 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h4 className={`text-xs font-black uppercase tracking-wider ${modoCalma ? 'text-[#0C4A6E]' : 'text-[#1B4D3E]'}`}>
-                  Transcripción de la Reunión en Tiempo Real
-                </h4>
-                <span className="text-[11px] text-slate-500">
-                  {transcribiendo ? 'Escuchando voz...' : 'Pausado'}
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Transcripción de la Reunión
+                </span>
+                <span className="text-[10px] text-slate-500 font-semibold">
+                  {transcribiendo ? 'Escuchando...' : 'Pausado'}
                 </span>
               </div>
-
-              <div className="max-h-40 overflow-y-auto space-y-2 pr-2 text-xs">
-                {transcripciones.map((item) => (
-                  <div key={item.id} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                    <div className="flex items-center justify-between text-[10px] text-slate-500 font-bold mb-1">
-                      <span>{item.emisor}</span>
-                      <span>{item.hora}</span>
-                    </div>
-                    <p className="text-slate-800 font-medium leading-relaxed">{item.texto}</p>
+              <div className="max-h-36 overflow-y-auto space-y-1.5 text-xs pr-1">
+                {transcripciones.map((t) => (
+                  <div key={t.id} className="p-2 bg-slate-50 rounded-xl border border-slate-200">
+                    <span className="text-[10px] text-slate-400 font-bold mr-2">{t.hora}</span>
+                    <span className="font-semibold text-slate-800">{t.texto}</span>
                   </div>
                 ))}
               </div>
@@ -432,42 +470,52 @@ function SalaVirtualContent() {
 
           </div>
 
-          {/* Columna Derecha (1/3): Archivos Adjuntos + Notas B2B */}
-          <div className="space-y-6">
+          {/* Columna Derecha: Previsualizador de Archivos Adjuntos + Bloc de Notas */}
+          <div className="space-y-4">
 
-            {/* Módulo 1: Archivos Adjuntos */}
-            <div className={`p-6 rounded-3xl border-2 shadow-xl space-y-4 transition-all duration-500 ${
-              modoCalma ? 'bg-white border-[#0284C7]/40' : 'bg-white border-[#1B4D3E]/30'
-            }`}>
+            {/* Previsualización de Archivos Adjuntos */}
+            <div className={`p-5 rounded-3xl border shadow-lg space-y-3 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 className={`text-sm font-black uppercase tracking-wider ${modoCalma ? 'text-[#0C4A6E]' : 'text-[#1B4D3E]'}`}>
-                  Archivos de la Reunión
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  Archivos Adjuntos
                 </h3>
-                <span className="text-xs bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-full">
+                <span className="text-[11px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-full">
                   {archivos.length}
                 </span>
               </div>
 
               {archivos.length === 0 ? (
-                <p className="text-xs text-slate-500 text-center py-4 italic">
-                  No hay archivos adjuntos. Haz clic en "Adjuntar Archivo" para compartir documentos durante la sesión.
-                </p>
+                <div className="text-center py-6 text-xs text-slate-400 italic">
+                  No hay archivos subidos. Presiona el icono del clip o el '+' para adjuntar.
+                </div>
               ) : (
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                  {archivos.map((doc) => (
-                    <div key={doc.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
-                      <div className="truncate">
-                        <p className="font-bold text-slate-800 truncate">{doc.nombre}</p>
-                        <p className="text-[10px] text-slate-500">{doc.tamano} — {doc.hora}</p>
-                      </div>
-                      {doc.url && (
+                <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                  {archivos.map((arc) => (
+                    <div key={arc.id} className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="truncate">
+                          <p className="text-xs font-bold text-slate-800 truncate">{arc.nombre}</p>
+                          <p className="text-[10px] text-slate-400">{arc.tamano} — {arc.hora}</p>
+                        </div>
                         <a
-                          href={doc.url}
-                          download={doc.nombre}
-                          className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-[#0369A1] text-white hover:bg-[#0284C7] shrink-0"
+                          href={arc.url}
+                          download={arc.nombre}
+                          className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-700 shrink-0"
                         >
                           Descargar
                         </a>
+                      </div>
+
+                      {/* Visualización Directa si es Imagen */}
+                      {arc.esImagen && (
+                        <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-950 flex items-center justify-center">
+                          <img 
+                            src={arc.url} 
+                            alt={arc.nombre} 
+                            className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition"
+                            onClick={() => setArchivoPrevisualizar(arc)}
+                          />
+                        </div>
                       )}
                     </div>
                   ))}
@@ -475,13 +523,11 @@ function SalaVirtualContent() {
               )}
             </div>
 
-            {/* Módulo 2: Escribir Notas de la Reunión */}
-            <div className={`p-6 rounded-3xl border-2 shadow-xl space-y-4 transition-all duration-500 ${
-              modoCalma ? 'bg-white border-[#0284C7]/40' : 'bg-white border-[#1B4D3E]/30'
-            }`}>
+            {/* Bloc de Notas B2B */}
+            <div className={`p-5 rounded-3xl border shadow-lg space-y-3 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 className={`text-sm font-black uppercase tracking-wider ${modoCalma ? 'text-[#0C4A6E]' : 'text-[#1B4D3E]'}`}>
-                  Bloc de Notas B2B
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  Notas de la Reunión
                 </h3>
                 {notaGuardada && (
                   <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -491,22 +537,20 @@ function SalaVirtualContent() {
               </div>
 
               <textarea
-                rows={6}
+                rows={5}
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
-                placeholder="Escribe aquí las notas, compromisos o acuerdos de la reunión..."
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 focus:outline-none focus:border-[#0369A1] resize-none leading-relaxed"
+                placeholder="Escribe aquí los acuerdos, actas o notas de la llamada..."
+                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 focus:outline-none focus:border-slate-400 resize-none leading-relaxed"
               />
 
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={handleGuardarNotas}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl text-white transition shadow-sm ${
-                    modoCalma ? 'bg-[#0369A1] hover:bg-[#0284C7]' : 'bg-[#1B4D3E] hover:bg-[#2D6A4F]'
-                  }`}
+                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition shadow-sm ${theme.accent}`}
                 >
-                  Guardar Nota
+                  Guardar
                 </button>
                 <button
                   type="button"
@@ -523,133 +567,69 @@ function SalaVirtualContent() {
         </section>
       )}
 
-      {/* Vista 2: Formulario de Agendamiento B2B */}
-      {tabActiva === 'cita' && (
-        <section className="max-w-3xl mx-auto px-4 py-8">
-          <div className={`p-6 md:p-8 rounded-3xl border-2 shadow-2xl space-y-6 transition-all duration-500 ${
-            modoCalma ? 'bg-white border-[#0284C7]/40' : 'bg-white border-[#1B4D3E]/30'
-          }`}>
-            <div>
-              <h2 className={`text-xl md:text-2xl font-black mb-1 ${modoCalma ? 'text-[#0C4A6E]' : 'text-[#1B4D3E]'}`}>
-                Agendar Cita y Vincular a Videollamada B2B
-              </h2>
-              <p className="text-xs text-slate-600">
-                Completa los datos corporativos para reservar tu bloque de atención y recibir las credenciales cifradas de acceso.
-              </p>
+      {/* Modal de Previsualización en Grande de Imágenes */}
+      {archivoPrevisualizar && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setArchivoPrevisualizar(null)}>
+          <div className="max-w-2xl w-full bg-white rounded-3xl p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b pb-2">
+              <h4 className="text-xs font-bold text-slate-800 truncate">{archivoPrevisualizar.nombre}</h4>
+              <button
+                type="button"
+                onClick={() => setArchivoPrevisualizar(null)}
+                className="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer"
+              >
+                ✕
+              </button>
             </div>
+            <div className="rounded-2xl overflow-hidden max-h-[70vh] flex items-center justify-center bg-slate-950">
+              <img src={archivoPrevisualizar.url} alt={archivoPrevisualizar.nombre} className="max-h-[68vh] object-contain" />
+            </div>
+          </div>
+        </div>
+      )}
 
+      {/* Vista 2: Formulario de Citas B2B */}
+      {tabActiva === 'cita' && (
+        <section className="max-w-2xl mx-auto px-4 py-8">
+          <div className={`p-6 md:p-8 rounded-3xl border shadow-xl space-y-5 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
+            <h2 className="text-xl font-bold">Agendar Cita B2B</h2>
             {mensaje && (
-              <div className={`p-4 rounded-2xl text-xs font-bold ${
-                mensaje.tipo === 'exito' 
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' 
-                  : 'bg-red-50 text-red-800 border border-red-300'
-              }`}>
+              <div className={`p-3 rounded-xl text-xs font-bold ${mensaje.tipo === 'exito' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
                 {mensaje.texto}
               </div>
             )}
-
-            <form onSubmit={handleSubmitCita} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onSubmit={handleSubmitCita} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Nombre / Empresa *</label>
+                <input type="text" required value={nombre} onChange={(e) => setNombre(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
-                    Nombre Completo o Razón Social *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Ej: ASL Ideas SpA / Juan Pérez"
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
-                  />
+                  <label className="block font-bold text-slate-700 mb-1">RUT *</label>
+                  <input type="text" required value={rut} onChange={(e) => setRut(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
-                    RUT Corporativo / Personal *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Ej: 76.543.210-K"
-                    value={rut}
-                    onChange={(e) => setRut(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
-                  />
+                  <label className="block font-bold text-slate-700 mb-1">Email *</label>
+                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
-                    Correo Electrónico *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="contacto@empresa.cl"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
-                  />
+                  <label className="block font-bold text-slate-700 mb-1">Fecha *</label>
+                  <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
-                    Correos de Invitados (Opcional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="gerencia@empresa.cl, ti@empresa.cl"
-                    value={invitados}
-                    onChange={(e) => setInvitados(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
-                    Fecha Preferente *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={fecha}
-                    onChange={(e) => setFecha(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1">
-                    Bloque Horario *
-                  </label>
-                  <select
-                    value={hora}
-                    onChange={(e) => setHora(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-[#0369A1]"
-                  >
+                  <label className="block font-bold text-slate-700 mb-1">Hora *</label>
+                  <select value={hora} onChange={(e) => setHora(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl">
                     <option value="09:00 AM">09:00 AM</option>
                     <option value="10:00 AM">10:00 AM</option>
                     <option value="11:00 AM">11:00 AM</option>
-                    <option value="12:00 PM">12:00 PM</option>
                     <option value="03:00 PM">03:00 PM</option>
-                    <option value="04:00 PM">04:00 PM</option>
-                    <option value="05:00 PM">05:00 PM</option>
                   </select>
                 </div>
               </div>
-
-              <button
-                type="submit"
-                disabled={cargando}
-                className={`w-full py-3 text-white font-bold text-xs rounded-xl transition shadow-md block ${
-                  modoCalma ? 'bg-[#0369A1] hover:bg-[#0284C7]' : 'bg-[#1B4D3E] hover:bg-[#2D6A4F]'
-                }`}
-              >
-                {cargando ? 'Procesando Agendamiento...' : 'Confirmar Cita B2B y Generar Enlace'}
+              <button type="submit" disabled={cargando} className={`w-full py-3 rounded-xl font-bold cursor-pointer ${theme.accent}`}>
+                {cargando ? 'Agendando...' : 'Confirmar Cita'}
               </button>
             </form>
           </div>
@@ -657,14 +637,10 @@ function SalaVirtualContent() {
       )}
 
       {/* Footer */}
-      <footer className={`text-white py-8 px-4 border-t-4 mt-12 transition-colors duration-500 ${
-        modoCalma ? 'bg-[#0C4A6E] border-[#38BDF8]' : 'bg-[#1B4D3E] border-[#B08D4B]'
-      }`}>
-        <div className="max-w-7xl mx-auto text-center text-xs space-y-2">
-          <p className="font-bold">ASL Ideas SpA — Plataforma de Sala Virtual & Videollamada B2B</p>
-          <p className="text-slate-200">Ley TEA N° 21.545 & Ciberseguridad Ley N° 21.663</p>
-        </div>
+      <footer className={`py-6 px-4 text-center text-xs text-white border-t transition-colors duration-500 ${theme.header}`}>
+        <p className="font-semibold">ASL Ideas SpA — Sala Virtual & Videollamada B2B</p>
       </footer>
+
     </main>
   );
 }
