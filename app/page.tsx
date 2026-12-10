@@ -14,7 +14,7 @@ export default function HomePage() {
       <header className="bg-[#1B4D3E] text-white shadow-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
           
-          {/* Logo Principal Agrandado */}
+          {/* Logo Principal ASL Ideas SpA */}
           <div className="flex items-center gap-4">
             <img 
               src="/logo-asl.png.png" 
@@ -123,7 +123,7 @@ export default function HomePage() {
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#1B4D3E]/20 shadow-md flex items-center justify-center shrink-0">
-                <img src="/logo-asl.png.png" alt="Logo ASL" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                <img src="/logo-asl.png.png" alt="Logo ASL Ideas" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-[#1B4D3E]">ASL Ideas SpA</h3>
@@ -149,7 +149,7 @@ export default function HomePage() {
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#2D6A4F]/20 shadow-md flex items-center justify-center shrink-0">
-                <img src="/logo-asl.png.png" alt="Logo Lawenmoll" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                <img src="/logo-lawenmoll.jpg.png" alt="Logo LAWENMOLL" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-[#1B4D3E]">LAWENMOLL</h3>
@@ -175,7 +175,7 @@ export default function HomePage() {
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#B08D4B]/20 shadow-md flex items-center justify-center shrink-0">
-                <img src="/logo-asl.png.png" alt="Logo Wellness" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                <img src="/logo-wellness.jpg.jpg" alt="Logo Wellness" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-[#1B4D3E]">Wellness Web App</h3>
@@ -201,7 +201,7 @@ export default function HomePage() {
             </div>
             <div className="flex items-center gap-4">
               <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white p-2 border-2 border-[#1B4D3E]/20 shadow-md flex items-center justify-center shrink-0">
-                <img src="/logo-asl.png.png" alt="Logo Sabiduría Ancestral" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                <img src="/logo-bienestar.png.png" alt="Logo Sabiduría Ancestral" className="w-full h-full object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-[#1B4D3E]">Sabiduría Ancestral / Bienestar</h3>
