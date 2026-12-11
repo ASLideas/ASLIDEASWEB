@@ -530,7 +530,7 @@ function SalaVirtualContent() {
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          {/* Columna Izquierda: Grilla Multi-Pantalla + Controles */}
+          {/* Columna Izquierda: Video Principal / Mosaico Multi-Pantalla + Controles */}
           <div className="lg:col-span-2 space-y-4">
             
             {/* Contenedor de Video (Multi-Pantalla) */}
@@ -790,17 +790,25 @@ function SalaVirtualContent() {
 
             </div>
 
-            {/* Recuadro de Transcripcion */}
-            <div className={`p-4 rounded-2xl border shadow-sm space-y-2 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
+          </div>
+
+          {/* Columna Derecha: Transcripcion + Toma de Acuerdos + Archivos + Notas */}
+          <div className="space-y-4">
+
+            {/* 1. Recuadro de Transcripcion en la Columna Derecha */}
+            <div className={`p-4 rounded-3xl border shadow-lg space-y-2 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Transcripcion de Voz en Vivo
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                  <svg className="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                  </svg>
+                  Transcripcion de Voz
                 </span>
-                <span className="text-[10px] text-slate-500 font-semibold">
-                  {transcribiendo ? 'Escuchando voz...' : 'Pausado'}
+                <span className="text-[10px] text-slate-500 font-semibold bg-slate-100 px-2 py-0.5 rounded-full">
+                  {transcribiendo ? 'Escuchando...' : 'Pausado'}
                 </span>
               </div>
-              <div className="max-h-36 overflow-y-auto space-y-1.5 text-xs pr-1">
+              <div className="max-h-44 overflow-y-auto space-y-1.5 text-xs pr-1">
                 {transcripciones.map((t) => (
                   <div key={t.id} className="p-2 bg-slate-50 rounded-xl border border-slate-200">
                     <span className="text-[10px] text-slate-400 font-bold mr-2">{t.hora}</span>
@@ -810,34 +818,37 @@ function SalaVirtualContent() {
               </div>
             </div>
 
-            {/* MODULO: Toma de Acuerdos para Todos */}
+            {/* 2. MODULO: Toma de Acuerdos B2B en la Columna Derecha */}
             <div className={`p-5 rounded-3xl border shadow-lg space-y-4 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                    <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     Toma de Acuerdos B2B
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[10px] text-slate-500">
                     Compromisos y acuerdos validados por los participantes
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleDescargarActaAcuerdos}
-                  className="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition shadow-sm"
+                  className="px-2.5 py-1 text-[10px] font-bold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition shadow-sm shrink-0"
                 >
-                  Descargar Acta (.txt)
+                  Acta (.txt)
                 </button>
               </div>
 
               {/* Formulario rapido para agregar acuerdo */}
-              <form onSubmit={handleAgregarAcuerdo} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <form onSubmit={handleAgregarAcuerdo} className="space-y-2">
                 <input
                   type="text"
                   placeholder="Nuevo acuerdo o compromiso..."
                   value={nuevoAcuerdoTitulo}
                   onChange={(e) => setNuevoAcuerdoTitulo(e.target.value)}
-                  className="sm:col-span-2 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-slate-500"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-slate-500"
                 />
                 <div className="flex gap-1.5">
                   <input
@@ -845,11 +856,11 @@ function SalaVirtualContent() {
                     placeholder="Responsable"
                     value={nuevoAcuerdoResp}
                     onChange={(e) => setNuevoAcuerdoResp(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-slate-500"
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-slate-500"
                   />
                   <button
                     type="submit"
-                    className={`px-3 py-2 text-xs font-bold rounded-xl text-white shrink-0 shadow-sm ${theme.accent}`}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-xl text-white shrink-0 shadow-sm ${theme.accent}`}
                   >
                     + Agregar
                   </button>
@@ -857,15 +868,15 @@ function SalaVirtualContent() {
               </form>
 
               {/* Lista de Acuerdos */}
-              <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {acuerdos.map((ac) => (
                   <div
                     key={ac.id}
-                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-xs transition ${
+                    className={`p-2.5 rounded-2xl border flex items-center justify-between gap-2 text-xs transition ${
                       ac.aprobado ? 'bg-emerald-50/80 border-emerald-300' : 'bg-slate-50 border-slate-200'
                     }`}
                   >
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-start gap-2">
                       <input
                         type="checkbox"
                         checked={ac.aprobado}
@@ -877,29 +888,27 @@ function SalaVirtualContent() {
                           {ac.titulo}
                         </p>
                         <p className="text-[10px] text-slate-500">
-                          Responsable: <span className="font-bold text-slate-700">{ac.responsable}</span> — {ac.hora}
+                          {ac.responsable} — {ac.hora}
                         </p>
                       </div>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${
                       ac.aprobado ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'
                     }`}>
-                      {ac.aprobado ? 'Aprobado' : 'Pendiente'}
+                      {ac.aprobado ? 'OK' : 'Pend.'}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
 
-          </div>
-
-          {/* Columna Derecha: Archivos Adjuntos + Visualizador Directo (Imagen, PDF, Texto) + Notas */}
-          <div className="space-y-4">
-
-            {/* Archivos Adjuntos con Visualizacion de Texto, PDF e Imagenes */}
+            {/* 3. Archivos Adjuntos con Visualizacion de Texto, PDF e Imagenes */}
             <div className={`p-5 rounded-3xl border shadow-lg space-y-3 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                  <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                  </svg>
                   Archivos & Fuentes
                 </h3>
                 <span className="text-[11px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-full">
@@ -908,11 +917,11 @@ function SalaVirtualContent() {
               </div>
 
               {archivos.length === 0 ? (
-                <div className="text-center py-6 text-xs text-slate-400 italic">
-                  No hay archivos subidos. Presiona el clip o el '+' para adjuntar PDFs, Textos e Imagenes.
+                <div className="text-center py-4 text-xs text-slate-400 italic">
+                  No hay archivos subidos. Usa el icono del clip para adjuntar PDFs, Textos o Imagenes.
                 </div>
               ) : (
-                <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+                <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
                   {archivos.map((arc) => (
                     <div key={arc.id} className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -924,16 +933,16 @@ function SalaVirtualContent() {
                           <button
                             type="button"
                             onClick={() => setArchivoPrevisualizar(arc)}
-                            className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-[#0369A1] text-white hover:bg-[#0284C7] shrink-0 cursor-pointer"
+                            className="px-2 py-1 text-[10px] font-bold rounded-lg bg-[#0369A1] text-white hover:bg-[#0284C7] shrink-0 cursor-pointer"
                           >
-                            Visualizar
+                            Ver
                           </button>
                           <a
                             href={arc.url}
                             download={arc.nombre}
-                            className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-700 shrink-0"
+                            className="px-2 py-1 text-[10px] font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-700 shrink-0"
                           >
-                            Descargar
+                            Bajar
                           </a>
                         </div>
                       </div>
@@ -952,17 +961,17 @@ function SalaVirtualContent() {
 
                       {/* Visualizador de Archivo de Texto */}
                       {arc.esTexto && arc.contenidoTexto && (
-                        <div className="p-2.5 bg-white rounded-xl border border-slate-200 max-h-28 overflow-y-auto font-mono text-[11px] text-slate-700 leading-relaxed whitespace-pre-wrap">
-                          {arc.contenidoTexto.slice(0, 300)}...
+                        <div className="p-2 bg-white rounded-xl border border-slate-200 max-h-24 overflow-y-auto font-mono text-[10px] text-slate-700 leading-relaxed whitespace-pre-wrap">
+                          {arc.contenidoTexto.slice(0, 250)}...
                         </div>
                       )}
 
                       {/* Pill Indicador PDF */}
                       {arc.esPdf && (
-                        <div className="p-2 bg-red-50 border border-red-200 rounded-xl text-[11px] text-red-800 flex items-center justify-between font-medium">
-                          <span>Documento PDF interactivo</span>
+                        <div className="p-2 bg-red-50 border border-red-200 rounded-xl text-[10px] text-red-800 flex items-center justify-between font-medium">
+                          <span>Documento PDF</span>
                           <span className="font-bold underline cursor-pointer" onClick={() => setArchivoPrevisualizar(arc)}>
-                            Abrir visor PDF ➔
+                            Abrir visor ➔
                           </span>
                         </div>
                       )}
@@ -972,11 +981,14 @@ function SalaVirtualContent() {
               )}
             </div>
 
-            {/* Bloc de Notas B2B */}
+            {/* 4. Bloc de Notas B2B */}
             <div className={`p-5 rounded-3xl border shadow-lg space-y-3 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                  Notas de la Reunión
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                  <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Notas de la Reunion
                 </h3>
                 {notaGuardada && (
                   <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -986,10 +998,10 @@ function SalaVirtualContent() {
               </div>
 
               <textarea
-                rows={5}
+                rows={4}
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
-                placeholder="Escribe aquí los acuerdos, actas o notas de la llamada..."
+                placeholder="Escribe aqui tus notas..."
                 className="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 focus:outline-none focus:border-slate-400 resize-none leading-relaxed"
               />
 
@@ -997,16 +1009,16 @@ function SalaVirtualContent() {
                 <button
                   type="button"
                   onClick={handleGuardarNotas}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition shadow-sm ${theme.accent}`}
+                  className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition shadow-sm ${theme.accent}`}
                 >
                   Guardar
                 </button>
                 <button
                   type="button"
                   onClick={handleDescargarNotas}
-                  className="px-3 py-2 text-xs font-bold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition shadow-sm"
+                  className="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition shadow-sm"
                 >
-                  Descargar (.txt)
+                  Bajar (.txt)
                 </button>
               </div>
             </div>
