@@ -55,7 +55,7 @@ function SalaVirtualContent() {
   const videoLocalRef = useRef<HTMLVideoElement | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
 
-  // Manejo Real de Cámara y Micrófono vía WebRTC (getUserMedia)
+  // Manejo Real de Camara y Microfono via WebRTC (getUserMedia)
   useEffect(() => {
     async function solicitarHardware() {
       if (!camActiva && !micActivo) {
@@ -84,8 +84,8 @@ function SalaVirtualContent() {
           }
         }
       } catch (err: any) {
-        console.error('Error accediendo a cámara/micrófono:', err);
-        setErrorHardware('No se pudo acceder a la cámara/micrófono local. Verifica los permisos de tu navegador.');
+        console.error('Error accediendo a camara/microfono:', err);
+        setErrorHardware('No se pudo acceder a la camara/microfono local. Verifica los permisos de tu navegador.');
       }
     }
 
@@ -98,14 +98,14 @@ function SalaVirtualContent() {
     };
   }, [camActiva, micActivo]);
 
-  // Transcripción Real en Tiempo Real con Web Speech API
+  // Transcripcion Real en Tiempo Real con Web Speech API
   const [transcribiendo, setTranscribiendo] = useState(false);
   const [transcripciones, setTranscripciones] = useState<LineaTranscripcion[]>([
     {
       id: '1',
       hora: '10:00 AM',
       emisor: 'Sistema ASL',
-      texto: 'Sesión iniciada bajo norma Ley TEA N° 21.545 y ciberseguridad Ley N° 21.663.'
+      texto: 'Sesion iniciada bajo norma Ley TEA N° 21.545 y ciberseguridad Ley N° 21.663.'
     }
   ]);
 
@@ -181,14 +181,14 @@ function SalaVirtualContent() {
     }
   };
 
-  // Múltiples Pantallas en la Video Reunión
+  // Multiples Pantallas en la Video Reunion
   const [gridModo, setGridModo] = useState<'mosaico' | 'destacado'>('mosaico');
   const [pantallaDestacadaId, setPantallaDestacadaId] = useState<string>('p2');
 
   const feeds: PantallaFeed[] = [
-    { id: 'p1', nombre: 'Sala Principal ASL', rol: 'Anfitrión / Casa Matriz', avatar: 'ASL' },
-    { id: 'p2', nombre: 'Tu Cámara (Local)', rol: 'Participante Activo', avatar: 'TÚ' },
-    { id: 'p3', nombre: 'Presentación B2B', rol: 'Pantalla Compartida', avatar: 'PPT', esPantallaCompartida: true },
+    { id: 'p1', nombre: 'Sala Principal ASL', rol: 'Anfitrion / Casa Matriz', avatar: 'ASL' },
+    { id: 'p2', nombre: 'Tu Camara (Local)', rol: 'Participante Activo', avatar: 'TU' },
+    { id: 'p3', nombre: 'Presentacion B2B', rol: 'Pantalla Compartida', avatar: 'PPT', esPantallaCompartida: true },
     { id: 'p4', nombre: 'Contraparte B2B / Invitado', rol: 'Representante Cliente', avatar: 'B2B' }
   ];
 
@@ -204,7 +204,7 @@ function SalaVirtualContent() {
     if (claveAcceso.trim().length >= 4) {
       setMensajeClave({
         tipo: 'exito',
-        texto: '¡Acceso Cifrado Concedido! Sesión vinculada con éxito.'
+        texto: '¡Acceso Cifrado Concedido! Sesion vinculada con exito.'
       });
       setTimeout(() => {
         setMostrarModalClave(false);
@@ -214,12 +214,12 @@ function SalaVirtualContent() {
     } else {
       setMensajeClave({
         tipo: 'error',
-        texto: 'Clave inválida. Introduce un PIN cifrado válido.'
+        texto: 'Clave invalida. Introduce un PIN cifrado valido.'
       });
     }
   };
 
-  // Archivos Adjuntos (Imágenes, PDF y Texto)
+  // Archivos Adjuntos (Imagenes, PDF y Texto)
   const [archivos, setArchivos] = useState<ArchivoAdjunto[]>([]);
   const [archivoPrevisualizar, setArchivoPrevisualizar] = useState<ArchivoAdjunto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -271,15 +271,15 @@ function SalaVirtualContent() {
   const [acuerdos, setAcuerdos] = useState<AcuerdoItem[]>([
     {
       id: 'a1',
-      titulo: 'Aprobación de protocolo de ciberseguridad Ley N° 21.663',
+      titulo: 'Aprobacion de protocolo de ciberseguridad Ley N° 21.663',
       responsable: 'ASL Ideas / TI',
       aprobado: true,
       hora: '10:05 AM'
     },
     {
       id: 'a2',
-      titulo: 'Implementación del perfil de apoyo sensorial TEA',
-      responsable: 'Equipo Clínico B2B',
+      titulo: 'Implementacion del perfil de apoyo sensorial TEA',
+      responsable: 'Equipo Clinico B2B',
       aprobado: false,
       hora: '10:12 AM'
     }
@@ -312,10 +312,10 @@ function SalaVirtualContent() {
   };
 
   const handleDescargarActaAcuerdos = () => {
-    const textoActa = `ACTA OFICIAL DE TOMA DE ACUERDOS B2B
-Portal: ${portalParam}
-Fecha: ${new Date().toLocaleDateString('es-CL')}
---------------------------------------------------\n\n` +
+    const textoActa = `ACTA OFICIAL DE TOMA DE ACUERDOS B2B\n` +
+      `Portal: ${portalParam}\n` +
+      `Fecha: ${new Date().toLocaleDateString('es-CL')}\n` +
+      `--------------------------------------------------\n\n` +
       acuerdos
         .map(
           (a, i) =>
@@ -400,7 +400,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
     }
   };
 
-  // Tema de Color Único (Verde Corporativo / Azul Océano TEA)
+  // Tema de Color Unico (Verde Corporativo / Azul Oceano TEA)
   const theme = modoCalma
     ? {
         bg: 'bg-[#F0F7FF]',
@@ -454,7 +454,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
               onClick={() => setModoCalma(!modoCalma)}
               className="px-3 py-1.5 text-xs font-bold rounded-xl transition bg-white/15 hover:bg-white/25 text-white border border-white/30 shadow-sm cursor-pointer"
             >
-              {modoCalma ? 'Modo Océano TEA' : 'Modo Calma TEA'}
+              {modoCalma ? 'Modo Oceano TEA' : 'Modo Calma TEA'}
             </button>
 
             <Link
@@ -518,15 +518,15 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
       {errorHardware && (
         <div className="max-w-7xl mx-auto px-4 mt-2">
           <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-2xl text-xs font-bold flex items-center justify-between">
-            <span>⚠️ {errorHardware}</span>
+            <span>{errorHardware}</span>
             <button type="button" onClick={() => setErrorHardware(null)} className="text-red-600 hover:text-red-900 font-bold">
-              ✕
+              X
             </button>
           </div>
         </div>
       )}
 
-      {/* Vista 1: Videollamada con Múltiples Pantallas */}
+      {/* Vista 1: Videollamada con Multiples Pantallas */}
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
           
@@ -536,7 +536,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
             {/* Contenedor de Video (Multi-Pantalla) */}
             <div className="relative">
               
-              {/* Botón Flotante '+' en la esquina que abre el Modal de Clave */}
+              {/* Boton Flotante '+' en la esquina que abre el Modal de Clave */}
               <div className="absolute top-3 right-3 z-30">
                 <button
                   type="button"
@@ -550,7 +550,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 </button>
               </div>
 
-              {/* Opción A: Modo Mosaico (4 Pantallas) */}
+              {/* Opcion A: Modo Mosaico (4 Pantallas) */}
               {gridModo === 'mosaico' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 aspect-video sm:aspect-auto rounded-3xl overflow-hidden p-2 bg-slate-950 border-2 border-slate-800 shadow-xl">
                   {feeds.map((feed) => (
@@ -559,7 +559,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                       onClick={() => { setPantallaDestacadaId(feed.id); setGridModo('destacado'); }}
                       className={`relative aspect-video rounded-2xl overflow-hidden border flex flex-col items-center justify-center p-2 text-center cursor-pointer transition transform hover:scale-[1.01] bg-slate-900 border-slate-700 text-white`}
                     >
-                      {/* Video Real para la Cámara Local (p2) */}
+                      {/* Video Real para la Camara Local (p2) */}
                       {feed.id === 'p2' && camActiva ? (
                         <video
                           ref={videoLocalRef}
@@ -580,16 +580,16 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
 
                       {/* Pill Status */}
                       <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold bg-black/60 text-white backdrop-blur-sm border border-white/10 z-10">
-                        {feed.id === 'p2' ? (camActiva ? '��� Cámara en Vivo' : 'Cámara Apagada') : 'En Vivo'}
+                        {feed.id === 'p2' ? (camActiva ? 'Camara en Vivo' : 'Camara Apagada') : 'En Vivo'}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                /* Opción B: Modo Destacado (1 Principal + Tiras Abajo) */
+                /* Opcion B: Modo Destacado (1 Principal + Tiras Abajo) */
                 <div className="space-y-3">
                   {(() => {
-                    const principal = feeds.find((f) => f.id === pantallaDestacadaId) || feeds[1];
+                    const principal = feeds.find((f) => f.id === pantallaDestacadaId) || feeds[0];
                     return (
                       <div className={`relative aspect-video rounded-3xl overflow-hidden border-2 shadow-xl flex flex-col items-center justify-center p-6 text-center text-white transition-all duration-500 ${theme.videoBg}`}>
                         {principal.id === 'p2' && camActiva ? (
@@ -643,12 +643,12 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                         onClick={() => setMostrarModalClave(false)}
                         className="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold hover:bg-slate-200 flex items-center justify-center text-xs cursor-pointer"
                       >
-                        ✕
+                        X
                       </button>
                     </div>
 
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Ingresa la clave de acceso cifrada para unirte a la sesión o validar permisos de invitado en la Sala Virtual.
+                      Ingresa la clave de acceso cifrada para unirte a la sesion o validar permisos de invitado en la Sala Virtual.
                     </p>
 
                     {mensajeClave && (
@@ -695,11 +695,11 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
             {/* Barra Inferior SOLO con ICONOS */}
             <div className={`p-3 rounded-2xl border flex items-center justify-center gap-3 shadow-sm transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               
-              {/* Icono Micrófono Real */}
+              {/* Icono Microfono Real */}
               <button
                 type="button"
                 onClick={() => setMicActivo(!micActivo)}
-                title={micActivo ? 'Mutear Micrófono' : 'Activar Micrófono'}
+                title={micActivo ? 'Mutear Microfono' : 'Activar Microfono'}
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   micActivo 
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700' 
@@ -718,11 +718,11 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 )}
               </button>
 
-              {/* Icono Cámara Real */}
+              {/* Icono Camara Real */}
               <button
                 type="button"
                 onClick={() => setCamActiva(!camActiva)}
-                title={camActiva ? 'Apagar Cámara' : 'Encender Cámara'}
+                title={camActiva ? 'Apagar Camara' : 'Encender Camara'}
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   camActiva 
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700' 
@@ -744,7 +744,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
               <button
                 type="button"
                 onClick={toggleTranscripcion}
-                title={transcribiendo ? 'Detener Transcripción de Voz' : 'Iniciar Transcripción de Voz en Vivo'}
+                title={transcribiendo ? 'Detener Transcripcion de Voz' : 'Iniciar Transcripcion de Voz en Vivo'}
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   transcribiendo 
                     ? 'bg-sky-600 text-white ring-2 ring-sky-300 animate-pulse' 
@@ -760,7 +760,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
               <button
                 type="button"
                 onClick={handleBotonAdjuntar}
-                title="Adjuntar Archivo (Imágenes, PDF, Texto)"
+                title="Adjuntar Archivo (Imagenes, PDF, Texto)"
                 className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 flex items-center justify-center transition shadow-sm cursor-pointer"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -776,7 +776,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 className="hidden"
               />
 
-              {/* Botón Icono '+' (Pide Clave de Acceso) */}
+              {/* Boton Icono '+' (Pide Clave de Acceso) */}
               <button
                 type="button"
                 onClick={() => setMostrarModalClave(true)}
@@ -790,11 +790,11 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
 
             </div>
 
-            {/* Recuadro de Transcripción */}
+            {/* Recuadro de Transcripcion */}
             <div className={`p-4 rounded-2xl border shadow-sm space-y-2 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Transcripción de Voz en Vivo
+                  Transcripcion de Voz en Vivo
                 </span>
                 <span className="text-[10px] text-slate-500 font-semibold">
                   {transcribiendo ? 'Escuchando voz...' : 'Pausado'}
@@ -810,7 +810,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
               </div>
             </div>
 
-            {/* MÓDULO: Toma de Acuerdos para Todos */}
+            {/* MODULO: Toma de Acuerdos para Todos */}
             <div className={`p-5 rounded-3xl border shadow-lg space-y-4 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div>
@@ -830,7 +830,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 </button>
               </div>
 
-              {/* Formulario rápido para agregar acuerdo */}
+              {/* Formulario rapido para agregar acuerdo */}
               <form onSubmit={handleAgregarAcuerdo} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <input
                   type="text"
@@ -896,7 +896,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
           {/* Columna Derecha: Archivos Adjuntos + Visualizador Directo (Imagen, PDF, Texto) + Notas */}
           <div className="space-y-4">
 
-            {/* Archivos Adjuntos con Visualización de Texto, PDF e Imágenes */}
+            {/* Archivos Adjuntos con Visualizacion de Texto, PDF e Imagenes */}
             <div className={`p-5 rounded-3xl border shadow-lg space-y-3 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
@@ -909,7 +909,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
 
               {archivos.length === 0 ? (
                 <div className="text-center py-6 text-xs text-slate-400 italic">
-                  No hay archivos subidos. Presiona el clip o el '+' para adjuntar PDFs, Textos e Imágenes.
+                  No hay archivos subidos. Presiona el clip o el '+' para adjuntar PDFs, Textos e Imagenes.
                 </div>
               ) : (
                 <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
@@ -938,7 +938,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                         </div>
                       </div>
 
-                      {/* Visualizador de Imágenes */}
+                      {/* Visualizador de Imagenes */}
                       {arc.esImagen && (
                         <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-950 flex items-center justify-center">
                           <img 
@@ -1016,7 +1016,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
         </section>
       )}
 
-      {/* Modal / Visualizador de Archivos (Imágenes, PDF, Texto completo) */}
+      {/* Modal / Visualizador de Archivos (Imagenes, PDF, Texto completo) */}
       {archivoPrevisualizar && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setArchivoPrevisualizar(null)}>
           <div className="max-w-3xl w-full bg-white rounded-3xl p-5 space-y-4 max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
@@ -1030,7 +1030,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 onClick={() => setArchivoPrevisualizar(null)}
                 className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs hover:bg-slate-200 flex items-center justify-center cursor-pointer"
               >
-                ✕
+                X
               </button>
             </div>
 
