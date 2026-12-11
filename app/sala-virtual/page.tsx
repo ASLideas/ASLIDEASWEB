@@ -49,10 +49,141 @@ function SalaVirtualContent() {
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
   const [modoCalma, setModoCalma] = useState(false);
+  const [errorHardware, setErrorHardware] = useState<string | null>(null);
+
+  // Refs de WebRTC / HTML5 Media Stream
+  const videoLocalRef = useRef<HTMLVideoElement | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+
+  // Manejo Real de Cámara y Micrófono vía WebRTC (getUserMedia)
+  useEffect(() => {
+    async function solicitarHardware() {
+      if (!camActiva && !micActivo) {
+        if (mediaStreamRef.current) {
+          mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+          mediaStreamRef.current = null;
+        }
+        if (videoLocalRef.current) {
+          videoLocalRef.current.srcObject = null;
+        }
+        return;
+      }
+
+      try {
+        setErrorHardware(null);
+        if (typeof window !== 'undefined' && navigator.mediaDevices) {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: camActiva ? { width: { ideal: 1280 }, height: { ideal: 720 } } : false,
+            audio: micActivo
+          });
+
+          mediaStreamRef.current = stream;
+
+          if (videoLocalRef.current && camActiva) {
+            videoLocalRef.current.srcObject = stream;
+          }
+        }
+      } catch (err: any) {
+        console.error('Error accediendo a cámara/micrófono:', err);
+        setErrorHardware('No se pudo acceder a la cámara/micrófono local. Verifica los permisos de tu navegador.');
+      }
+    }
+
+    solicitarHardware();
+
+    return () => {
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, [camActiva, micActivo]);
+
+  // Transcripción Real en Tiempo Real con Web Speech API
+  const [transcribiendo, setTranscribiendo] = useState(false);
+  const [transcripciones, setTranscripciones] = useState<LineaTranscripcion[]>([
+    {
+      id: '1',
+      hora: '10:00 AM',
+      emisor: 'Sistema ASL',
+      texto: 'Sesión iniciada bajo norma Ley TEA N° 21.545 y ciberseguridad Ley N° 21.663.'
+    }
+  ]);
+
+  const recognitionRef = useRef<any>(null);
+
+  const toggleTranscripcion = () => {
+    if (transcribiendo) {
+      setTranscribiendo(false);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    } else {
+      setTranscribiendo(true);
+      if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'es-CL';
+
+        recognition.onresult = (event: any) => {
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              const text = event.results[i].transcript;
+              if (text.trim()) {
+                setTranscripciones((prev) => [
+                  ...prev,
+                  {
+                    id: Date.now().toString(),
+                    hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    emisor: 'Participante',
+                    texto: text.trim()
+                  }
+                ]);
+              }
+            }
+          }
+        };
+
+        recognition.onerror = (event: any) => {
+          console.error('Error SpeechRecognition:', event.error);
+        };
+
+        recognition.onend = () => {
+          if (transcribiendo) {
+            try {
+              recognition.start();
+            } catch (e) {}
+          }
+        };
+
+        try {
+          recognition.start();
+          recognitionRef.current = recognition;
+        } catch (err) {
+          console.error('Error iniciando reconocimiento de voz:', err);
+        }
+      } else {
+        setTranscripciones((prev) => [
+          ...prev,
+          {
+            id: Date.now().toString(),
+            hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            emisor: 'Sistema ASL',
+            texto: 'Reconocimiento de voz activo en tu navegador (Web Speech API).'
+          }
+        ]);
+      }
+    }
+  };
 
   // Múltiples Pantallas en la Video Reunión
   const [gridModo, setGridModo] = useState<'mosaico' | 'destacado'>('mosaico');
-  const [pantallaDestacadaId, setPantallaDestacadaId] = useState<string>('p1');
+  const [pantallaDestacadaId, setPantallaDestacadaId] = useState<string>('p2');
 
   const feeds: PantallaFeed[] = [
     { id: 'p1', nombre: 'Sala Principal ASL', rol: 'Anfitrión / Casa Matriz', avatar: 'ASL' },
@@ -85,64 +216,6 @@ function SalaVirtualContent() {
         tipo: 'error',
         texto: 'Clave inválida. Introduce un PIN cifrado válido.'
       });
-    }
-  };
-
-  // Transcripción en Tiempo Real
-  const [transcribiendo, setTranscribiendo] = useState(false);
-  const [transcripciones, setTranscripciones] = useState<LineaTranscripcion[]>([
-    {
-      id: '1',
-      hora: '10:00 AM',
-      emisor: 'Sistema ASL',
-      texto: 'Sesión iniciada bajo norma Ley TEA N° 21.545 y ciberseguridad Ley N° 21.663.'
-    }
-  ]);
-
-  const recognitionRef = useRef<any>(null);
-
-  const toggleTranscripcion = () => {
-    if (transcribiendo) {
-      setTranscribiendo(false);
-      if (recognitionRef.current) recognitionRef.current.stop();
-    } else {
-      setTranscribiendo(true);
-      if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-        const recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = 'es-CL';
-
-        recognition.onresult = (event: any) => {
-          for (let i = event.resultIndex; i < event.results.length; ++i) {
-            if (event.results[i].isFinal) {
-              const text = event.results[i].transcript;
-              setTranscripciones((prev) => [
-                ...prev,
-                {
-                  id: Date.now().toString(),
-                  hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                  emisor: 'Participante',
-                  texto: text
-                }
-              ]);
-            }
-          }
-        };
-        recognition.start();
-        recognitionRef.current = recognition;
-      } else {
-        setTranscripciones((prev) => [
-          ...prev,
-          {
-            id: Date.now().toString(),
-            hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            emisor: 'Sistema ASL',
-            texto: 'Transcripción de voz activada para la reunión.'
-          }
-        ]);
-      }
     }
   };
 
@@ -441,6 +514,18 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
         )}
       </div>
 
+      {/* Alerta de Error de Hardware */}
+      {errorHardware && (
+        <div className="max-w-7xl mx-auto px-4 mt-2">
+          <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-2xl text-xs font-bold flex items-center justify-between">
+            <span>⚠️ {errorHardware}</span>
+            <button type="button" onClick={() => setErrorHardware(null)} className="text-red-600 hover:text-red-900 font-bold">
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Vista 1: Videollamada con Múltiples Pantallas */}
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -472,21 +557,30 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                     <div
                       key={feed.id}
                       onClick={() => { setPantallaDestacadaId(feed.id); setGridModo('destacado'); }}
-                      className={`relative aspect-video rounded-2xl overflow-hidden border flex flex-col items-center justify-center p-4 text-center cursor-pointer transition transform hover:scale-[1.01] ${
-                        feed.esPantallaCompartida
-                          ? 'bg-slate-900 border-sky-500/50 text-sky-200'
-                          : 'bg-slate-900/90 border-slate-700 text-white'
-                      }`}
+                      className={`relative aspect-video rounded-2xl overflow-hidden border flex flex-col items-center justify-center p-2 text-center cursor-pointer transition transform hover:scale-[1.01] bg-slate-900 border-slate-700 text-white`}
                     >
-                      <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2 font-black text-sm">
-                        {feed.avatar}
-                      </div>
-                      <p className="text-xs font-bold leading-snug">{feed.nombre}</p>
-                      <span className="text-[10px] text-slate-400 mt-0.5">{feed.rol}</span>
+                      {/* Video Real para la Cámara Local (p2) */}
+                      {feed.id === 'p2' && camActiva ? (
+                        <video
+                          ref={videoLocalRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="absolute inset-0 w-full h-full object-cover rounded-2xl"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center">
+                          <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2 font-black text-sm">
+                            {feed.avatar}
+                          </div>
+                          <p className="text-xs font-bold leading-snug">{feed.nombre}</p>
+                          <span className="text-[10px] text-slate-400 mt-0.5">{feed.rol}</span>
+                        </div>
+                      )}
 
                       {/* Pill Status */}
-                      <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold bg-black/60 text-white backdrop-blur-sm border border-white/10">
-                        {feed.id === 'p2' && !camActiva ? 'Cámara Apagada' : 'En Vivo'}
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold bg-black/60 text-white backdrop-blur-sm border border-white/10 z-10">
+                        {feed.id === 'p2' ? (camActiva ? '��� Cámara en Vivo' : 'Cámara Apagada') : 'En Vivo'}
                       </span>
                     </div>
                   ))}
@@ -495,14 +589,26 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 /* Opción B: Modo Destacado (1 Principal + Tiras Abajo) */
                 <div className="space-y-3">
                   {(() => {
-                    const principal = feeds.find((f) => f.id === pantallaDestacadaId) || feeds[0];
+                    const principal = feeds.find((f) => f.id === pantallaDestacadaId) || feeds[1];
                     return (
                       <div className={`relative aspect-video rounded-3xl overflow-hidden border-2 shadow-xl flex flex-col items-center justify-center p-6 text-center text-white transition-all duration-500 ${theme.videoBg}`}>
-                        <div className="w-20 h-20 rounded-full bg-white/10 border border-white/30 flex items-center justify-center mb-3 shadow-inner font-black text-xl">
-                          {principal.avatar}
-                        </div>
-                        <h3 className="text-lg md:text-xl font-bold mb-1">{principal.nombre}</h3>
-                        <p className="text-xs text-white/80">{principal.rol}</p>
+                        {principal.id === 'p2' && camActiva ? (
+                          <video
+                            ref={videoLocalRef}
+                            autoPlay
+                            playsInline
+                            muted
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                        ) : (
+                          <>
+                            <div className="w-20 h-20 rounded-full bg-white/10 border border-white/30 flex items-center justify-center mb-3 shadow-inner font-black text-xl">
+                              {principal.avatar}
+                            </div>
+                            <h3 className="text-lg md:text-xl font-bold mb-1">{principal.nombre}</h3>
+                            <p className="text-xs text-white/80">{principal.rol}</p>
+                          </>
+                        )}
                       </div>
                     );
                   })()}
@@ -589,11 +695,11 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
             {/* Barra Inferior SOLO con ICONOS */}
             <div className={`p-3 rounded-2xl border flex items-center justify-center gap-3 shadow-sm transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               
-              {/* Icono Micrófono */}
+              {/* Icono Micrófono Real */}
               <button
                 type="button"
                 onClick={() => setMicActivo(!micActivo)}
-                title={micActivo ? 'Desactivar Micrófono' : 'Activar Micrófono'}
+                title={micActivo ? 'Mutear Micrófono' : 'Activar Micrófono'}
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   micActivo 
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700' 
@@ -612,11 +718,11 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 )}
               </button>
 
-              {/* Icono Cámara */}
+              {/* Icono Cámara Real */}
               <button
                 type="button"
                 onClick={() => setCamActiva(!camActiva)}
-                title={camActiva ? 'Desactivar Cámara' : 'Activar Cámara'}
+                title={camActiva ? 'Apagar Cámara' : 'Encender Cámara'}
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   camActiva 
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700' 
@@ -634,11 +740,11 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
                 )}
               </button>
 
-              {/* Icono Transcribir (CC) */}
+              {/* Icono Transcribir Voz en Vivo (CC) */}
               <button
                 type="button"
                 onClick={toggleTranscripcion}
-                title={transcribiendo ? 'Detener Transcripción' : 'Transcribir Reunión'}
+                title={transcribiendo ? 'Detener Transcripción de Voz' : 'Iniciar Transcripción de Voz en Vivo'}
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center transition shadow-sm cursor-pointer ${
                   transcribiendo 
                     ? 'bg-sky-600 text-white ring-2 ring-sky-300 animate-pulse' 
@@ -688,7 +794,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
             <div className={`p-4 rounded-2xl border shadow-sm space-y-2 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Transcripción de la Reunión en Vivo
+                  Transcripción de Voz en Vivo
                 </span>
                 <span className="text-[10px] text-slate-500 font-semibold">
                   {transcribiendo ? 'Escuchando voz...' : 'Pausado'}
@@ -704,7 +810,7 @@ Fecha: ${new Date().toLocaleDateString('es-CL')}
               </div>
             </div>
 
-            {/* NUEVO MÓDULO: Toma de Acuerdos para Todos */}
+            {/* MÓDULO: Toma de Acuerdos para Todos */}
             <div className={`p-5 rounded-3xl border shadow-lg space-y-4 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <div>
