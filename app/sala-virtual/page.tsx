@@ -12,6 +12,9 @@ interface ArchivoAdjunto {
   hora: string;
   url: string;
   esImagen: boolean;
+  esPdf: boolean;
+  esTexto: boolean;
+  contenidoTexto?: string;
 }
 
 interface LineaTranscripcion {
@@ -19,6 +22,22 @@ interface LineaTranscripcion {
   hora: string;
   emisor: string;
   texto: string;
+}
+
+interface AcuerdoItem {
+  id: string;
+  titulo: string;
+  responsable: string;
+  aprobado: boolean;
+  hora: string;
+}
+
+interface PantallaFeed {
+  id: string;
+  nombre: string;
+  rol: string;
+  avatar: string;
+  esPantallaCompartida?: boolean;
 }
 
 function SalaVirtualContent() {
@@ -31,7 +50,18 @@ function SalaVirtualContent() {
   const [camActiva, setCamActiva] = useState(false);
   const [modoCalma, setModoCalma] = useState(false);
 
-  // Modal de Clave de Acceso (al presionar +)
+  // Múltiples Pantallas en la Video Reunión
+  const [gridModo, setGridModo] = useState<'mosaico' | 'destacado'>('mosaico');
+  const [pantallaDestacadaId, setPantallaDestacadaId] = useState<string>('p1');
+
+  const feeds: PantallaFeed[] = [
+    { id: 'p1', nombre: 'Sala Principal ASL', rol: 'Anfitrión / Casa Matriz', avatar: 'ASL' },
+    { id: 'p2', nombre: 'Tu Cámara (Local)', rol: 'Participante Activo', avatar: 'TÚ' },
+    { id: 'p3', nombre: 'Presentación B2B', rol: 'Pantalla Compartida', avatar: 'PPT', esPantallaCompartida: true },
+    { id: 'p4', nombre: 'Contraparte B2B / Invitado', rol: 'Representante Cliente', avatar: 'B2B' }
+  ];
+
+  // Modal de Clave de Acceso B2B
   const [mostrarModalClave, setMostrarModalClave] = useState(false);
   const [claveAcceso, setClaveAcceso] = useState('');
   const [mensajeClave, setMensajeClave] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
@@ -116,7 +146,7 @@ function SalaVirtualContent() {
     }
   };
 
-  // Archivos Adjuntos con Previsualización
+  // Archivos Adjuntos (Imágenes, PDF y Texto)
   const [archivos, setArchivos] = useState<ArchivoAdjunto[]>([]);
   const [archivoPrevisualizar, setArchivoPrevisualizar] = useState<ArchivoAdjunto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -131,7 +161,12 @@ function SalaVirtualContent() {
 
     const file = files[0];
     const objectUrl = URL.createObjectURL(file);
-    const esImagen = file.type.startsWith('image/');
+    const mime = file.type.toLowerCase();
+    const nombreLower = file.name.toLowerCase();
+
+    const esImg = mime.startsWith('image/');
+    const esPdfFile = mime === 'application/pdf' || nombreLower.endsWith('.pdf');
+    const esTxt = mime.startsWith('text/') || nombreLower.endsWith('.txt') || nombreLower.endsWith('.md') || nombreLower.endsWith('.json') || nombreLower.endsWith('.csv');
 
     const nuevoArchivo: ArchivoAdjunto = {
       id: Date.now().toString(),
@@ -140,11 +175,89 @@ function SalaVirtualContent() {
       tipo: file.type || 'Documento',
       hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       url: objectUrl,
-      esImagen: esImagen
+      esImagen: esImg,
+      esPdf: esPdfFile,
+      esTexto: esTxt
     };
 
-    setArchivos((prev) => [...prev, nuevoArchivo]);
+    if (esTxt) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        nuevoArchivo.contenidoTexto = event.target?.result as string;
+        setArchivos((prev) => [...prev, nuevoArchivo]);
+      };
+      reader.readAsText(file);
+    } else {
+      setArchivos((prev) => [...prev, nuevoArchivo]);
+    }
+
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  // Toma de Acuerdos B2B
+  const [acuerdos, setAcuerdos] = useState<AcuerdoItem[]>([
+    {
+      id: 'a1',
+      titulo: 'Aprobación de protocolo de ciberseguridad Ley N° 21.663',
+      responsable: 'ASL Ideas / TI',
+      aprobado: true,
+      hora: '10:05 AM'
+    },
+    {
+      id: 'a2',
+      titulo: 'Implementación del perfil de apoyo sensorial TEA',
+      responsable: 'Equipo Clínico B2B',
+      aprobado: false,
+      hora: '10:12 AM'
+    }
+  ]);
+
+  const [nuevoAcuerdoTitulo, setNuevoAcuerdoTitulo] = useState('');
+  const [nuevoAcuerdoResp, setNuevoAcuerdoResp] = useState('');
+
+  const handleAgregarAcuerdo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nuevoAcuerdoTitulo.trim()) return;
+
+    const nuevo: AcuerdoItem = {
+      id: Date.now().toString(),
+      titulo: nuevoAcuerdoTitulo.trim(),
+      responsable: nuevoAcuerdoResp.trim() || 'Todos',
+      aprobado: false,
+      hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setAcuerdos((prev) => [...prev, nuevo]);
+    setNuevoAcuerdoTitulo('');
+    setNuevoAcuerdoResp('');
+  };
+
+  const toggleAprobarAcuerdo = (id: string) => {
+    setAcuerdos((prev) =>
+      prev.map((ac) => (ac.id === id ? { ...ac, aprobado: !ac.aprobado } : ac))
+    );
+  };
+
+  const handleDescargarActaAcuerdos = () => {
+    const textoActa = `ACTA OFICIAL DE TOMA DE ACUERDOS B2B
+Portal: ${portalParam}
+Fecha: ${new Date().toLocaleDateString('es-CL')}
+--------------------------------------------------\n\n` +
+      acuerdos
+        .map(
+          (a, i) =>
+            `${i + 1}. [${a.aprobado ? 'APROBADO' : 'PENDIENTE'}] ${a.titulo}\n   Responsable: ${a.responsable} | Hora: ${a.hora}`
+        )
+        .join('\n\n') +
+      `\n\n--------------------------------------------------\nDocumento emitido por Sala Virtual ASL Ideas SpA`;
+
+    const blob = new Blob([textoActa], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Acta_Acuerdos_${portalParam.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   // Bloc de Notas B2B
@@ -167,12 +280,12 @@ function SalaVirtualContent() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Notas_${portalParam.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.txt`;
+    a.download = `Notas_${portalParam.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  // Formulario B2B
+  // Formulario de Agendamiento Cita B2B
   const [nombre, setNombre] = useState('');
   const [rut, setRut] = useState('');
   const [email, setEmail] = useState('');
@@ -254,7 +367,7 @@ function SalaVirtualContent() {
             />
             <div>
               <h1 className="text-base md:text-lg font-bold tracking-tight text-white leading-tight">
-                Sala Virtual B2B
+                Sala Virtual B2B Multi-Pantalla
               </h1>
               <p className="text-[11px] opacity-90 font-medium">
                 {portalParam}
@@ -282,43 +395,68 @@ function SalaVirtualContent() {
       </header>
 
       {/* Tabs Principales */}
-      <div className="max-w-7xl mx-auto px-4 pt-5 pb-2 flex gap-2">
-        <button
-          type="button"
-          onClick={() => setTabActiva('vivo')}
-          className={`px-4 py-2 text-xs font-bold rounded-xl transition shadow-sm border ${
-            tabActiva === 'vivo' ? theme.activeBtn : theme.inactiveBtn
-          }`}
-        >
-          Videollamada en Vivo
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabActiva('cita')}
-          className={`px-4 py-2 text-xs font-bold rounded-xl transition shadow-sm border ${
-            tabActiva === 'cita' ? theme.activeBtn : theme.inactiveBtn
-          }`}
-        >
-          Agendar Cita B2B
-        </button>
+      <div className="max-w-7xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-2">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setTabActiva('vivo')}
+            className={`px-4 py-2 text-xs font-bold rounded-xl transition shadow-sm border ${
+              tabActiva === 'vivo' ? theme.activeBtn : theme.inactiveBtn
+            }`}
+          >
+            Videollamada en Vivo
+          </button>
+          <button
+            type="button"
+            onClick={() => setTabActiva('cita')}
+            className={`px-4 py-2 text-xs font-bold rounded-xl transition shadow-sm border ${
+              tabActiva === 'cita' ? theme.activeBtn : theme.inactiveBtn
+            }`}
+          >
+            Agendar Cita B2B
+          </button>
+        </div>
+
+        {tabActiva === 'vivo' && (
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => setGridModo('mosaico')}
+              className={`px-3 py-1.5 text-[11px] font-bold rounded-lg border transition ${
+                gridModo === 'mosaico' ? 'bg-slate-800 text-white' : 'bg-white text-slate-700 border-slate-300'
+              }`}
+            >
+              Vista Mosaico (4)
+            </button>
+            <button
+              type="button"
+              onClick={() => setGridModo('destacado')}
+              className={`px-3 py-1.5 text-[11px] font-bold rounded-lg border transition ${
+                gridModo === 'destacado' ? 'bg-slate-800 text-white' : 'bg-white text-slate-700 border-slate-300'
+              }`}
+            >
+              Vista Destacada
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Vista 1: Videollamada Minimalista con Botón '+' para Clave de Acceso */}
+      {/* Vista 1: Videollamada con Múltiples Pantallas */}
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          {/* Columna Izquierda: Pantalla + Iconos */}
+          {/* Columna Izquierda: Grilla Multi-Pantalla + Controles */}
           <div className="lg:col-span-2 space-y-4">
             
-            {/* Recuadro de Videollamada con Botón Floating '+' */}
-            <div className={`relative aspect-video rounded-3xl overflow-hidden border-2 shadow-xl flex flex-col items-center justify-center p-6 text-center text-white transition-all duration-500 ${theme.videoBg}`}>
+            {/* Contenedor de Video (Multi-Pantalla) */}
+            <div className="relative">
               
-              {/* Botón Flotante '+' que PIDE LA CLAVE DE ACCESO */}
-              <div className="absolute top-4 right-4 z-20">
+              {/* Botón Flotante '+' en la esquina que abre el Modal de Clave */}
+              <div className="absolute top-3 right-3 z-30">
                 <button
                   type="button"
                   onClick={() => setMostrarModalClave(true)}
-                  title="Solicitar / Ingresar Clave de Acceso"
+                  title="Ingresar Clave / PIN de Acceso B2B"
                   className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white border border-white/40 shadow-lg flex items-center justify-center transition transform hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -326,6 +464,67 @@ function SalaVirtualContent() {
                   </svg>
                 </button>
               </div>
+
+              {/* Opción A: Modo Mosaico (4 Pantallas) */}
+              {gridModo === 'mosaico' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 aspect-video sm:aspect-auto rounded-3xl overflow-hidden p-2 bg-slate-950 border-2 border-slate-800 shadow-xl">
+                  {feeds.map((feed) => (
+                    <div
+                      key={feed.id}
+                      onClick={() => { setPantallaDestacadaId(feed.id); setGridModo('destacado'); }}
+                      className={`relative aspect-video rounded-2xl overflow-hidden border flex flex-col items-center justify-center p-4 text-center cursor-pointer transition transform hover:scale-[1.01] ${
+                        feed.esPantallaCompartida
+                          ? 'bg-slate-900 border-sky-500/50 text-sky-200'
+                          : 'bg-slate-900/90 border-slate-700 text-white'
+                      }`}
+                    >
+                      <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2 font-black text-sm">
+                        {feed.avatar}
+                      </div>
+                      <p className="text-xs font-bold leading-snug">{feed.nombre}</p>
+                      <span className="text-[10px] text-slate-400 mt-0.5">{feed.rol}</span>
+
+                      {/* Pill Status */}
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold bg-black/60 text-white backdrop-blur-sm border border-white/10">
+                        {feed.id === 'p2' && !camActiva ? 'Cámara Apagada' : 'En Vivo'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                /* Opción B: Modo Destacado (1 Principal + Tiras Abajo) */
+                <div className="space-y-3">
+                  {(() => {
+                    const principal = feeds.find((f) => f.id === pantallaDestacadaId) || feeds[0];
+                    return (
+                      <div className={`relative aspect-video rounded-3xl overflow-hidden border-2 shadow-xl flex flex-col items-center justify-center p-6 text-center text-white transition-all duration-500 ${theme.videoBg}`}>
+                        <div className="w-20 h-20 rounded-full bg-white/10 border border-white/30 flex items-center justify-center mb-3 shadow-inner font-black text-xl">
+                          {principal.avatar}
+                        </div>
+                        <h3 className="text-lg md:text-xl font-bold mb-1">{principal.nombre}</h3>
+                        <p className="text-xs text-white/80">{principal.rol}</p>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Tira de Pantallas Secundarias */}
+                  <div className="grid grid-cols-4 gap-2">
+                    {feeds.map((feed) => (
+                      <div
+                        key={feed.id}
+                        onClick={() => setPantallaDestacadaId(feed.id)}
+                        className={`p-2 rounded-xl border text-center cursor-pointer transition text-xs ${
+                          pantallaDestacadaId === feed.id
+                            ? 'bg-slate-800 text-white border-white'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        <p className="font-bold truncate">{feed.nombre}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Modal de Clave de Acceso */}
               {mostrarModalClave && (
@@ -385,25 +584,6 @@ function SalaVirtualContent() {
                   </div>
                 </div>
               )}
-
-              {/* Contenido Central */}
-              <div className="w-20 h-20 rounded-full bg-white/10 border border-white/30 flex items-center justify-center mb-3 shadow-inner">
-                <img src="/logo-asl.png.png" alt="Logo ASL" className="w-12 h-12 object-contain" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
-              </div>
-              <h3 className="text-lg md:text-xl font-bold mb-1">
-                {portalParam}
-              </h3>
-              <p className="text-xs text-white/80 max-w-sm">
-                Videollamada interactiva en tiempo real
-              </p>
-
-              <div className="flex items-center gap-2 mt-3">
-                <span className={`w-2.5 h-2.5 rounded-full ${micActivo ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`} title={micActivo ? 'Micrófono Activo' : 'Micrófono Muteado'}></span>
-                <span className={`w-2.5 h-2.5 rounded-full ${camActiva ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`} title={camActiva ? 'Cámara Activa' : 'Cámara Apagada'}></span>
-                {transcribiendo && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping" title="Transcribiendo..."></span>
-                )}
-              </div>
             </div>
 
             {/* Barra Inferior SOLO con ICONOS */}
@@ -474,7 +654,7 @@ function SalaVirtualContent() {
               <button
                 type="button"
                 onClick={handleBotonAdjuntar}
-                title="Adjuntar Archivo"
+                title="Adjuntar Archivo (Imágenes, PDF, Texto)"
                 className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 flex items-center justify-center transition shadow-sm cursor-pointer"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -486,6 +666,7 @@ function SalaVirtualContent() {
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileUpload}
+                accept="image/*,application/pdf,text/*,.txt,.md,.json,.csv"
                 className="hidden"
               />
 
@@ -507,10 +688,10 @@ function SalaVirtualContent() {
             <div className={`p-4 rounded-2xl border shadow-sm space-y-2 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Transcripción de la Reunión
+                  Transcripción de la Reunión en Vivo
                 </span>
                 <span className="text-[10px] text-slate-500 font-semibold">
-                  {transcribiendo ? 'Escuchando...' : 'Pausado'}
+                  {transcribiendo ? 'Escuchando voz...' : 'Pausado'}
                 </span>
               </div>
               <div className="max-h-36 overflow-y-auto space-y-1.5 text-xs pr-1">
@@ -523,16 +704,97 @@ function SalaVirtualContent() {
               </div>
             </div>
 
+            {/* NUEVO MÓDULO: Toma de Acuerdos para Todos */}
+            <div className={`p-5 rounded-3xl border shadow-lg space-y-4 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+                    Toma de Acuerdos B2B
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Compromisos y acuerdos validados por los participantes
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDescargarActaAcuerdos}
+                  className="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition shadow-sm"
+                >
+                  Descargar Acta (.txt)
+                </button>
+              </div>
+
+              {/* Formulario rápido para agregar acuerdo */}
+              <form onSubmit={handleAgregarAcuerdo} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  placeholder="Nuevo acuerdo o compromiso..."
+                  value={nuevoAcuerdoTitulo}
+                  onChange={(e) => setNuevoAcuerdoTitulo(e.target.value)}
+                  className="sm:col-span-2 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-slate-500"
+                />
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    placeholder="Responsable"
+                    value={nuevoAcuerdoResp}
+                    onChange={(e) => setNuevoAcuerdoResp(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-slate-500"
+                  />
+                  <button
+                    type="submit"
+                    className={`px-3 py-2 text-xs font-bold rounded-xl text-white shrink-0 shadow-sm ${theme.accent}`}
+                  >
+                    + Agregar
+                  </button>
+                </div>
+              </form>
+
+              {/* Lista de Acuerdos */}
+              <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                {acuerdos.map((ac) => (
+                  <div
+                    key={ac.id}
+                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-xs transition ${
+                      ac.aprobado ? 'bg-emerald-50/80 border-emerald-300' : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={ac.aprobado}
+                        onChange={() => toggleAprobarAcuerdo(ac.id)}
+                        className="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                      />
+                      <div>
+                        <p className={`font-semibold text-slate-800 ${ac.aprobado ? 'line-through opacity-75' : ''}`}>
+                          {ac.titulo}
+                        </p>
+                        <p className="text-[10px] text-slate-500">
+                          Responsable: <span className="font-bold text-slate-700">{ac.responsable}</span> — {ac.hora}
+                        </p>
+                      </div>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      ac.aprobado ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'
+                    }`}>
+                      {ac.aprobado ? 'Aprobado' : 'Pendiente'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
           </div>
 
-          {/* Columna Derecha: Archivos Adjuntos + Bloc de Notas */}
+          {/* Columna Derecha: Archivos Adjuntos + Visualizador Directo (Imagen, PDF, Texto) + Notas */}
           <div className="space-y-4">
 
-            {/* Archivos Adjuntos con Previsualización */}
+            {/* Archivos Adjuntos con Visualización de Texto, PDF e Imágenes */}
             <div className={`p-5 rounded-3xl border shadow-lg space-y-3 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                  Archivos Adjuntos
+                  Archivos & Fuentes
                 </h3>
                 <span className="text-[11px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-full">
                   {archivos.length}
@@ -541,10 +803,10 @@ function SalaVirtualContent() {
 
               {archivos.length === 0 ? (
                 <div className="text-center py-6 text-xs text-slate-400 italic">
-                  No hay archivos subidos. Presiona el clip o el '+' para adjuntar.
+                  No hay archivos subidos. Presiona el clip o el '+' para adjuntar PDFs, Textos e Imágenes.
                 </div>
               ) : (
-                <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
                   {archivos.map((arc) => (
                     <div key={arc.id} className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -552,15 +814,25 @@ function SalaVirtualContent() {
                           <p className="text-xs font-bold text-slate-800 truncate">{arc.nombre}</p>
                           <p className="text-[10px] text-slate-400">{arc.tamano} — {arc.hora}</p>
                         </div>
-                        <a
-                          href={arc.url}
-                          download={arc.nombre}
-                          className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-700 shrink-0"
-                        >
-                          Descargar
-                        </a>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setArchivoPrevisualizar(arc)}
+                            className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-[#0369A1] text-white hover:bg-[#0284C7] shrink-0 cursor-pointer"
+                          >
+                            Visualizar
+                          </button>
+                          <a
+                            href={arc.url}
+                            download={arc.nombre}
+                            className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-700 shrink-0"
+                          >
+                            Descargar
+                          </a>
+                        </div>
                       </div>
 
+                      {/* Visualizador de Imágenes */}
                       {arc.esImagen && (
                         <div className="relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-950 flex items-center justify-center">
                           <img 
@@ -569,6 +841,23 @@ function SalaVirtualContent() {
                             className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition"
                             onClick={() => setArchivoPrevisualizar(arc)}
                           />
+                        </div>
+                      )}
+
+                      {/* Visualizador de Archivo de Texto */}
+                      {arc.esTexto && arc.contenidoTexto && (
+                        <div className="p-2.5 bg-white rounded-xl border border-slate-200 max-h-28 overflow-y-auto font-mono text-[11px] text-slate-700 leading-relaxed whitespace-pre-wrap">
+                          {arc.contenidoTexto.slice(0, 300)}...
+                        </div>
+                      )}
+
+                      {/* Pill Indicador PDF */}
+                      {arc.esPdf && (
+                        <div className="p-2 bg-red-50 border border-red-200 rounded-xl text-[11px] text-red-800 flex items-center justify-between font-medium">
+                          <span>Documento PDF interactivo</span>
+                          <span className="font-bold underline cursor-pointer" onClick={() => setArchivoPrevisualizar(arc)}>
+                            Abrir visor PDF ➔
+                          </span>
                         </div>
                       )}
                     </div>
@@ -621,22 +910,55 @@ function SalaVirtualContent() {
         </section>
       )}
 
-      {/* Modal de Previsualización de Imágenes */}
+      {/* Modal / Visualizador de Archivos (Imágenes, PDF, Texto completo) */}
       {archivoPrevisualizar && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setArchivoPrevisualizar(null)}>
-          <div className="max-w-2xl w-full bg-white rounded-3xl p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b pb-2">
-              <h4 className="text-xs font-bold text-slate-800 truncate">{archivoPrevisualizar.nombre}</h4>
+          <div className="max-w-3xl w-full bg-white rounded-3xl p-5 space-y-4 max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h4 className="text-sm font-bold text-slate-800 truncate">{archivoPrevisualizar.nombre}</h4>
+                <p className="text-[10px] text-slate-500">{archivoPrevisualizar.tipo} — {archivoPrevisualizar.tamano}</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setArchivoPrevisualizar(null)}
-                className="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs hover:bg-slate-200 flex items-center justify-center cursor-pointer"
               >
                 ✕
               </button>
             </div>
-            <div className="rounded-2xl overflow-hidden max-h-[70vh] flex items-center justify-center bg-slate-950">
-              <img src={archivoPrevisualizar.url} alt={archivoPrevisualizar.nombre} className="max-h-[68vh] object-contain" />
+
+            <div className="flex-1 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-950 flex items-center justify-center p-2 min-h-[50vh]">
+              {/* Imagen */}
+              {archivoPrevisualizar.esImagen && (
+                <img src={archivoPrevisualizar.url} alt={archivoPrevisualizar.nombre} className="max-h-[70vh] object-contain" />
+              )}
+
+              {/* PDF Viewer */}
+              {archivoPrevisualizar.esPdf && (
+                <iframe
+                  src={archivoPrevisualizar.url}
+                  title={archivoPrevisualizar.nombre}
+                  className="w-full h-[65vh] rounded-xl bg-white"
+                />
+              )}
+
+              {/* Text / Markdown / Code Viewer */}
+              {archivoPrevisualizar.esTexto && (
+                <div className="w-full h-[65vh] p-4 bg-slate-900 text-slate-100 font-mono text-xs overflow-y-auto leading-relaxed whitespace-pre-wrap rounded-xl border border-slate-800">
+                  {archivoPrevisualizar.contenidoTexto || 'Cargando contenido de texto...'}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1 border-t">
+              <a
+                href={archivoPrevisualizar.url}
+                download={archivoPrevisualizar.nombre}
+                className="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition"
+              >
+                Descargar Archivo
+              </a>
             </div>
           </div>
         </div>
@@ -692,7 +1014,7 @@ function SalaVirtualContent() {
 
       {/* Footer */}
       <footer className={`py-6 px-4 text-center text-xs text-white border-t transition-colors duration-500 ${theme.header}`}>
-        <p className="font-semibold">ASL Ideas SpA — Sala Virtual & Videollamada B2B</p>
+        <p className="font-semibold">ASL Ideas SpA — Sala Virtual B2B Multi-Pantalla</p>
       </footer>
 
     </main>
