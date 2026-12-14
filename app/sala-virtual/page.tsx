@@ -358,13 +358,15 @@ function SalaVirtualContent() {
     URL.revokeObjectURL(url);
   };
 
-  // Formulario de Agendamiento Cita B2B
+  // Estado del Formulario B2B (Nombre, Apellidos, Rol o CI, Nombre Fantasia, Mail, Fecha, Hora)
   const [nombre, setNombre] = useState('');
-  const [rut, setRut] = useState('');
+  const [apellidos, setApellidos] = useState('');
+  const [rolCi, setRolCi] = useState('');
+  const [nombreFantasia, setNombreFantasia] = useState('');
   const [email, setEmail] = useState('');
-  const [invitados, setInvitados] = useState('');
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('10:00 AM');
+
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
 
@@ -377,18 +379,28 @@ function SalaVirtualContent() {
       const { supabase } = await import('@/lib/supabaseClient').catch(() => ({ supabase: null as any }));
       if (supabase) {
         const { error } = await supabase.from('citas_b2b').insert([
-          { nombre, rut, email, invitados, portal: portalParam, fecha, hora }
+          { 
+            nombre, 
+            apellidos, 
+            rol_ci: rolCi, 
+            nombre_fantasia: nombreFantasia, 
+            email, 
+            portal: portalParam, 
+            fecha, 
+            hora 
+          }
         ]);
         if (error) throw error;
       }
       setMensaje({
         tipo: 'exito',
-        texto: '¡Cita confirmada y vinculada exitosamente!'
+        texto: '¡Cita confirmada y vinculada exitosamente con la Sala Virtual!'
       });
       setNombre('');
-      setRut('');
+      setApellidos('');
+      setRolCi('');
+      setNombreFantasia('');
       setEmail('');
-      setInvitados('');
       setFecha('');
     } catch (err: any) {
       setMensaje({
@@ -1086,45 +1098,123 @@ function SalaVirtualContent() {
       {tabActiva === 'cita' && (
         <section className="max-w-2xl mx-auto px-4 py-8">
           <div className={`p-6 md:p-8 rounded-3xl border shadow-xl space-y-5 transition-all duration-500 ${theme.cardBg} ${theme.border}`}>
-            <h2 className="text-xl font-bold">Agendar Cita B2B</h2>
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-slate-800">Agendar Cita B2B</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Ingresa tus datos corporativos o personales para vincular tu sesion en la Oficina Virtual.
+              </p>
+            </div>
+
             {mensaje && (
-              <div className={`p-3 rounded-xl text-xs font-bold ${mensaje.tipo === 'exito' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+              <div className={`p-3.5 rounded-2xl text-xs font-bold ${mensaje.tipo === 'exito' ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-red-50 text-red-800 border border-red-300'}`}>
                 {mensaje.texto}
               </div>
             )}
+
             <form onSubmit={handleSubmitCita} className="space-y-4 text-xs">
+              
+              {/* Fila 1: Nombre y Apellidos */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Nombre *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: Juan"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Apellidos *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: Perez Gonzalez"
+                    value={apellidos}
+                    onChange={(e) => setApellidos(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+                  />
+                </div>
+              </div>
+
+              {/* Fila 2: Rol / C.I. y Nombre de Fantasía */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Rol o C.I. *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: Director TI / 12.345.678-9"
+                    value={rolCi}
+                    onChange={(e) => setRolCi(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Nombre de Fantasía / Empresa *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: Salud & Bienestar SpA"
+                    value={nombreFantasia}
+                    onChange={(e) => setNombreFantasia(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+                  />
+                </div>
+              </div>
+
+              {/* Fila 3: Correo Electrónico */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Nombre / Empresa *</label>
-                <input type="text" required value={nombre} onChange={(e) => setNombre(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
+                <label className="block font-bold text-slate-700 mb-1">Correo Electrónico (Mail) *</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="ejemplo@empresa.cl"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+                />
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+              {/* Fila 4: Fecha y Hora */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">RUT *</label>
-                  <input type="text" required value={rut} onChange={(e) => setRut(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
+                  <label className="block font-bold text-slate-700 mb-1">Fecha de la Cita *</label>
+                  <input
+                    type="date"
+                    required
+                    value={fecha}
+                    onChange={(e) => setFecha(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+                  />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Email *</label>
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Fecha *</label>
-                  <input type="date" required value={fecha} onChange={(e) => setFecha(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl" />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Hora *</label>
-                  <select value={hora} onChange={(e) => setHora(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-xl">
+                  <label className="block font-bold text-slate-700 mb-1">Hora de la Cita *</label>
+                  <select
+                    value={hora}
+                    onChange={(e) => setHora(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500"
+                  >
                     <option value="09:00 AM">09:00 AM</option>
                     <option value="10:00 AM">10:00 AM</option>
                     <option value="11:00 AM">11:00 AM</option>
+                    <option value="12:00 PM">12:00 PM</option>
                     <option value="03:00 PM">03:00 PM</option>
+                    <option value="04:00 PM">04:00 PM</option>
                   </select>
                 </div>
               </div>
-              <button type="submit" disabled={cargando} className={`w-full py-3 rounded-xl font-bold cursor-pointer ${theme.accent}`}>
-                {cargando ? 'Agendando...' : 'Confirmar Cita'}
+
+              <button
+                type="submit"
+                disabled={cargando}
+                className={`w-full py-3 rounded-xl font-bold cursor-pointer transition shadow-md ${theme.accent}`}
+              >
+                {cargando ? 'Agendando Cita...' : 'Confirmar y Reservar Cita B2B'}
               </button>
+
             </form>
           </div>
         </section>
