@@ -4,103 +4,15 @@ import React, { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
-interface ArchivoAdjunto {
-  id: string;
-  nombre: string;
-  tamano: string;
-  tipo: string;
-  hora: string;
-  url: string;
-  esImagen: boolean;
-  esPdf: boolean;
-  esTexto: boolean;
-  contenidoTexto?: string;
-}
-
-interface LineaTranscripcion {
-  id: string;
-  hora: string;
-  emisor: string;
-  texto: string;
-}
-
-interface AcuerdoItem {
-  id: string;
-  titulo: string;
-  responsable: string;
-  aprobado: boolean;
-  hora: string;
-}
-
-interface PantallaFeed {
-  id: string;
-  nombre: string;
-  rol: string;
-  avatar: string;
-  esPantallaCompartida?: boolean;
-}
-
 function SalaVirtualContent() {
   const searchParams = useSearchParams();
-  const portalParam = searchParams.get('app') || searchParams.get('portal') || 'Casa Matriz ASL Ideas SpA';
   const initialTab = (searchParams.get('tab') as any) || 'vivo';
 
   const [tabActiva, setTabActiva] = useState<'vivo' | 'cita'>(initialTab);
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
   const [modoCalma, setModoCalma] = useState(false);
-  const [errorHardware, setErrorHardware] = useState<string | null>(null);
 
-  const videoLocalRef = useRef<HTMLVideoElement | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
-
-  useEffect(() => {
-    async function solicitarHardware() {
-      if (!camActiva && !micActivo) {
-        if (mediaStreamRef.current) {
-          mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-          mediaStreamRef.current = null;
-        }
-        if (videoLocalRef.current) {
-          videoLocalRef.current.srcObject = null;
-        }
-        return;
-      }
-
-      try {
-        setErrorHardware(null);
-        if (typeof window !== 'undefined' && navigator.mediaDevices) {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: camActiva ? { width: { ideal: 1280 }, height: { ideal: 720 } } : false,
-            audio: micActivo
-          });
-          mediaStreamRef.current = stream;
-          if (videoLocalRef.current && camActiva) {
-            videoLocalRef.current.srcObject = stream;
-          }
-        }
-      } catch (err: any) {
-        console.error('Error accediendo a cámara/micrófono:', err);
-        setErrorHardware('No se pudo acceder a la cámara o micrófono local.');
-      }
-    }
-    solicitarHardware();
-
-    return () => {
-      if (mediaStreamRef.current) {
-        mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-      }
-    };
-  }, [camActiva, micActivo]);
-
-  const feeds: PantallaFeed[] = [
-    { id: 'p1', nombre: 'Sala Principal ASL', rol: 'Anfitrión / Casa Matriz', avatar: 'ASL' },
-    { id: 'p2', nombre: 'Tu Cámara (Local)', rol: 'Participante Activo', avatar: 'TU' },
-    { id: 'p3', nombre: 'Presentación', rol: 'Pantalla Compartida', avatar: 'PPT', esPantallaCompartida: true },
-    { id: 'p4', nombre: 'Contraparte / Invitado', rol: 'Representante Cliente', avatar: 'INV' }
-  ];
-
-  // Listas de Opciones Desplegables
   const listaRegiones = [
     'Región Metropolitana',
     'Región de Valparaíso',
@@ -170,7 +82,6 @@ function SalaVirtualContent() {
     'Otra Ciudad'
   ];
 
-  // Formulario Completo de Agenda
   const [nombre, setNombre] = useState('');
   const [apellidos, setApellidos] = useState('');
   const [rolCi, setRolCi] = useState('');
