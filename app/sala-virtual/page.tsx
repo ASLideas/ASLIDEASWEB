@@ -34,11 +34,11 @@ function SalaVirtualContent() {
   const appParam = searchParams.get('app') || searchParams.get('portal') || 'Casa Matriz ASL Ideas SpA';
 
   const [tabActiva, setTabActiva] = useState<'vivo' | 'cita'>(initialTab);
-  const [modoCalma, setModoCalma] = useState(false);
+  const [modoCalma, setModoCalma] = useState(true); // Modo TEA / Calma por defecto
 
-  // Hardware states
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
+  const [nivelVoz, setNivelVoz] = useState(0); // 0 a 100 para indicador visual de voz
   const [streamError, setStreamError] = useState<string | null>(null);
 
   const [compartiendoPantalla, setCompartiendoPantalla] = useState(false);
@@ -46,7 +46,6 @@ function SalaVirtualContent() {
   const [panelLateral, setPanelLateral] = useState<'ninguno' | 'chat' | 'participantes'>('chat');
   const [transcribiendo, setTranscribiendo] = useState(false);
 
-  // Staging preview for file attachments before sending
   const [archivoPrevisualizado, setArchivoPrevisualizado] = useState<{
     file: File;
     nombre: string;
@@ -58,12 +57,24 @@ function SalaVirtualContent() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoLocalRef = useRef<HTMLVideoElement | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const animFrameRef = useRef<number | null>(null);
 
-  // Correct hardware binding for camera & mic
+  // Manejo de Cámara y Micrófono con Analizador de Audio Web (Indicador real de voz)
   useEffect(() => {
     let isSubscribed = true;
 
     async function setupHardware() {
+      // Limpiar analizador previo
+      if (audioContextRef.current) {
+        audioContextRef.current.close().catch(() => {});
+        audioContextRef.current = null;
+      }
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current);
+        animFrameRef.current = null;
+      }
+
       if (!camActiva && !micActivo) {
         if (mediaStreamRef.current) {
           mediaStreamRef.current.getTracks().forEach((track) => track.stop());
@@ -72,6 +83,7 @@ function SalaVirtualContent() {
         if (videoLocalRef.current) {
           videoLocalRef.current.srcObject = null;
         }
+        setNivelVoz(0);
         setStreamError(null);
         return;
       }
@@ -82,9 +94,9 @@ function SalaVirtualContent() {
             mediaStreamRef.current.getTracks().forEach((track) => track.stop());
           }
 
-          const constraints = {
+          const constraints: MediaStreamConstraints = {
             video: camActiva ? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } : false,
-            audio: micActivo
+            audio: micActivo ? { echoCancellation: true, noiseSuppression: true } : false
           };
 
           const newStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -96,12 +108,46 @@ function SalaVirtualContent() {
             videoLocalRef.current.srcObject = newStream;
             videoLocalRef.current.play().catch(() => {});
           }
+
+          // Si el micrófono está activo, configurar Analizador de Audio Web para medir la voz
+          if (micActivo) {
+            const audioTracks = newStream.getAudioTracks();
+            if (audioTracks.length > 0) {
+              const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+              const audioCtx = new AudioContextClass();
+              audioContextRef.current = audioCtx;
+              const source = audioCtx.createMediaStreamSource(newStream);
+              const analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 256;
+              source.connect(analyser);
+
+              const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+              const checkAudioLevel = () => {
+                if (!isSubscribed) return;
+                analyser.getByteFrequencyData(dataArray);
+                let sum = 0;
+                for (let i = 0; i < dataArray.length; i++) {
+                  sum += dataArray[i];
+                }
+                const average = sum / dataArray.length;
+                const volume = Math.min(100, Math.round((average / 128) * 100));
+                setNivelVoz(volume);
+                animFrameRef.current = requestAnimationFrame(checkAudioLevel);
+              };
+
+              checkAudioLevel();
+            }
+          } else {
+            setNivelVoz(0);
+          }
+
           setStreamError(null);
         }
       } catch (err: any) {
-        console.error('Error al acceder a camara/microfono:', err);
         if (isSubscribed) {
-          setStreamError('Permiso de cámara/micrófono no disponible en este navegador o dispositivo.');
+          console.warn('Error al acceder a los dispositivos de audio/video:', err);
+          setStreamError('Cámara/Micrófono bloqueado o no disponible en este dispositivo.');
         }
       }
     }
@@ -110,10 +156,15 @@ function SalaVirtualContent() {
 
     return () => {
       isSubscribed = false;
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current);
+      }
+      if (audioContextRef.current) {
+        audioContextRef.current.close().catch(() => {});
+      }
     };
   }, [camActiva, micActivo]);
 
-  // Video Ref Callback guarantees element assignment even if unmounted/remounted
   const setVideoRef = (node: HTMLVideoElement | null) => {
     videoLocalRef.current = node;
     if (node && camActiva && mediaStreamRef.current) {
@@ -130,17 +181,16 @@ function SalaVirtualContent() {
   ]);
 
   const [mensajesChat, setMensajesChat] = useState<LineaChat[]>([
-    { id: '1', autor: 'Sistema ASL', hora: '10:00 AM', texto: 'Bienvenido a la sesión virtual protegida. Cumplimiento Ley TEA N° 21.545 y Ley N° 21.663.' },
-    { id: '2', autor: 'Casa Matriz ASL Ideas', hora: '10:01 AM', texto: 'Iniciamos la transmisión. Transcripción automática y envío de documentos habilitado.' }
+    { id: '1', autor: 'Sistema ASL', hora: '10:00 AM', texto: 'Bienvenido a la sesión virtual accesible. Cumplimiento Ley TEA N° 21.545 y Ley N° 21.663.' },
+    { id: '2', autor: 'Casa Matriz ASL Ideas', hora: '10:01 AM', texto: 'Iniciamos la sesión. Transcripción automática y compartición de archivos habilitada.' }
   ]);
   const [nuevoMensaje, setNuevoMensaje] = useState('');
 
   const [transcripcionLive, setTranscripcionLive] = useState<string[]>([
-    '[10:00:15] Casa Matriz ASL Ideas: Saludos a todos los asistentes a la sala virtual.',
-    '[10:01:05] Dr. Alejandro Silva: Buenos días, listos para la revisión de fichas integrativas.'
+    '[10:00:15] Casa Matriz ASL Ideas: Bienvenidos a la Sala Virtual ASL Ideas SpA.',
+    '[10:01:05] Dr. Alejandro Silva: Conectado y listo para revisar los avances de salud integrativa.'
   ]);
 
-  // Handle file selection & stage preview BEFORE sending
   const handleSeleccionarArchivo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -207,6 +257,7 @@ function SalaVirtualContent() {
     }
   };
 
+  // Formulario Agenda B2B
   const listaRegiones = ['Región Metropolitana', 'Región de Valparaíso', 'Región del Biobío', 'Región de Antofagasta', 'Región de La Araucanía', 'Región de Coquimbo', 'Región del Libertador Bernardo O Higgins', 'Región del Maule', 'Región de Los Lagos', 'Región de Tarapacá', 'Región de Atacama', 'Región de Los Ríos', 'Región de Arica y Parinacota', 'Región de Aysén', 'Región de Magallanes', 'Región de Ñuble'];
   const listaComunas = ['Providencia', 'Santiago', 'Las Condes', 'Ñuñoa', 'Maipú', 'La Florida', 'Vitacura', 'Lo Barnechea', 'Peñalolén', 'Pudahuel', 'Quilicura', 'San Miguel', 'Viña del Mar', 'Valparaíso', 'Concepción', 'Antofagasta', 'Temuco', 'Puerto Montt', 'Otra Comuna'];
   const listaCiudades = ['Santiago', 'Valparaíso', 'Concepción', 'Viña del Mar', 'Antofagasta', 'Temuco', 'Puerto Montt', 'La Serena', 'Rancagua', 'Talca', 'Iquique', 'Arica', 'Chillán', 'Valdivia', 'Punta Arenas', 'Otra Ciudad'];
@@ -234,100 +285,132 @@ function SalaVirtualContent() {
     }, 400);
   };
 
-  const theme = modoCalma
-    ? { bg: 'bg-[#0F172A]', text: 'text-[#F1F5F9]', header: 'bg-[#1E293B] border-slate-700', card: 'bg-[#1E293B] border-cyan-500/40 text-[#F8FAFC]', subtext: 'text-cyan-200', inputBg: 'bg-[#0F172A] border-slate-600 text-white', accent: 'bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold' }
-    : { bg: 'bg-[#122A22]', text: 'text-slate-100', header: 'bg-[#1B4D3E] border-emerald-700/50', card: 'bg-[#1B3A2F] border-emerald-600/50 text-slate-100', subtext: 'text-emerald-200', inputBg: 'bg-[#122A22] border-emerald-700/60 text-white', accent: 'bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white font-bold' };
+  // Paleta Modo Calma / TEA Oscura Unificada para toda la experiencia
+  const theme = {
+    bg: 'bg-[#0F172A]', // Azul marino pizarra oscuro de baja sobrecarga sensorial
+    text: 'text-[#F1F5F9]',
+    header: 'bg-[#1E293B] border-slate-700/80',
+    card: 'bg-[#1E293B] border-cyan-500/30 text-[#F8FAFC]',
+    subtext: 'text-cyan-300',
+    inputBg: 'bg-[#0F172A] border-slate-600 text-white focus:border-cyan-400',
+    accent: 'bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold shadow-md'
+  };
 
   return (
     <main className={`min-h-screen font-sans transition-colors duration-300 ${theme.bg} ${theme.text}`}>
+      {/* Header Unificado */}
       <header className={`px-4 py-3 flex flex-wrap items-center justify-between gap-4 border-b ${theme.header}`}>
         <div className="flex items-center gap-3">
-          <img src="/logo-asl.png.png" alt="Logo ASL Ideas SpA" className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-emerald-400 shadow-sm" />
+          <img src="/logo-asl.png.png" alt="Logo ASL Ideas SpA" className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-cyan-400 shadow-sm" />
           <div>
             <div className="flex items-center gap-2">
-              <span className={`w-2.5 h-2.5 rounded-full ${transcribiendo ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400 animate-pulse'}`}></span>
+              <span className={`w-2.5 h-2.5 rounded-full ${transcribiendo ? 'bg-amber-400 animate-pulse' : 'bg-cyan-400 animate-pulse'}`}></span>
               <h1 className="text-sm sm:text-base font-black text-white tracking-tight leading-none">{appParam} - Sala Virtual ASL Ideas SpA</h1>
             </div>
-            <p className={`text-[11px] font-semibold mt-0.5 ${theme.subtext}`}>Canal Seguro | Ciberseguridad Ley N° 21.663 & Ley TEA N° 21.545</p>
+            <p className={`text-[11px] font-semibold mt-0.5 ${theme.subtext}`}>Diseño Sensorial Accesible (Ley TEA N° 21.545) & Ciberseguridad Ley N° 21.663</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={() => setModoCalma(!modoCalma)} className={`px-3 py-1.5 text-xs font-bold rounded-xl transition border ${modoCalma ? 'bg-cyan-950 text-cyan-200 border-cyan-400' : 'bg-white/20 hover:bg-white/30 text-white border-white/30'}`}>
-            {modoCalma ? 'Modo Calma Oscuro (Activo)' : 'Activar Modo Calma Oscuro'}
+          <button onClick={() => setModoCalma(!modoCalma)} className="px-3 py-1.5 text-xs font-bold rounded-xl transition border bg-cyan-950 text-cyan-200 border-cyan-400">
+            Modo Calma Oscuro (Activo)
           </button>
           <Link href="/" className="px-4 py-1.5 text-xs font-extrabold rounded-xl bg-[#B08D4B] hover:bg-[#96773D] text-white transition shadow-sm">Inicio</Link>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-slate-700/50">
-        <button onClick={() => setTabActiva('vivo')} className={`px-4 py-2 text-xs font-black rounded-xl transition ${tabActiva === 'vivo' ? 'bg-[#1B4D3E] text-white shadow-md' : 'bg-slate-800 text-slate-300'}`}>Videollamada en Vivo</button>
-        <button onClick={() => setTabActiva('cita')} className={`px-4 py-2 text-xs font-black rounded-xl transition ${tabActiva === 'cita' ? 'bg-[#1B4D3E] text-white shadow-md' : 'bg-slate-800 text-slate-300'}`}>Agenda</button>
+      {/* Selector de Pestañas */}
+      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-slate-700/60">
+        <button onClick={() => setTabActiva('vivo')} className={`px-4 py-2 text-xs font-black rounded-xl transition ${tabActiva === 'vivo' ? 'bg-[#0284C7] text-white shadow-md' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Videollamada en Vivo</button>
+        <button onClick={() => setTabActiva('cita')} className={`px-4 py-2 text-xs font-black rounded-xl transition ${tabActiva === 'cita' ? 'bg-[#0284C7] text-white shadow-md' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>Agenda</button>
       </div>
 
+      {/* Pestaña 1: Videollamada */}
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 space-y-4">
-          <div className="bg-slate-900/90 p-3 rounded-2xl border border-slate-700 shadow-xl flex flex-wrap items-center justify-between gap-3">
+          {/* Barra de Controles con Solo Iconos Monocromáticos Compactos */}
+          <div className="bg-[#1E293B] p-2.5 rounded-2xl border border-slate-700/80 shadow-xl flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white px-2.5 py-1 bg-black/40 rounded-lg border border-slate-700">00:24:15</span>
-              <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 rounded-lg">Conexión Encriptada ASL</span>
+              <span className="text-xs font-bold text-cyan-200 px-2.5 py-1 bg-[#0F172A] rounded-lg border border-slate-700">00:24:15</span>
+              <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 rounded-lg hidden sm:inline-block">Conexión Encriptada</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Botones de Control en Solo Iconos Monocromáticos a Un Solo Color */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {/* Micrófono */}
               <button
                 onClick={() => setMicActivo(!micActivo)}
-                className={`px-3.5 py-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${micActivo ? 'bg-emerald-700 text-white border border-emerald-400' : 'bg-red-600 text-white'}`}
+                className={`p-2.5 rounded-xl transition flex items-center justify-center ${micActivo ? 'bg-cyan-600 text-white border border-cyan-400' : 'bg-red-600 text-white'}`}
+                title={micActivo ? "Micrófono Activado" : "Micrófono Silenciado"}
               >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-                </svg>
-                {micActivo ? 'Micrófono Encendido' : 'Micrófono Apagado'}
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
               </button>
 
+              {/* Cámara */}
               <button
                 onClick={() => setCamActiva(!camActiva)}
-                className={`px-3.5 py-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${camActiva ? 'bg-emerald-700 text-white border border-emerald-400' : 'bg-red-600 text-white'}`}
+                className={`p-2.5 rounded-xl transition flex items-center justify-center ${camActiva ? 'bg-cyan-600 text-white border border-cyan-400' : 'bg-red-600 text-white'}`}
+                title={camActiva ? "Cámara Encendida" : "Cámara Apagada"}
               >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
-                </svg>
-                {camActiva ? 'Cámara Encendida' : 'Cámara Apagada'}
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
               </button>
 
+              {/* Compartir Pantalla */}
               <button
                 onClick={() => setCompartiendoPantalla(!compartiendoPantalla)}
-                className={`px-3.5 py-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${compartiendoPantalla ? 'bg-[#B08D4B] text-white' : 'bg-slate-800 text-slate-200'}`}
+                className={`p-2.5 rounded-xl transition flex items-center justify-center ${compartiendoPantalla ? 'bg-[#B08D4B] text-white' : 'bg-slate-800 text-cyan-300 hover:bg-slate-700 border border-slate-700'}`}
+                title={compartiendoPantalla ? "Dejar de Compartir" : "Compartir Pantalla"}
               >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 5h16v11H4V5z"/>
-                </svg>
-                {compartiendoPantalla ? 'Compartiendo Pantalla' : 'Compartir Pantalla'}
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 5h16v11H4V5z"/></svg>
               </button>
 
+              {/* Levantar Mano */}
               <button
                 onClick={() => setManoLevantada(!manoLevantada)}
-                className={`px-3.5 py-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${manoLevantada ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-200'}`}
+                className={`p-2.5 rounded-xl transition flex items-center justify-center ${manoLevantada ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-cyan-300 hover:bg-slate-700 border border-slate-700'}`}
+                title={manoLevantada ? "Bajar Mano" : "Levantar Mano"}
               >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M21 10.5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5V14h-1V3.5C17 2.67 16.33 2 15.5 2S14 2.67 14 3.5V14h-1V1.5C13 .67 12.33 0 11.5 0S10 .67 10 1.5V14H9V4.5C9 3.67 8.33 3 7.5 3S6 3.67 6 4.5v11.41l-3.2-3.2c-.59-.59-1.54-.59-2.12 0-.59.59-.59 1.54 0 2.12L6.83 21c1.88 1.88 4.42 2.94 7.08 2.94H16c3.87 0 7-3.13 7-7v-6.44z"/>
-                </svg>
-                {manoLevantada ? 'Mano Levantada' : 'Levantar Mano'}
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M21 10.5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5V14h-1V3.5C17 2.67 16.33 2 15.5 2S14 2.67 14 3.5V14h-1V1.5C13 .67 12.33 0 11.5 0S10 .67 10 1.5V14H9V4.5C9 3.67 8.33 3 7.5 3S6 3.67 6 4.5v11.41l-3.2-3.2c-.59-.59-1.54-.59-2.12 0-.59.59-.59 1.54 0 2.12L6.83 21c1.88 1.88 4.42 2.94 7.08 2.94H16c3.87 0 7-3.13 7-7v-6.44z"/></svg>
               </button>
 
+              {/* Transcribir Reunión */}
               <button
                 onClick={toggleTranscripcion}
-                className={`px-3.5 py-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${transcribiendo ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'}`}
+                className={`p-2.5 rounded-xl transition flex items-center justify-center ${transcribiendo ? 'bg-amber-500 text-slate-950 animate-pulse' : 'bg-slate-800 text-cyan-300 hover:bg-slate-700 border border-slate-700'}`}
+                title={transcribiendo ? "Detener Transcripción" : "Transcribir Reunión"}
               >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z"/>
-                </svg>
-                {transcribiendo ? 'Transcribiendo Sesión...' : 'Transcribir Reunión'}
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
               </button>
 
-              <button onClick={() => setPanelLateral(panelLateral === 'chat' ? 'ninguno' : 'chat')} className={`px-3 py-2 text-xs font-bold rounded-xl transition ${panelLateral === 'chat' ? 'bg-[#1B4D3E] text-white border border-emerald-400' : 'bg-slate-800 text-slate-300'}`}>Chat</button>
-              <button onClick={() => setPanelLateral(panelLateral === 'participantes' ? 'ninguno' : 'participantes')} className={`px-3 py-2 text-xs font-bold rounded-xl transition ${panelLateral === 'participantes' ? 'bg-[#1B4D3E] text-white border border-emerald-400' : 'bg-slate-800 text-slate-300'}`}>Participantes ({participantes.length})</button>
-              <button onClick={() => alert('Sesión finalizada.')} className="px-4 py-2 text-xs font-black rounded-xl bg-red-600 text-white">Salir</button>
+              {/* Separador */}
+              <div className="h-6 w-px bg-slate-700 mx-1"></div>
+
+              {/* Chat */}
+              <button
+                onClick={() => setPanelLateral(panelLateral === 'chat' ? 'ninguno' : 'chat')}
+                className={`p-2.5 rounded-xl transition flex items-center justify-center ${panelLateral === 'chat' ? 'bg-[#0284C7] text-white border border-cyan-400' : 'bg-slate-800 text-cyan-300 border border-slate-700'}`}
+                title="Abrir Chat"
+              >
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+              </button>
+
+              {/* Participantes */}
+              <button
+                onClick={() => setPanelLateral(panelLateral === 'participantes' ? 'ninguno' : 'participantes')}
+                className={`p-2.5 rounded-xl transition flex items-center justify-center ${panelLateral === 'participantes' ? 'bg-[#0284C7] text-white border border-cyan-400' : 'bg-slate-800 text-cyan-300 border border-slate-700'}`}
+                title={`Participantes (${participantes.length})`}
+              >
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              </button>
+
+              {/* Salir */}
+              <button
+                onClick={() => alert('Sesión finalizada.')}
+                className="p-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition shadow-md flex items-center justify-center"
+                title="Salir de la Reunión"
+              >
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+              </button>
             </div>
           </div>
 
@@ -337,81 +420,93 @@ function SalaVirtualContent() {
             </div>
           )}
 
+          {/* Mosaico de Participantes y Pantalla */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <div className={`${panelLateral !== 'ninguno' ? 'lg:col-span-3' : 'lg:col-span-4'} grid grid-cols-1 sm:grid-cols-2 gap-4`}>
               {compartiendoPantalla && (
-                <div className="sm:col-span-2 aspect-video bg-slate-950 rounded-2xl border-2 border-[#1B4D3E] overflow-hidden relative shadow-2xl flex flex-col justify-between p-4">
+                <div className="sm:col-span-2 aspect-video bg-slate-950 rounded-2xl border-2 border-cyan-500 overflow-hidden relative shadow-2xl flex flex-col justify-between p-4">
                   <div className="flex justify-between items-center bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700">
-                    <span className="text-xs font-bold text-emerald-400">Presentación en Vivo - Pantalla Compartida</span>
+                    <span className="text-xs font-bold text-cyan-400">Presentación en Vivo - Pantalla Compartida</span>
                     <span className="text-[10px] text-slate-400 font-mono">ASL_Ideas_Presentacion.pdf</span>
                   </div>
                   <div className="text-center space-y-2 my-auto">
-                    <img src="/logo-asl.png.png" alt="Logo ASL" className="w-16 h-16 mx-auto object-contain rounded-full bg-white p-1 border-2 border-emerald-400 shadow-xl" />
+                    <img src="/logo-asl.png.png" alt="Logo ASL" className="w-16 h-16 mx-auto object-contain rounded-full bg-white p-1 border-2 border-cyan-400 shadow-xl" />
                     <p className="text-sm font-bold text-slate-200">Proyectando Diapositivas de Salud Integrativa y Soluciones Accesibles</p>
                   </div>
                 </div>
               )}
 
-              {/* Grid Video 1: Anfitrión */}
-              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-emerald-500 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              {/* Mosaico 1: Casa Matriz ASL */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-cyan-500 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
                 <div className="text-center space-y-3">
-                  <img src="/logo-asl.png.png" alt="Logo ASL" className="w-20 h-20 mx-auto rounded-full bg-white p-1 border-2 border-emerald-400 object-contain shadow-2xl ring-4 ring-emerald-500/30" />
+                  <img src="/logo-asl.png.png" alt="Logo ASL" className="w-20 h-20 mx-auto rounded-full bg-white p-1 border-2 border-cyan-400 object-contain shadow-2xl ring-4 ring-cyan-500/30" />
                   <p className="text-xs font-extrabold text-white">Casa Matriz ASL Ideas</p>
                 </div>
-                <div className="absolute bottom-3 left-3 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
                   Casa Matriz ASL Ideas (Anfitrión)
                 </div>
               </div>
 
-              {/* Grid Video 2: Local User */}
-              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              {/* Mosaico 2: Tu Usuario (Local) con Indicador Real de Voz */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
                 {camActiva ? (
                   <video ref={setVideoRef} autoPlay playsInline muted className="w-full h-full object-cover rounded-xl" />
                 ) : (
-                  <div className="text-center space-y-3">
-                    <div className="w-20 h-20 mx-auto rounded-full bg-slate-700 border-2 border-slate-500 flex items-center justify-center text-white font-black text-2xl shadow-xl">TU</div>
-                    <p className="text-xs font-bold text-slate-300">Tu Cámara está Apagada</p>
+                  <div className="text-center space-y-3 relative">
+                    {/* Anillo de Ondas de Voz cuando el Micrófono Detecta Audio */}
+                    <div
+                      className="w-20 h-20 mx-auto rounded-full bg-slate-700 border-2 border-slate-500 flex items-center justify-center text-white font-black text-2xl shadow-xl transition-all duration-100"
+                      style={{
+                        boxShadow: micActivo && nivelVoz > 15 ? `0 0 ${nivelVoz / 2}px ${nivelVoz / 4}px rgba(6, 182, 212, 0.8)` : 'none'
+                      }}
+                    >
+                      TU
+                    </div>
+                    <p className="text-xs font-bold text-slate-300">
+                      {camActiva ? 'Cámara Activa' : 'Tu Cámara está Apagada'}
+                    </p>
                   </div>
                 )}
-                <div className="absolute bottom-3 left-3 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${micActivo ? 'bg-emerald-400' : 'bg-red-500'}`}></span>
-                  Tu Usuario (Local)
+                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
+                  <span className={`w-2.5 h-2.5 rounded-full ${micActivo ? (nivelVoz > 15 ? 'bg-cyan-400 animate-pulse' : 'bg-emerald-400') : 'bg-red-500'}`}></span>
+                  Tu Usuario {micActivo && nivelVoz > 15 ? '(Hablando...)' : micActivo ? '(Micrófono Listo)' : '(Silenciado)'}
                 </div>
               </div>
 
-              {/* Grid Video 3 */}
-              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              {/* Mosaico 3: Dr. Alejandro Silva */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
                 <div className="text-center space-y-3">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-emerald-800 border-2 border-emerald-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">AS</div>
+                  <div className="w-20 h-20 mx-auto rounded-full bg-cyan-900 border-2 border-cyan-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">AS</div>
                   <p className="text-xs font-bold text-slate-300">Dr. Alejandro Silva</p>
                 </div>
-                <div className="absolute bottom-3 left-3 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">Dr. Alejandro Silva (Médico Integrativo)</div>
+                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">Dr. Alejandro Silva (Médico Integrativo)</div>
               </div>
 
-              {/* Grid Video 4 */}
-              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              {/* Mosaico 4: Contraparte Comercial */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
                 <div className="text-center space-y-3">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-amber-800 border-2 border-amber-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">CC</div>
+                  <div className="w-20 h-20 mx-auto rounded-full bg-amber-900 border-2 border-amber-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">CC</div>
                   <p className="text-xs font-bold text-slate-300">Contraparte Comercial</p>
                 </div>
-                <div className="absolute bottom-3 left-3 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">Contraparte Comercial (Invitado)</div>
+                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">Contraparte Comercial (Invitado)</div>
               </div>
             </div>
 
-            {/* Sidebar Chat & Participants */}
+            {/* Panel Lateral: Chat y Participantes */}
             {panelLateral !== 'ninguno' && (
               <div className={`rounded-2xl border p-4 shadow-xl flex flex-col justify-between space-y-4 min-h-[440px] ${theme.card}`}>
                 {panelLateral === 'chat' && (
                   <div className="flex flex-col h-full justify-between space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-700/60 pb-2">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-xs font-black uppercase text-emerald-300 tracking-wider">Chat & Archivos</h3>
+                        <h3 className="text-xs font-black uppercase text-cyan-300 tracking-wider">Chat & Archivos</h3>
                         {transcribiendo && <span className="text-[10px] bg-amber-500 text-slate-950 font-bold px-2 py-0.5 rounded">Transcripción Activa</span>}
                       </div>
                       <button onClick={() => setPanelLateral('ninguno')} className="text-xs text-slate-400 hover:text-white">Cerrar</button>
                     </div>
 
+                    {/* Mensajes de Chat */}
                     <div className="flex-1 overflow-y-auto space-y-2.5 max-h-[280px] pr-1">
                       {mensajesChat.map((m) => (
                         <div key={m.id} className="p-2.5 bg-[#0F172A]/80 rounded-xl border border-slate-700 text-xs space-y-1.5">
@@ -424,10 +519,10 @@ function SalaVirtualContent() {
                             <div className="p-2 bg-slate-800/90 rounded-lg border border-cyan-500/40 flex items-center justify-between gap-2 text-[11px]">
                               <div className="flex items-center gap-2 overflow-hidden">
                                 {m.archivo.url ? (
-                                  <img src={m.archivo.url} alt="Vista previa" className="w-9 h-9 object-cover rounded-md border border-slate-600 shrink-0" />
+                                  <img src={m.archivo.url} alt="Vista previa" className="w-10 h-10 object-cover rounded-md border border-slate-600 shrink-0" />
                                 ) : (
-                                  <div className="w-9 h-9 rounded-md bg-cyan-950 border border-cyan-500/40 flex items-center justify-center font-bold text-cyan-300 text-[10px] shrink-0">
-                                    FILE
+                                  <div className="w-10 h-10 rounded-md bg-cyan-950 border border-cyan-500/40 flex items-center justify-center font-bold text-cyan-300 text-[10px] shrink-0">
+                                    DOC
                                   </div>
                                 )}
                                 <div className="truncate">
@@ -453,9 +548,9 @@ function SalaVirtualContent() {
                       )}
                     </div>
 
-                    {/* PREVIEW BOX FOR FILE STAGING BEFORE SENDING */}
+                    {/* Previsualización de Archivo Seleccionado antes de Enviar */}
                     {archivoPrevisualizado && (
-                      <div className="p-2.5 bg-slate-800/95 border-2 border-cyan-400 rounded-xl flex items-center justify-between gap-3 animate-fadeIn">
+                      <div className="p-2.5 bg-slate-800/95 border-2 border-cyan-400 rounded-xl flex items-center justify-between gap-3 shadow-lg">
                         <div className="flex items-center gap-2.5 overflow-hidden">
                           {archivoPrevisualizado.previewUrl ? (
                             <img src={archivoPrevisualizado.previewUrl} alt="Previsualización" className="w-10 h-10 object-cover rounded-lg border border-cyan-300 shrink-0" />
@@ -481,6 +576,7 @@ function SalaVirtualContent() {
                       </div>
                     )}
 
+                    {/* Campo de Entrada de Chat y Adjunto */}
                     <form onSubmit={handleEnviarMensaje} className="flex items-center gap-2 pt-2 border-t border-slate-700/60">
                       <input
                         type="file"
@@ -489,7 +585,6 @@ function SalaVirtualContent() {
                         className="hidden"
                         accept="image/*,.txt,.doc,.docx,.pdf,.png,.jpg,.jpeg,.gif"
                       />
-                      {/* Clean Paperclip SVG Icon Button */}
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
@@ -519,14 +614,14 @@ function SalaVirtualContent() {
                 {panelLateral === 'participantes' && (
                   <div className="flex flex-col h-full space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-700/60 pb-2">
-                      <h3 className="text-xs font-black uppercase text-emerald-200 tracking-wider">Participantes en esta Cita</h3>
+                      <h3 className="text-xs font-black uppercase text-cyan-200 tracking-wider">Participantes en esta Cita</h3>
                       <button onClick={() => setPanelLateral('ninguno')} className="text-xs text-slate-400 hover:text-white">Cerrar</button>
                     </div>
                     <div className="space-y-2 overflow-y-auto max-h-[360px]">
                       {participantes.map((p) => (
                         <div key={p.id} className="p-2.5 bg-slate-900/80 rounded-xl border border-slate-700 flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-[#1B4D3E] border border-emerald-400 flex items-center justify-center text-white font-bold text-xs">{p.iniciales}</div>
+                            <div className="w-8 h-8 rounded-full bg-cyan-900 border border-cyan-400 flex items-center justify-center text-white font-bold text-xs">{p.iniciales}</div>
                             <div>
                               <p className="font-bold text-white">{p.nombre}</p>
                               <p className="text-[10px] text-slate-400">{p.rol}</p>
@@ -544,6 +639,7 @@ function SalaVirtualContent() {
         </section>
       )}
 
+      {/* Pestaña 2: Agenda B2B */}
       {tabActiva === 'cita' && (
         <section className="max-w-2xl mx-auto px-4 py-8">
           <div className={`p-6 md:p-8 rounded-3xl border shadow-xl space-y-5 ${theme.card}`}>
