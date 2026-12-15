@@ -100,6 +100,76 @@ function SalaVirtualContent() {
     { id: 'p4', nombre: 'Contraparte / Invitado', rol: 'Representante Cliente', avatar: 'INV' }
   ];
 
+  // Listas de Opciones Desplegables
+  const listaRegiones = [
+    'Región Metropolitana',
+    'Región de Valparaíso',
+    'Región del Biobío',
+    'Región de Antofagasta',
+    'Región de La Araucanía',
+    'Región de Coquimbo',
+    'Región del Libertador General Bernardo O Higgins',
+    'Región del Maule',
+    'Región de Los Lagos',
+    'Región de Tarapacá',
+    'Región de Atacama',
+    'Región de Los Ríos',
+    'Región de Arica y Parinacota',
+    'Región de Aysén del General Carlos Ibáñez del Campo',
+    'Región de Magallanes y de la Antártica Chilena',
+    'Región de Ñuble'
+  ];
+
+  const listaComunas = [
+    'Providencia',
+    'Santiago',
+    'Las Condes',
+    'Ñuñoa',
+    'Maipú',
+    'La Florida',
+    'Vitacura',
+    'Lo Barnechea',
+    'Peñalolén',
+    'Pudahuel',
+    'Quilicura',
+    'San Miguel',
+    'Viña del Mar',
+    'Valparaíso',
+    'Concepción',
+    'Antofagasta',
+    'Temuco',
+    'Puerto Montt',
+    'La Serena',
+    'Rancagua',
+    'Talca',
+    'Iquique',
+    'Arica',
+    'Chillán',
+    'Valdivia',
+    'Punta Arenas',
+    'Otra Comuna'
+  ];
+
+  const listaCiudades = [
+    'Santiago',
+    'Valparaíso',
+    'Concepción',
+    'Viña del Mar',
+    'Antofagasta',
+    'Temuco',
+    'Puerto Montt',
+    'La Serena',
+    'Rancagua',
+    'Talca',
+    'Iquique',
+    'Arica',
+    'Chillán',
+    'Valdivia',
+    'Punta Arenas',
+    'Coyhaique',
+    'Otra Ciudad'
+  ];
+
   // Formulario Completo de Agenda
   const [nombre, setNombre] = useState('');
   const [apellidos, setApellidos] = useState('');
@@ -107,9 +177,9 @@ function SalaVirtualContent() {
   const [nombreFantasia, setNombreFantasia] = useState('');
   const [email, setEmail] = useState('');
   const [motivoConsulta, setMotivoConsulta] = useState('Lawenmoll (Vitrina Virtual - Salud Alternativa & Medicina Integrativa)');
-  const [comuna, setComuna] = useState('');
-  const [region, setRegion] = useState('');
-  const [ciudad, setCiudad] = useState('');
+  const [comuna, setComuna] = useState('Providencia');
+  const [region, setRegion] = useState('Región Metropolitana');
+  const [ciudad, setCiudad] = useState('Santiago');
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('10:00 AM');
 
@@ -131,9 +201,9 @@ function SalaVirtualContent() {
       setNombreFantasia('');
       setEmail('');
       setMotivoConsulta('Lawenmoll (Vitrina Virtual - Salud Alternativa & Medicina Integrativa)');
-      setComuna('');
-      setRegion('');
-      setCiudad('');
+      setComuna('Providencia');
+      setRegion('Región Metropolitana');
+      setCiudad('Santiago');
       setFecha('');
     } catch (err: any) {
       setMensaje({ tipo: 'error', texto: 'No se pudo agendar la cita.' });
@@ -171,8 +241,8 @@ function SalaVirtualContent() {
         <section className="max-w-2xl mx-auto px-4 py-8">
           <div className={`p-6 md:p-8 rounded-3xl border shadow-xl space-y-5 ${theme.cardBg} ${theme.border}`}>
             <div>
-              <h2 className="text-xl font-bold text-slate-800">Agendar Cita</h2>
-              <p className="text-xs text-slate-500 mt-1">Ingresa tus datos corporativos o personales para vincular tu sesión en la Oficina Virtual.</p>
+              <h2 className="text-xl font-bold text-slate-800">Agendar Cita / Agenda</h2>
+              <p className="text-xs text-slate-500 mt-1">Ingresa tus datos para vincular tu sesión en la Oficina Virtual.</p>
             </div>
 
             {mensaje && (
@@ -226,15 +296,27 @@ function SalaVirtualContent() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Comuna *</label>
-                  <input type="text" required placeholder="Ej: Providencia" value={comuna} onChange={(e) => setComuna(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl" />
+                  <select value={comuna} onChange={(e) => setComuna(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-medium">
+                    {listaComunas.map((c, i) => (
+                      <option key={i} value={c}>{c}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Región *</label>
-                  <input type="text" required placeholder="Ej: Región Metropolitana" value={region} onChange={(e) => setRegion(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl" />
+                  <select value={region} onChange={(e) => setRegion(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-medium">
+                    {listaRegiones.map((r, i) => (
+                      <option key={i} value={r}>{r}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Ciudad *</label>
-                  <input type="text" required placeholder="Ej: Santiago" value={ciudad} onChange={(e) => setCiudad(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl" />
+                  <select value={ciudad} onChange={(e) => setCiudad(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-medium">
+                    {listaCiudades.map((cd, i) => (
+                      <option key={i} value={cd}>{cd}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -274,5 +356,4 @@ export default function SalaVirtualPage() {
       <SalaVirtualContent />
     </Suspense>
   );
-  
 }
