@@ -34,7 +34,7 @@ function SalaVirtualContent() {
   const [camActiva, setCamActiva] = useState(false);
   const [compartiendoPantalla, setCompartiendoPantalla] = useState(false);
   const [manoLevantada, setManoLevantada] = useState(false);
-  const [panelLateral, setPanelLateral] = useState<'ninguno' | 'chat' | 'participantes' | 'notas'>('chat');
+  const [panelLateral, setPanelLateral] = useState<'ninguno' | 'chat' | 'participantes'>('chat');
 
   const videoLocalRef = useRef<HTMLVideoElement | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -219,36 +219,36 @@ function SalaVirtualContent() {
         bg: 'bg-[#F0F7FF]',
         text: 'text-[#0C4A6E]',
         header: 'bg-[#0369A1]',
-        teamsBg: 'bg-[#EBF3FA]',
-        teamsHeader: 'bg-[#0284C7]',
-        teamsCard: 'bg-white border-[#0284C7]/30 text-[#0C4A6E]',
+        card: 'bg-white border-[#0284C7]/30 text-[#0C4A6E]',
         accent: 'bg-[#0369A1] hover:bg-[#0284C7] text-white'
       }
     : {
-        bg: 'bg-[#181818]',
+        bg: 'bg-[#122A22]',
         text: 'text-slate-100',
-        header: 'bg-[#202020]',
-        teamsBg: 'bg-[#1F1F1F]',
-        teamsHeader: 'bg-[#292929]',
-        teamsCard: 'bg-[#2D2D2D] border-slate-700 text-slate-100',
-        accent: 'bg-[#464EB8] hover:bg-[#3B42A0] text-white'
+        header: 'bg-[#1B4D3E]',
+        card: 'bg-[#224538] border-[#2D6A4F]/60 text-slate-100',
+        accent: 'bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white'
       };
 
   return (
     <main className={`min-h-screen font-sans transition-colors duration-300 ${theme.bg} ${theme.text}`}>
-      <header className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/60 ${theme.header}`}>
+      <header className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-4 border-b border-[#2D6A4F]/50 ${theme.header}`}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#464EB8] flex items-center justify-center font-black text-white text-xs shadow-sm">
-            TEAMS
-          </div>
+          <img
+            src="/logo-asl.png.png"
+            alt="Logo ASL Ideas SpA"
+            className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-emerald-400 shadow-sm"
+          />
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <h1 className="text-sm sm:text-base font-bold text-white tracking-tight">
-                {appParam} - Sala de Reunion Microsoft Teams
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h1 className="text-sm sm:text-base font-black text-white tracking-tight leading-none">
+                {appParam} - Sala Virtual ASL Ideas SpA
               </h1>
             </div>
-            <p className="text-[11px] text-slate-400">Canal Seguro | Ciberseguridad Ley N° 21.663 & Ley TEA N° 21.545</p>
+            <p className="text-[11px] text-emerald-200 font-semibold mt-0.5">
+              Canal Seguro | Ciberseguridad Ley N° 21.663 & Ley TEA N° 21.545
+            </p>
           </div>
         </div>
 
@@ -256,26 +256,26 @@ function SalaVirtualContent() {
           <button
             type="button"
             onClick={() => setModoCalma(!modoCalma)}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-200 border border-slate-600 transition"
+            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-white/20 hover:bg-white/30 text-white border border-white/30 transition"
           >
             {modoCalma ? 'Modo Oceano Activo' : 'Activar Modo Calma'}
           </button>
           <Link
             href="/"
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#B08D4B] hover:bg-[#96773D] text-white transition shadow-sm"
+            className="px-4 py-1.5 text-xs font-extrabold rounded-xl bg-[#B08D4B] hover:bg-[#96773D] text-white transition shadow-sm"
           >
             Inicio
           </Link>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-slate-700/50">
+      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-[#2D6A4F]/40">
         <button
           type="button"
           onClick={() => setTabActiva('vivo')}
-          className={`px-4 py-2 text-xs font-bold rounded-xl transition ${
+          className={`px-4 py-2 text-xs font-black rounded-xl transition ${
             tabActiva === 'vivo'
-              ? 'bg-[#464EB8] text-white shadow-md'
+              ? 'bg-[#1B4D3E] text-white shadow-md'
               : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
           }`}
         >
@@ -284,9 +284,9 @@ function SalaVirtualContent() {
         <button
           type="button"
           onClick={() => setTabActiva('cita')}
-          className={`px-4 py-2 text-xs font-bold rounded-xl transition ${
+          className={`px-4 py-2 text-xs font-black rounded-xl transition ${
             tabActiva === 'cita'
-              ? 'bg-[#464EB8] text-white shadow-md'
+              ? 'bg-[#1B4D3E] text-white shadow-md'
               : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
           }`}
         >
@@ -296,13 +296,13 @@ function SalaVirtualContent() {
 
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 space-y-4">
-          <div className="bg-[#242424] p-3 rounded-2xl border border-slate-700/80 shadow-lg flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#1B4D3E]/90 backdrop-blur-md p-3 rounded-2xl border border-emerald-500/40 shadow-xl flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-300 px-2.5 py-1 bg-slate-800 rounded-lg border border-slate-700">
+              <span className="text-xs font-bold text-white px-2.5 py-1 bg-black/30 rounded-lg border border-white/20">
                 00:24:15
               </span>
-              <span className="text-xs font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 rounded-lg">
-                Conexion Encriptada
+              <span className="text-xs font-semibold text-emerald-200 bg-emerald-950/80 border border-emerald-400/40 px-2.5 py-1 rounded-lg">
+                Conexion Encriptada ASL
               </span>
             </div>
 
@@ -311,7 +311,7 @@ function SalaVirtualContent() {
                 type="button"
                 onClick={() => setMicActivo(!micActivo)}
                 className={`px-3.5 py-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${
-                  micActivo ? 'bg-slate-700 text-white border border-slate-500' : 'bg-red-600/90 hover:bg-red-700 text-white'
+                  micActivo ? 'bg-emerald-700 text-white border border-emerald-500' : 'bg-red-600 hover:bg-red-700 text-white'
                 }`}
               >
                 {micActivo ? 'Microfono Encendido' : 'Microfono Silenciado'}
@@ -321,7 +321,7 @@ function SalaVirtualContent() {
                 type="button"
                 onClick={() => setCamActiva(!camActiva)}
                 className={`px-3.5 py-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${
-                  camActiva ? 'bg-slate-700 text-white border border-slate-500' : 'bg-red-600/90 hover:bg-red-700 text-white'
+                  camActiva ? 'bg-emerald-700 text-white border border-emerald-500' : 'bg-red-600 hover:bg-red-700 text-white'
                 }`}
               >
                 {camActiva ? 'Camara Encendida' : 'Camara Apagada'}
@@ -331,7 +331,7 @@ function SalaVirtualContent() {
                 type="button"
                 onClick={() => setCompartiendoPantalla(!compartiendoPantalla)}
                 className={`px-3.5 py-2 text-xs font-bold rounded-xl transition ${
-                  compartiendoPantalla ? 'bg-[#464EB8] text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-600'
+                  compartiendoPantalla ? 'bg-[#B08D4B] text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-600'
                 }`}
               >
                 {compartiendoPantalla ? 'Compartiendo Pantalla' : 'Compartir Pantalla'}
@@ -341,19 +341,19 @@ function SalaVirtualContent() {
                 type="button"
                 onClick={() => setManoLevantada(!manoLevantada)}
                 className={`px-3.5 py-2 text-xs font-bold rounded-xl transition ${
-                  manoLevantada ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-600'
+                  manoLevantada ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-600'
                 }`}
               >
                 {manoLevantada ? 'Mano Levantada' : 'Levantar Mano'}
               </button>
 
-              <div className="h-6 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+              <div className="h-6 w-px bg-emerald-600/50 mx-1 hidden sm:block"></div>
 
               <button
                 type="button"
                 onClick={() => setPanelLateral(panelLateral === 'chat' ? 'ninguno' : 'chat')}
                 className={`px-3 py-2 text-xs font-bold rounded-xl transition ${
-                  panelLateral === 'chat' ? 'bg-[#464EB8] text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  panelLateral === 'chat' ? 'bg-[#1B4D3E] text-white border border-emerald-400' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
                 Chat
@@ -363,7 +363,7 @@ function SalaVirtualContent() {
                 type="button"
                 onClick={() => setPanelLateral(panelLateral === 'participantes' ? 'ninguno' : 'participantes')}
                 className={`px-3 py-2 text-xs font-bold rounded-xl transition ${
-                  panelLateral === 'participantes' ? 'bg-[#464EB8] text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  panelLateral === 'participantes' ? 'bg-[#1B4D3E] text-white border border-emerald-400' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
                 Participantes ({participantes.length})
@@ -382,25 +382,21 @@ function SalaVirtualContent() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <div className={`${panelLateral !== 'ninguno' ? 'lg:col-span-3' : 'lg:col-span-4'} grid grid-cols-1 sm:grid-cols-2 gap-4 transition-all`}>
               {compartiendoPantalla && (
-                <div className="sm:col-span-2 aspect-video bg-slate-950 rounded-2xl border-2 border-[#464EB8] overflow-hidden relative shadow-2xl flex flex-col justify-between p-4">
+                <div className="sm:col-span-2 aspect-video bg-slate-950 rounded-2xl border-2 border-[#1B4D3E] overflow-hidden relative shadow-2xl flex flex-col justify-between p-4">
                   <div className="flex justify-between items-center bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700">
                     <span className="text-xs font-bold text-emerald-400">Presentacion en Vivo - Pantalla Compartida</span>
-                    <span className="text-[10px] text-slate-400 font-mono">ASL_Ideas_Presentacion_B2B.pdf</span>
+                    <span className="text-[10px] text-slate-400 font-mono">ASL_Ideas_Presentacion.pdf</span>
                   </div>
                   <div className="text-center space-y-2 my-auto">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[#464EB8]/20 border border-[#464EB8] flex items-center justify-center text-white font-bold text-xl">
-                      PPT
-                    </div>
-                    <p className="text-sm font-bold text-slate-200">Proyectando Diapositivas de Salud Integrativa y Fichas Protegidas</p>
+                    <img src="/logo-asl.png.png" alt="Logo ASL" className="w-16 h-16 mx-auto object-contain rounded-full bg-white p-1 border-2 border-emerald-400 shadow-xl" />
+                    <p className="text-sm font-bold text-slate-200">Proyectando Diapositivas de Salud Integrativa y Soluciones Accesibles</p>
                   </div>
                 </div>
               )}
 
-              <div className="aspect-video bg-[#202020] rounded-2xl border-2 border-[#464EB8] relative overflow-hidden flex items-center justify-center p-4 shadow-lg group">
+              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-emerald-500 relative overflow-hidden flex items-center justify-center p-4 shadow-lg group">
                 <div className="text-center space-y-3">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-[#464EB8] border-2 border-white flex items-center justify-center text-white font-black text-2xl shadow-xl ring-4 ring-[#464EB8]/30">
-                    ASL
-                  </div>
+                  <img src="/logo-asl.png.png" alt="Logo ASL" className="w-20 h-20 mx-auto rounded-full bg-white p-1 border-2 border-emerald-400 object-contain shadow-2xl ring-4 ring-emerald-500/30" />
                   <p className="text-xs font-extrabold text-white">Casa Matriz ASL Ideas</p>
                 </div>
                 <div className="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
@@ -409,7 +405,7 @@ function SalaVirtualContent() {
                 </div>
               </div>
 
-              <div className="aspect-video bg-[#202020] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
                 {camActiva ? (
                   <video ref={videoLocalRef} autoPlay playsInline muted={!micActivo} className="w-full h-full object-cover rounded-xl" />
                 ) : (
@@ -426,7 +422,7 @@ function SalaVirtualContent() {
                 </div>
               </div>
 
-              <div className="aspect-video bg-[#202020] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
                 <div className="text-center space-y-3">
                   <div className="w-20 h-20 mx-auto rounded-full bg-emerald-800 border-2 border-emerald-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">
                     AS
@@ -438,7 +434,7 @@ function SalaVirtualContent() {
                 </div>
               </div>
 
-              <div className="aspect-video bg-[#202020] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              <div className="aspect-video bg-[#18382B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
                 <div className="text-center space-y-3">
                   <div className="w-20 h-20 mx-auto rounded-full bg-amber-800 border-2 border-amber-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">
                     CC
@@ -452,19 +448,19 @@ function SalaVirtualContent() {
             </div>
 
             {panelLateral !== 'ninguno' && (
-              <div className="bg-[#242424] rounded-2xl border border-slate-700 p-4 shadow-xl flex flex-col justify-between space-y-4 min-h-[400px]">
+              <div className="bg-[#1B3A2F] rounded-2xl border border-emerald-600/50 p-4 shadow-xl flex flex-col justify-between space-y-4 min-h-[400px]">
                 {panelLateral === 'chat' && (
                   <div className="flex flex-col h-full justify-between space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-                      <h3 className="text-xs font-extrabold uppercase text-slate-200 tracking-wider">Chat de la Reunion</h3>
+                    <div className="flex items-center justify-between border-b border-emerald-700/60 pb-2">
+                      <h3 className="text-xs font-black uppercase text-emerald-200 tracking-wider">Chat de la Reunion</h3>
                       <button onClick={() => setPanelLateral('ninguno')} className="text-xs text-slate-400 hover:text-white">Cerrar</button>
                     </div>
 
                     <div className="flex-1 overflow-y-auto space-y-2.5 max-h-[320px] pr-1">
                       {mensajesChat.map((m) => (
-                        <div key={m.id} className="p-2.5 bg-[#2D2D2D] rounded-xl border border-slate-700 text-xs space-y-1">
+                        <div key={m.id} className="p-2.5 bg-[#122A22] rounded-xl border border-emerald-800/60 text-xs space-y-1">
                           <div className="flex justify-between items-center text-[10px] text-slate-400">
-                            <span className="font-bold text-[#A6ACAF]">{m.autor}</span>
+                            <span className="font-bold text-emerald-300">{m.autor}</span>
                             <span>{m.hora}</span>
                           </div>
                           <p className="text-slate-200 font-medium leading-snug">{m.texto}</p>
@@ -472,15 +468,15 @@ function SalaVirtualContent() {
                       ))}
                     </div>
 
-                    <form onSubmit={handleEnviarMensaje} className="flex gap-2 pt-2 border-t border-slate-700">
+                    <form onSubmit={handleEnviarMensaje} className="flex gap-2 pt-2 border-t border-emerald-700/60">
                       <input
                         type="text"
                         placeholder="Escribe un mensaje..."
                         value={nuevoMensaje}
                         onChange={(e) => setNuevoMensaje(e.target.value)}
-                        className="flex-1 px-3 py-2 bg-[#1A1A1A] border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#464EB8]"
+                        className="flex-1 px-3 py-2 bg-[#122A22] border border-emerald-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
                       />
-                      <button type="submit" className="px-3 py-2 bg-[#464EB8] hover:bg-[#3B42A0] text-white text-xs font-bold rounded-xl transition">
+                      <button type="submit" className="px-3 py-2 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white text-xs font-bold rounded-xl transition">
                         Enviar
                       </button>
                     </form>
@@ -489,16 +485,16 @@ function SalaVirtualContent() {
 
                 {panelLateral === 'participantes' && (
                   <div className="flex flex-col h-full space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-                      <h3 className="text-xs font-extrabold uppercase text-slate-200 tracking-wider">Participantes en esta Cita</h3>
+                    <div className="flex items-center justify-between border-b border-emerald-700/60 pb-2">
+                      <h3 className="text-xs font-black uppercase text-emerald-200 tracking-wider">Participantes en esta Cita</h3>
                       <button onClick={() => setPanelLateral('ninguno')} className="text-xs text-slate-400 hover:text-white">Cerrar</button>
                     </div>
 
                     <div className="space-y-2 overflow-y-auto max-h-[360px]">
                       {participantes.map((p) => (
-                        <div key={p.id} className="p-2.5 bg-[#2D2D2D] rounded-xl border border-slate-700 flex items-center justify-between text-xs">
+                        <div key={p.id} className="p-2.5 bg-[#122A22] rounded-xl border border-emerald-800/60 flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-[#464EB8] flex items-center justify-center text-white font-bold text-xs">
+                            <div className="w-8 h-8 rounded-full bg-[#1B4D3E] border border-emerald-400 flex items-center justify-center text-white font-bold text-xs">
                               {p.iniciales}
                             </div>
                             <div>
@@ -506,7 +502,7 @@ function SalaVirtualContent() {
                               <p className="text-[10px] text-slate-400">{p.rol}</p>
                             </div>
                           </div>
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-emerald-500/30 font-semibold">
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/40 font-semibold">
                             Conectado
                           </span>
                         </div>
@@ -522,7 +518,7 @@ function SalaVirtualContent() {
 
       {tabActiva === 'cita' && (
         <section className="max-w-2xl mx-auto px-4 py-8">
-          <div className={`p-6 md:p-8 rounded-3xl border shadow-xl space-y-5 ${theme.teamsCard}`}>
+          <div className={`p-6 md:p-8 rounded-3xl border shadow-xl space-y-5 ${theme.card}`}>
             <div>
               <h2 className="text-xl font-bold text-slate-100">Agendar Cita / Agenda</h2>
               <p className="text-xs text-slate-400 mt-1">Ingresa tus datos para vincular tu sesion en la Oficina Virtual.</p>
@@ -546,7 +542,7 @@ function SalaVirtualContent() {
                     placeholder="Ej: Juan"
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white focus:outline-none focus:border-emerald-400"
                   />
                 </div>
                 <div>
@@ -557,7 +553,7 @@ function SalaVirtualContent() {
                     placeholder="Ej: Perez Gonzalez"
                     value={apellidos}
                     onChange={(e) => setApellidos(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white focus:outline-none focus:border-emerald-400"
                   />
                 </div>
               </div>
@@ -571,7 +567,7 @@ function SalaVirtualContent() {
                     placeholder="Ej: Director TI / 12.345.678-9"
                     value={rolCi}
                     onChange={(e) => setRolCi(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white focus:outline-none focus:border-emerald-400"
                   />
                 </div>
                 <div>
@@ -582,7 +578,7 @@ function SalaVirtualContent() {
                     placeholder="Ej: Salud & Bienestar SpA"
                     value={nombreFantasia}
                     onChange={(e) => setNombreFantasia(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white focus:outline-none focus:border-emerald-400"
                   />
                 </div>
               </div>
@@ -596,7 +592,7 @@ function SalaVirtualContent() {
                     placeholder="ejemplo@empresa.cl"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white focus:outline-none focus:border-emerald-400"
                   />
                 </div>
                 <div>
@@ -604,7 +600,7 @@ function SalaVirtualContent() {
                   <select
                     value={motivoConsulta}
                     onChange={(e) => setMotivoConsulta(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white font-medium focus:outline-none focus:border-emerald-400"
                   >
                     <option value="Lawenmoll (Vitrina Virtual - Salud Alternativa & Medicina Integrativa)">Lawenmoll (Vitrina Virtual - Salud Alternativa & Medicina Integrativa)</option>
                     <option value="Wellness Web App (Video & Salas Virtuales para Clases Interactivas)">Wellness Web App (Video & Salas Virtuales para Clases Interactivas)</option>
@@ -623,7 +619,7 @@ function SalaVirtualContent() {
                   <select
                     value={comuna}
                     onChange={(e) => setComuna(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white font-medium focus:outline-none focus:border-emerald-400"
                   >
                     {listaComunas.map((c, i) => (
                       <option key={i} value={c}>{c}</option>
@@ -635,7 +631,7 @@ function SalaVirtualContent() {
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white font-medium focus:outline-none focus:border-emerald-400"
                   >
                     {listaRegiones.map((r, i) => (
                       <option key={i} value={r}>{r}</option>
@@ -647,7 +643,7 @@ function SalaVirtualContent() {
                   <select
                     value={ciudad}
                     onChange={(e) => setCiudad(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white font-medium focus:outline-none focus:border-emerald-400"
                   >
                     {listaCiudades.map((cd, i) => (
                       <option key={i} value={cd}>{cd}</option>
@@ -664,7 +660,7 @@ function SalaVirtualContent() {
                     required
                     value={fecha}
                     onChange={(e) => setFecha(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white focus:outline-none focus:border-emerald-400"
                   />
                 </div>
                 <div>
@@ -672,7 +668,7 @@ function SalaVirtualContent() {
                   <select
                     value={hora}
                     onChange={(e) => setHora(e.target.value)}
-                    className="w-full p-2.5 bg-[#1F1F1F] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-[#464EB8]"
+                    className="w-full p-2.5 bg-[#122A22] border border-emerald-700/60 rounded-xl text-white focus:outline-none focus:border-emerald-400"
                   >
                     <option value="09:00 AM">09:00 AM</option>
                     <option value="10:00 AM">10:00 AM</option>
