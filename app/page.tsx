@@ -129,7 +129,7 @@ export default function HomePage() {
                 ASL Ideas SpA
               </h1>
               <p className="text-[10px] sm:text-xs text-emerald-200 font-bold uppercase tracking-wider mt-1">
-                Diseñamos y desarrollamos soluciones tecnológicas para pymes y asociados
+                Estrategia de Salud Digital Inclusiva
               </p>
             </div>
           </div>
@@ -145,7 +145,7 @@ export default function HomePage() {
                   : 'bg-[#FAF8F5] text-[#1B4D3E] border-[#2D6A4F]/40 hover:bg-emerald-50'
               }`}
             >
-              {modoCalma ? 'Modo Océano (TEA)' : 'Activar Modo Calma'}
+              {modoCalma ? '🌊 Modo Océano (TEA)' : '🧘 Activar Modo Calma'}
             </button>
 
             <Link
@@ -219,7 +219,7 @@ export default function HomePage() {
           <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-[#2D6A4F]/30 shadow-lg space-y-4 hover:border-[#2D6A4F] transition">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-[#1B4D3E] flex items-center justify-center font-black text-xl shadow-xs">
-                
+                🎯
               </div>
               <div>
                 <span className="text-[10px] font-black uppercase text-[#2D6A4F] tracking-widest block">Propósito Fundamental</span>
@@ -235,7 +235,7 @@ export default function HomePage() {
           <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-[#B08D4B]/40 shadow-lg space-y-4 hover:border-[#B08D4B] transition">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 text-[#B08D4B] flex items-center justify-center font-black text-xl shadow-xs">
-                
+                🔭
               </div>
               <div>
                 <span className="text-[10px] font-black uppercase text-[#B08D4B] tracking-widest block">Futuro e Inclusión</span>
@@ -257,7 +257,7 @@ export default function HomePage() {
                 <img 
                   src="/logo-asl.png.png" 
                   alt="Avatar ASL" 
-                  className="w-14 h-14 rounded-2xl bg-white p-1 border-2 border-emerald-400"
+                  className="w-14 h-14 rounded-full bg-white p-1 border-2 border-emerald-400 object-contain shadow-md"
                 />
                 <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-slate-900 animate-ping"></span>
               </div>
@@ -276,7 +276,7 @@ export default function HomePage() {
               onClick={() => setReproduciendoAvatarGeneral(!reproduciendoAvatarGeneral)}
               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-2 cursor-pointer"
             >
-              {reproduciendoAvatarGeneral ? 'Pausar Explicación' : 'Reproducir Video Avatar'}
+              {reproduciendoAvatarGeneral ? '⏸ Pausar Explicación' : '▶ Reproducir Video Avatar'}
             </button>
           </div>
 
@@ -368,7 +368,7 @@ export default function HomePage() {
                 }}
                 className="w-full py-2.5 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white text-xs font-black rounded-xl transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
               >
-                Ver Avatar & Explicación
+                🗣️ Ver Avatar & Explicación
               </button>
             </div>
           ))}
@@ -394,7 +394,7 @@ export default function HomePage() {
                 onClick={() => setAppSeleccionada(null)}
                 className="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-xl border border-slate-300"
               >
-                Cerrar Explicación
+                ✕ Cerrar Explicación
               </button>
             </div>
 
@@ -418,24 +418,24 @@ export default function HomePage() {
               
               <div className="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">
                 <h4 className="font-extrabold text-[#1B4D3E] text-sm flex items-center gap-2">
-                  <span></span> ¿A quién va dirigido?
+                  <span>👥</span> ¿A quién va dirigido?
                 </h4>
                 <p className="leading-relaxed font-medium">{appSeleccionada.publicoObjetivo}</p>
 
                 <h4 className="font-extrabold text-[#1B4D3E] text-sm flex items-center gap-2 pt-2 border-t">
-                  <span></span> Misión de la Aplicación
+                  <span>🎯</span> Misión de la Aplicación
                 </h4>
                 <p className="leading-relaxed font-medium">{appSeleccionada.mision}</p>
               </div>
 
               <div className="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">
                 <h4 className="font-extrabold text-[#1B4D3E] text-sm flex items-center gap-2">
-                  <span></span> Visión de la Aplicación
+                  <span>🔭</span> Visión de la Aplicación
                 </h4>
                 <p className="leading-relaxed font-medium">{appSeleccionada.vision}</p>
 
                 <h4 className="font-extrabold text-[#1B4D3E] text-sm flex items-center gap-2 pt-2 border-t">
-                  <span></span> Beneficios al Usar este Servicio
+                  <span>⭐</span> Beneficios al Usar este Servicio
                 </h4>
                 <ul className="space-y-1 list-disc list-inside font-medium text-slate-700">
                   {appSeleccionada.beneficios.map((b, i) => (
@@ -455,7 +455,7 @@ export default function HomePage() {
                 href={appSeleccionada.linkApp}
                 className="w-full sm:w-auto px-6 py-3 bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white text-xs font-black rounded-xl transition shadow-md text-center cursor-pointer"
               >
-                Ir a la Aplicación ({appSeleccionada.nombre})
+                🚀 Ir a la Aplicación ({appSeleccionada.nombre})
               </Link>
             </div>
 
@@ -470,7 +470,7 @@ export default function HomePage() {
           <div className="space-y-3">
             <h3 className="text-lg font-black text-white">ASL Ideas SpA</h3>
             <p className="text-slate-200 leading-relaxed">
-              Diseñamos y desarrollamos soluciones tecnológicas para pymes y asociados. Desarrollamos soluciones tecnológicas amables diseñadas por y para personas con neurodivergencia y condiciones crónicas de salud.
+              Estrategia de Salud Digital Inclusiva. Desarrollamos soluciones tecnológicas amables diseñadas por y para personas con neurodivergencia y condiciones crónicas de salud.
             </p>
           </div>
           <div className="space-y-2">
