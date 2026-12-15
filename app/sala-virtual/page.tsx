@@ -274,4 +274,5 @@ export default function SalaVirtualPage() {
       <SalaVirtualContent />
     </Suspense>
   );
+  
 }
