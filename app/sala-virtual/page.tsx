@@ -316,20 +316,20 @@ function SalaVirtualContent() {
       <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-slate-700/60">
         <button 
           type="button"
-          onClick={() => setTabActiva('vivo')} 
-          className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'vivo' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
-        >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-          Videollamada en Vivo
-        </button>
-
-        <button 
-          type="button"
           onClick={() => setTabActiva('cita')} 
           className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'cita' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
         >
           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
           Agenda / Videollamada en Vivo
+        </button>
+
+        <button 
+          type="button"
+          onClick={() => setTabActiva('vivo')} 
+          className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'vivo' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+        >
+          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          Videollamada en Vivo
         </button>
       </div>
 
