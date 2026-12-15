@@ -1,9 +1,9 @@
+import type { Metadata } from 'next';
 import './globals.css';
-import React from 'react';
 
-export const metadata = {
-  title: 'ASL Ideas SpA | Ecosistema de Salud Digital Inclusiva',
-  description: 'Desarrollo y soluciones accesibles para PYME y comercio asociado. Adaptado para neurodivergencias (TEA/TDAH) y condiciones cronicas.',
+export const metadata: Metadata = {
+  title: 'ASL Ideas SpA — Diseñamos y desarrollamos soluciones tecnológicas para pymes y asociados',
+  description: 'Desarrollo y soluciones accesibles para PYME y comercio asociado.',
 };
 
 export default function RootLayout({
@@ -13,7 +13,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
-      <body className="bg-[#FAF8F5] text-[#1B4D3E] antialiased">
+      <body className="antialiased selection:bg-[#B8D6B2] selection:text-[#1B4D3E]">
         {children}
       </body>
     </html>
