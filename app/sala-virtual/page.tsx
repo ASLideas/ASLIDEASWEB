@@ -30,22 +30,26 @@ interface Participante {
 
 function SalaVirtualContent() {
   const searchParams = useSearchParams();
-  const initialTab = (searchParams.get('tab') as any) || 'vivo';
+  const initialTab = (searchParams.get('tab') as any) || 'cita';
   const appParam = searchParams.get('app') || searchParams.get('portal') || 'Casa Matriz ASL Ideas SpA';
 
-  const [tabActiva, setTabActiva] = useState<'vivo' | 'cita'>(initialTab);
+  // Pestañas: 'cita' (Agenda - Primero) y 'vivo' (Videollamada en Vivo - Segundo)
+  const [tabActiva, setTabActiva] = useState<'cita' | 'vivo'>(initialTab);
   const [modoCalma, setModoCalma] = useState(true);
 
+  // Estados de Hardware
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
   const [nivelVoz, setNivelVoz] = useState(0);
   const [streamError, setStreamError] = useState<string | null>(null);
 
+  // Estados de la Sesión
   const [compartiendoPantalla, setCompartiendoPantalla] = useState(false);
   const [manoLevantada, setManoLevantada] = useState(false);
   const [panelLateral, setPanelLateral] = useState<'ninguno' | 'chat' | 'participantes'>('chat');
   const [transcribiendo, setTranscribiendo] = useState(false);
 
+  // Previsualización de Archivos
   const [archivoPrevisualizado, setArchivoPrevisualizado] = useState<{
     file: File;
     nombre: string;
@@ -56,115 +60,143 @@ function SalaVirtualContent() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoLocalRef = useRef<HTMLVideoElement | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
+  
+  // Referencias de MediaStream desacopladas para estabilidad total
+  const videoStreamRef = useRef<MediaStream | null>(null);
+  const audioStreamRef = useRef<MediaStream | null>(null);
+  const audioTrackRef = useRef<MediaStreamTrack | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const animFrameRef = useRef<number | null>(null);
 
+  // 1. EFECTO CÁMARA DE VIDEO (Independiente del micrófono)
   useEffect(() => {
     let isSubscribed = true;
 
-    async function setupHardware() {
-      if (audioContextRef.current) {
-        audioContextRef.current.close().catch(() => {});
-        audioContextRef.current = null;
-      }
-      if (animFrameRef.current) {
-        cancelAnimationFrame(animFrameRef.current);
-        animFrameRef.current = null;
-      }
-
-      if (!camActiva && !micActivo) {
-        if (mediaStreamRef.current) {
-          mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-          mediaStreamRef.current = null;
+    async function toggleCamera() {
+      if (camActiva) {
+        try {
+          if (typeof window !== 'undefined' && navigator.mediaDevices) {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
+            });
+            if (!isSubscribed) {
+              stream.getTracks().forEach(t => t.stop());
+              return;
+            }
+            videoStreamRef.current = stream;
+            if (videoLocalRef.current) {
+              videoLocalRef.current.srcObject = stream;
+              videoLocalRef.current.play().catch(() => {});
+            }
+            setStreamError(null);
+          }
+        } catch (err: any) {
+          if (isSubscribed) {
+            setStreamError('Cámara bloqueada o no disponible en este dispositivo.');
+          }
+        }
+      } else {
+        if (videoStreamRef.current) {
+          videoStreamRef.current.getTracks().forEach(t => t.stop());
+          videoStreamRef.current = null;
         }
         if (videoLocalRef.current) {
           videoLocalRef.current.srcObject = null;
         }
-        setNivelVoz(0);
-        setStreamError(null);
-        return;
-      }
-
-      try {
-        if (typeof window !== 'undefined' && navigator.mediaDevices) {
-          if (mediaStreamRef.current) {
-            mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-          }
-
-          const constraints: MediaStreamConstraints = {
-            video: camActiva ? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } : false,
-            audio: micActivo ? { echoCancellation: true, noiseSuppression: true } : false
-          };
-
-          const newStream = await navigator.mediaDevices.getUserMedia(constraints);
-          if (!isSubscribed) return;
-
-          mediaStreamRef.current = newStream;
-
-          if (videoLocalRef.current && camActiva) {
-            videoLocalRef.current.srcObject = newStream;
-            videoLocalRef.current.play().catch(() => {});
-          }
-
-          if (micActivo) {
-            const audioTracks = newStream.getAudioTracks();
-            if (audioTracks.length > 0) {
-              const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-              const audioCtx = new AudioContextClass();
-              audioContextRef.current = audioCtx;
-              const source = audioCtx.createMediaStreamSource(newStream);
-              const analyser = audioCtx.createAnalyser();
-              analyser.fftSize = 256;
-              source.connect(analyser);
-
-              const dataArray = new Uint8Array(analyser.frequencyBinCount);
-
-              const checkAudioLevel = () => {
-                if (!isSubscribed) return;
-                analyser.getByteFrequencyData(dataArray);
-                let sum = 0;
-                for (let i = 0; i < dataArray.length; i++) {
-                  sum += dataArray[i];
-                }
-                const average = sum / dataArray.length;
-                const volume = Math.min(100, Math.round((average / 128) * 100));
-                setNivelVoz(volume);
-                animFrameRef.current = requestAnimationFrame(checkAudioLevel);
-              };
-
-              checkAudioLevel();
-            }
-          } else {
-            setNivelVoz(0);
-          }
-
-          setStreamError(null);
-        }
-      } catch (err: any) {
-        if (isSubscribed) {
-          setStreamError('Cámara/Micrófono bloqueado o no disponible en este dispositivo.');
-        }
       }
     }
 
-    setupHardware();
+    toggleCamera();
 
     return () => {
       isSubscribed = false;
-      if (animFrameRef.current) {
-        cancelAnimationFrame(animFrameRef.current);
-      }
-      if (audioContextRef.current) {
-        audioContextRef.current.close().catch(() => {});
-      }
     };
-  }, [camActiva, micActivo]);
+  }, [camActiva]);
+
+  // 2. EFECTO MICRÓFONO & ANALIZADOR DE VOZ (Independiente de la cámara - ¡Cero inestabilidad en video!)
+  useEffect(() => {
+    let isSubscribed = true;
+
+    async function toggleMicrophone() {
+      if (micActivo) {
+        if (audioTrackRef.current) {
+          // Si el track ya existe, simplemente lo habilitamos sin afectar la cámara
+          audioTrackRef.current.enabled = true;
+        } else {
+          try {
+            if (typeof window !== 'undefined' && navigator.mediaDevices) {
+              const stream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: true, noiseSuppression: true }
+              });
+              if (!isSubscribed) {
+                stream.getTracks().forEach(t => t.stop());
+                return;
+              }
+              audioStreamRef.current = stream;
+              const track = stream.getAudioTracks()[0];
+              if (track) {
+                audioTrackRef.current = track;
+                track.enabled = true;
+
+                // Conectar Analizador de Audio WebAudio API para volumen visual
+                const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+                const audioCtx = new AudioContextClass();
+                audioContextRef.current = audioCtx;
+                const source = audioCtx.createMediaStreamSource(stream);
+                const analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                const checkAudioLevel = () => {
+                  if (!isSubscribed) return;
+                  analyser.getByteFrequencyData(dataArray);
+                  let sum = 0;
+                  for (let i = 0; i < dataArray.length; i++) {
+                    sum += dataArray[i];
+                  }
+                  const average = sum / dataArray.length;
+                  const volume = Math.min(100, Math.round((average / 128) * 100));
+                  setNivelVoz(volume);
+                  animFrameRef.current = requestAnimationFrame(checkAudioLevel);
+                };
+                checkAudioLevel();
+              }
+            }
+          } catch (err: any) {
+            console.error("Error al activar micrófono:", err);
+          }
+        }
+      } else {
+        // Silenciar micrófono deshabilitando la pista de audio (sin reiniciar video ni hardware)
+        if (audioTrackRef.current) {
+          audioTrackRef.current.enabled = false;
+        }
+        setNivelVoz(0);
+      }
+    }
+
+    toggleMicrophone();
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, [micActivo]);
+
+  // Limpieza al desmontar el componente
+  useEffect(() => {
+    return () => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      if (audioContextRef.current) audioContextRef.current.close().catch(() => {});
+      if (videoStreamRef.current) videoStreamRef.current.getTracks().forEach(t => t.stop());
+      if (audioStreamRef.current) audioStreamRef.current.getTracks().forEach(t => t.stop());
+    };
+  }, []);
 
   const setVideoRef = (node: HTMLVideoElement | null) => {
     videoLocalRef.current = node;
-    if (node && camActiva && mediaStreamRef.current) {
-      node.srcObject = mediaStreamRef.current;
+    if (node && camActiva && videoStreamRef.current) {
+      node.srcObject = videoStreamRef.current;
       node.play().catch(() => {});
     }
   };
@@ -314,15 +346,17 @@ function SalaVirtualContent() {
 
       {/* Navegación por Pestañas */}
       <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-slate-700/60">
+        {/* Pestaña 1: Agenda */}
         <button 
           type="button"
           onClick={() => setTabActiva('cita')} 
           className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'cita' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
         >
           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
-          Agenda / Videollamada en Vivo
+          Agenda
         </button>
 
+        {/* Pestaña 2: Videollamada en Vivo */}
         <button 
           type="button"
           onClick={() => setTabActiva('vivo')} 
