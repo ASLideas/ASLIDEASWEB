@@ -37,13 +37,11 @@ function SalaVirtualContent() {
   const [tabActiva, setTabActiva] = useState<'cita' | 'vivo'>(initialTab);
   const [modoCalma, setModoCalma] = useState(true);
 
-  // Estados Globales de Audio y Video
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
   const [nivelVoz, setNivelVoz] = useState(0);
   const [streamError, setStreamError] = useState<string | null>(null);
 
-  // Estados de Participantes (Casillas de la Videollamada)
   const [participantes, setParticipantes] = useState<Participante[]>([
     { id: 'p1', nombre: 'Casa Matriz ASL Ideas', rol: 'Anfitrión', iniciales: 'ASL', micActivo: true, camActiva: true, nivelVoz: 45 },
     { id: 'p2', nombre: 'Tu Usuario (Local)', rol: 'Participante', iniciales: 'TU', micActivo: false, camActiva: false, nivelVoz: 0 },
@@ -55,7 +53,6 @@ function SalaVirtualContent() {
   const [manoLevantada, setManoLevantada] = useState(false);
   const [panelLateral, setPanelLateral] = useState<'ninguno' | 'chat' | 'participantes'>('chat');
   
-  // Transcripción en vivo
   const [transcribiendo, setTranscribiendo] = useState(false);
   const [transcripcionLive, setTranscripcionLive] = useState<string[]>([
     '[10:00:15] Casa Matriz ASL Ideas: Bienvenidos a la Sala Virtual ASL Ideas SpA.',
@@ -71,8 +68,6 @@ function SalaVirtualContent() {
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  
-  // Ref para la Cámara Principal (Casa Matriz ASL Ideas - Anfitrión)
   const videoCasaMatrizRef = useRef<HTMLVideoElement | null>(null);
   
   const videoStreamRef = useRef<MediaStream | null>(null);
@@ -82,7 +77,6 @@ function SalaVirtualContent() {
   const animFrameRef = useRef<number | null>(null);
   const speechRecognitionRef = useRef<any>(null);
 
-  // Efecto Cámara Web (VINCULADA A CASA MATRIZ ASL IDEAS)
   useEffect(() => {
     let isSubscribed = true;
 
@@ -91,7 +85,8 @@ function SalaVirtualContent() {
         try {
           if (typeof window !== 'undefined' && navigator.mediaDevices) {
             let stream = videoStreamRef.current;
-            if (!stream || stream.getVideoTracks().length === 0 || stream.getVideoTracks().readyState === 'ended') {
+            const videoTracks = stream ? stream.getVideoTracks() : [];
+            if (!stream || videoTracks.length === 0 || videoTracks[0].readyState === 'ended') {
               stream = await navigator.mediaDevices.getUserMedia({
                 video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
               });
@@ -106,7 +101,6 @@ function SalaVirtualContent() {
               videoCasaMatrizRef.current.play().catch(() => {});
             }
             setStreamError(null);
-
             setParticipantes(prev => prev.map(p => p.id === 'p1' ? { ...p, camActiva: true } : p));
           }
         } catch (err: any) {
@@ -133,7 +127,6 @@ function SalaVirtualContent() {
     };
   }, [camActiva]);
 
-  // Efecto Micrófono
   useEffect(() => {
     let isSubscribed = true;
 
@@ -176,9 +169,7 @@ function SalaVirtualContent() {
                   const average = sum / dataArray.length;
                   const volume = Math.min(100, Math.round((average / 128) * 100));
                   setNivelVoz(volume);
-
                   setParticipantes(prev => prev.map(p => p.id === 'p2' ? { ...p, micActivo: true, nivelVoz: volume } : p));
-
                   animFrameRef.current = requestAnimationFrame(checkAudioLevel);
                 };
                 checkAudioLevel();
@@ -204,102 +195,6 @@ function SalaVirtualContent() {
     };
   }, [micActivo]);
 
-  // Simulación de audio/video continuo para probar casillas
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setParticipantes(prev => prev.map(p => {
-        if (p.id === 'p3' && p.micActivo) {
-          return { ...p, nivelVoz: Math.floor(Math.random() * 50) + 10 };
-        }
-        if (p.id === 'p1' && p.micActivo && !micActivo) {
-          return { ...p, nivelVoz: Math.floor(Math.random() * 40) + 15 };
-        }
-        return p;
-      }));
-    }, 1500);
-
-    return () => clearInterval(interval);
-  }, [micActivo]);
-
-  // Transcripción Web Speech API
-  useEffect(() => {
-    let fallbackInterval: any = null;
-
-    if (transcribiendo) {
-      const horaActual = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      setTranscripcionLive(prev => [
-        ...prev,
-        `[${horaActual}] Sistema: Transcripción en tiempo real activada (Ley TEA N° 21.545).`
-      ]);
-
-      if (typeof window !== 'undefined') {
-        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-        if (SpeechRecognition) {
-          try {
-            const recognition = new SpeechRecognition();
-            recognition.continuous = true;
-            recognition.interimResults = true;
-            recognition.lang = 'es-CL';
-
-            recognition.onresult = (event: any) => {
-              for (let i = event.resultIndex; i < event.results.length; ++i) {
-                if (event.results[i].isFinal) {
-                  const textoReconocido = event.results[i].transcript.trim();
-                  if (textoReconocido) {
-                    const h = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    setTranscripcionLive(prev => [...prev, `[${h}] Voz capturada: ${textoReconocido}`]);
-                  }
-                }
-              }
-            };
-
-            recognition.onerror = () => {};
-            recognition.start();
-            speechRecognitionRef.current = recognition;
-          } catch (e) {
-            console.error('Speech recognition error:', e);
-          }
-        } else {
-          const frases = [
-            'Procesando audio de alta precisión para salud integrativa...',
-            'Validando parámetros de baja carga sensorial (Ley TEA N° 21.545)...',
-            'Dr. Alejandro Silva: Ficha clínica cifrada correctamente registrada.',
-            'Casa Matriz: Conexión segura B2B estable.'
-          ];
-          let idx = 0;
-          fallbackInterval = setInterval(() => {
-            const h = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            setTranscripcionLive(prev => [...prev, `[${h}] Subtítulo: ${frases[idx % frases.length]}`]);
-            idx++;
-          }, 4500);
-        }
-      }
-    } else {
-      if (speechRecognitionRef.current) {
-        try { speechRecognitionRef.current.stop(); } catch(e){}
-        speechRecognitionRef.current = null;
-      }
-    }
-
-    return () => {
-      if (speechRecognitionRef.current) {
-        try { speechRecognitionRef.current.stop(); } catch(e){}
-        speechRecognitionRef.current = null;
-      }
-      if (fallbackInterval) clearInterval(fallbackInterval);
-    };
-  }, [transcribiendo]);
-
-  useEffect(() => {
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      if (audioContextRef.current) audioContextRef.current.close().catch(() => {});
-      if (videoStreamRef.current) videoStreamRef.current.getTracks().forEach(t => t.stop());
-      if (audioStreamRef.current) audioStreamRef.current.getTracks().forEach(t => t.stop());
-    };
-  }, []);
-
-  // Función para encender / apagar cámara individual de cualquier casilla
   const toggleCamaraCasilla = (id: string) => {
     if (id === 'p1') {
       setCamActiva(!camActiva);
@@ -308,7 +203,6 @@ function SalaVirtualContent() {
     }
   };
 
-  // Función para activar / apagar micrófono individual de cualquier casilla
   const toggleMicrofonoCasilla = (id: string) => {
     if (id === 'p2') {
       setMicActivo(!micActivo);
@@ -317,7 +211,6 @@ function SalaVirtualContent() {
     }
   };
 
-  // Función para probar TODAS las casillas a la vez (Activar imagen y audio en los 4 cuadritos)
   const handleProbarTodasLasCasillas = () => {
     setCamActiva(true);
     setMicActivo(true);
@@ -457,7 +350,6 @@ function SalaVirtualContent() {
 
   return (
     <main className={`min-h-screen font-sans transition-colors duration-300 ${theme.bg} ${theme.text}`}>
-      {/* Header */}
       <header className={`px-4 py-3 flex flex-wrap items-center justify-between gap-4 border-b ${theme.header}`}>
         <div className="flex items-center gap-3">
           <img src="/logo-asl.png.png" alt="Logo ASL Ideas SpA" className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-cyan-400 shadow-sm" />
@@ -478,7 +370,6 @@ function SalaVirtualContent() {
         </div>
       </header>
 
-      {/* Navegación por Pestañas */}
       <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between border-b border-slate-700/60">
         <div className="flex items-center gap-2">
           <button 
@@ -514,7 +405,6 @@ function SalaVirtualContent() {
 
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 space-y-4">
-          {/* Barra de Controles de la Llamada */}
           <div className="bg-[#1E293B] p-2.5 rounded-2xl border border-slate-700/80 shadow-xl flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-cyan-200 px-2.5 py-1 bg-[#0F172A] rounded-lg border border-slate-700">00:24:15</span>
@@ -522,12 +412,10 @@ function SalaVirtualContent() {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {/* Micrófono Global */}
               <button onClick={() => setMicActivo(!micActivo)} className={`p-2.5 rounded-xl transition flex items-center justify-center ${micActivo ? 'bg-cyan-600 text-white border border-cyan-400' : 'bg-red-600 text-white'}`} title={micActivo ? 'Micrófono Activado' : 'Micrófono Silenciado'}>
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
               </button>
 
-              {/* Cámara Global (Casa Matriz) */}
               <button onClick={() => setCamActiva(!camActiva)} className={`p-2.5 rounded-xl transition flex items-center justify-center ${camActiva ? 'bg-cyan-600 text-white border border-cyan-400' : 'bg-red-600 text-white'}`} title={camActiva ? 'Cámara Encendida (Casa Matriz)' : 'Encender Cámara (Casa Matriz)'}>
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
               </button>
@@ -554,7 +442,6 @@ function SalaVirtualContent() {
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
               </button>
 
-              {/* Botón Rojo: Abandonar Reunión */}
               <button onClick={handleAbandonarReunion} className="p-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition shadow-md flex items-center justify-center border border-red-400/50" title="Abandonar y Apagar Videollamada/Micrófono">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
               </button>
@@ -563,7 +450,6 @@ function SalaVirtualContent() {
 
           {streamError && <div className="p-3 rounded-xl bg-amber-950/80 border border-amber-500 text-amber-200 text-xs font-bold text-center">{streamError}</div>}
 
-          {/* Grid de 4 Casillas de Videollamada */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <div className={`${panelLateral !== 'ninguno' ? 'lg:col-span-3' : 'lg:col-span-4'} grid grid-cols-1 sm:grid-cols-2 gap-4`}>
               {compartiendoPantalla && (
@@ -579,7 +465,6 @@ function SalaVirtualContent() {
                 </div>
               )}
 
-              {/* CASILLA 1: CASA MATRIZ ASL IDEAS (ANFITRIÓN) -> CÁMARA PRINCIPAL VINCULADA */}
               <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-cyan-500 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
                 <video
                   ref={videoCasaMatrizRef}
@@ -595,7 +480,6 @@ function SalaVirtualContent() {
                   </div>
                 )}
                 
-                {/* Controles flotantes individuales para probar esta casilla */}
                 <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
                   <button onClick={() => toggleCamaraCasilla('p1')} className={`p-1.5 rounded-lg text-[10px] font-bold ${camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
                     {camActiva ? 'Cam ON' : 'Cam OFF'}
@@ -614,7 +498,6 @@ function SalaVirtualContent() {
                 </div>
               </div>
 
-              {/* CASILLA 2: TU USUARIO (LOCAL / INVITADO) */}
               <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
                 {participantes.find(p=>p.id==='p2')?.camActiva ? (
                   <div className="w-full h-full rounded-xl bg-cyan-950 flex flex-col items-center justify-center p-4 border border-cyan-400 relative">
@@ -632,7 +515,6 @@ function SalaVirtualContent() {
                   </div>
                 )}
 
-                {/* Controles flotantes para probar esta casilla */}
                 <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
                   <button onClick={() => toggleCamaraCasilla('p2')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p2')?.camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
                     {participantes.find(p=>p.id==='p2')?.camActiva ? 'Cam ON' : 'Cam OFF'}
@@ -648,13 +530,12 @@ function SalaVirtualContent() {
                 </div>
               </div>
 
-              {/* CASILLA 3: DR. ALEJANDRO SILVA (MÉDICO INTEGRATIVO) */}
               <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
                 {participantes.find(p=>p.id==='p3')?.camActiva ? (
                   <div className="w-full h-full rounded-xl bg-slate-900 flex flex-col items-center justify-center p-4 border border-cyan-500/40 relative">
                     <div className="w-20 h-20 rounded-full bg-cyan-800 border-2 border-cyan-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">AS</div>
                     <p className="text-xs font-bold text-cyan-200 mt-2">Dr. Alejandro Silva (Cámara Activa)</p>
-                    {participantes.find(p=>p.id==='p3')?.nivelVoz! > 0 && (
+                    {(participantes.find(p=>p.id==='p3')?.nivelVoz ?? 0) > 0 && (
                       <div className="flex items-center gap-1 mt-1">
                         <span className="w-1.5 h-3 bg-emerald-400 rounded-full animate-bounce"></span>
                         <span className="w-1.5 h-4 bg-emerald-400 rounded-full animate-bounce delay-100"></span>
@@ -670,7 +551,6 @@ function SalaVirtualContent() {
                   </div>
                 )}
 
-                {/* Controles flotantes para probar esta casilla */}
                 <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
                   <button onClick={() => toggleCamaraCasilla('p3')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p3')?.camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
                     {participantes.find(p=>p.id==='p3')?.camActiva ? 'Cam ON' : 'Cam OFF'}
@@ -685,7 +565,6 @@ function SalaVirtualContent() {
                 </div>
               </div>
 
-              {/* CASILLA 4: CONTRAPARTE COMERCIAL (INVITADO) */}
               <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
                 {participantes.find(p=>p.id==='p4')?.camActiva ? (
                   <div className="w-full h-full rounded-xl bg-slate-900 flex flex-col items-center justify-center p-4 border border-amber-500/40 relative">
@@ -702,7 +581,6 @@ function SalaVirtualContent() {
                   </div>
                 )}
 
-                {/* Controles flotantes para probar esta casilla */}
                 <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
                   <button onClick={() => toggleCamaraCasilla('p4')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p4')?.camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
                     {participantes.find(p=>p.id==='p4')?.camActiva ? 'Cam ON' : 'Cam OFF'}
