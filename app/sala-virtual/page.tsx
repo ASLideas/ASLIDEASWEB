@@ -33,23 +33,19 @@ function SalaVirtualContent() {
   const initialTab = (searchParams.get('tab') as any) || 'cita';
   const appParam = searchParams.get('app') || searchParams.get('portal') || 'Casa Matriz ASL Ideas SpA';
 
-  // Pestañas: 'cita' (Agenda - Primero) y 'vivo' (Videollamada en Vivo - Segundo)
   const [tabActiva, setTabActiva] = useState<'cita' | 'vivo'>(initialTab);
   const [modoCalma, setModoCalma] = useState(true);
 
-  // Estados de Hardware
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
   const [nivelVoz, setNivelVoz] = useState(0);
   const [streamError, setStreamError] = useState<string | null>(null);
 
-  // Estados de la Sesión
   const [compartiendoPantalla, setCompartiendoPantalla] = useState(false);
   const [manoLevantada, setManoLevantada] = useState(false);
   const [panelLateral, setPanelLateral] = useState<'ninguno' | 'chat' | 'participantes'>('chat');
   const [transcribiendo, setTranscribiendo] = useState(false);
 
-  // Previsualización de Archivos
   const [archivoPrevisualizado, setArchivoPrevisualizado] = useState<{
     file: File;
     nombre: string;
@@ -61,14 +57,13 @@ function SalaVirtualContent() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoLocalRef = useRef<HTMLVideoElement | null>(null);
   
-  // Referencias de MediaStream desacopladas para estabilidad total
   const videoStreamRef = useRef<MediaStream | null>(null);
   const audioStreamRef = useRef<MediaStream | null>(null);
   const audioTrackRef = useRef<MediaStreamTrack | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const animFrameRef = useRef<number | null>(null);
 
-  // 1. EFECTO CÁMARA DE VIDEO (Independiente del micrófono)
+  // Control de cámara web 100% estable sin pestañeo ni parpadeos de DOM
   useEffect(() => {
     let isSubscribed = true;
 
@@ -76,9 +71,12 @@ function SalaVirtualContent() {
       if (camActiva) {
         try {
           if (typeof window !== 'undefined' && navigator.mediaDevices) {
-            const stream = await navigator.mediaDevices.getUserMedia({
-              video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
-            });
+            let stream = videoStreamRef.current;
+            if (!stream || stream.getVideoTracks().length === 0 || stream.getVideoTracks()[0].readyState === 'ended') {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
+              });
+            }
             if (!isSubscribed) {
               stream.getTracks().forEach(t => t.stop());
               return;
@@ -113,14 +111,13 @@ function SalaVirtualContent() {
     };
   }, [camActiva]);
 
-  // 2. EFECTO MICRÓFONO & ANALIZADOR DE VOZ (Independiente de la cámara - ¡Cero inestabilidad en video!)
+  // Control de micrófono independiente
   useEffect(() => {
     let isSubscribed = true;
 
     async function toggleMicrophone() {
       if (micActivo) {
         if (audioTrackRef.current) {
-          // Si el track ya existe, simplemente lo habilitamos sin afectar la cámara
           audioTrackRef.current.enabled = true;
         } else {
           try {
@@ -138,7 +135,6 @@ function SalaVirtualContent() {
                 audioTrackRef.current = track;
                 track.enabled = true;
 
-                // Conectar Analizador de Audio WebAudio API para volumen visual
                 const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
                 const audioCtx = new AudioContextClass();
                 audioContextRef.current = audioCtx;
@@ -164,11 +160,10 @@ function SalaVirtualContent() {
               }
             }
           } catch (err: any) {
-            console.error("Error al activar micrófono:", err);
+            console.error('Error al activar micrófono:', err);
           }
         }
       } else {
-        // Silenciar micrófono deshabilitando la pista de audio (sin reiniciar video ni hardware)
         if (audioTrackRef.current) {
           audioTrackRef.current.enabled = false;
         }
@@ -183,7 +178,6 @@ function SalaVirtualContent() {
     };
   }, [micActivo]);
 
-  // Limpieza al desmontar el componente
   useEffect(() => {
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
@@ -192,14 +186,6 @@ function SalaVirtualContent() {
       if (audioStreamRef.current) audioStreamRef.current.getTracks().forEach(t => t.stop());
     };
   }, []);
-
-  const setVideoRef = (node: HTMLVideoElement | null) => {
-    videoLocalRef.current = node;
-    if (node && camActiva && videoStreamRef.current) {
-      node.srcObject = videoStreamRef.current;
-      node.play().catch(() => {});
-    }
-  };
 
   const [participantes] = useState<Participante[]>([
     { id: 'p1', nombre: 'Casa Matriz ASL Ideas', rol: 'Anfitrión', iniciales: 'ASL', micActivo: true, camActiva: true },
@@ -344,9 +330,8 @@ function SalaVirtualContent() {
         </div>
       </header>
 
-      {/* Navegación por Pestañas */}
+      {/* Navegación por Pestañas limpia */}
       <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-slate-700/60">
-        {/* Pestaña 1: Agenda */}
         <button 
           type="button"
           onClick={() => setTabActiva('cita')} 
@@ -356,7 +341,6 @@ function SalaVirtualContent() {
           Agenda
         </button>
 
-        {/* Pestaña 2: Videollamada en Vivo */}
         <button 
           type="button"
           onClick={() => setTabActiva('vivo')} 
@@ -440,15 +424,21 @@ function SalaVirtualContent() {
                 </div>
               </div>
 
+              {/* Elemento Video montado permanentemente para evitar pestañeo del DOM al encender cámara */}
               <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
-                {camActiva ? (
-                  <video ref={setVideoRef} autoPlay playsInline muted className="w-full h-full object-cover rounded-xl" />
-                ) : (
+                <video
+                  ref={videoLocalRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`w-full h-full object-cover rounded-xl ${camActiva ? 'block' : 'hidden'}`}
+                />
+                {!camActiva && (
                   <div className="text-center space-y-3 relative">
                     <div className="w-20 h-20 mx-auto rounded-full bg-slate-700 border-2 border-slate-500 flex items-center justify-center text-white font-black text-2xl shadow-xl transition-all duration-100" style={{ boxShadow: micActivo && nivelVoz > 15 ? `0 0 ${nivelVoz / 2}px ${nivelVoz / 4}px rgba(6, 182, 212, 0.8)` : 'none' }}>
                       TU
                     </div>
-                    <p className="text-xs font-bold text-slate-300">{camActiva ? 'Cámara Activa' : 'Tu Cámara está Apagada'}</p>
+                    <p className="text-xs font-bold text-slate-300">Tu Cámara está Apagada</p>
                   </div>
                 )}
                 <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
@@ -540,13 +530,18 @@ function SalaVirtualContent() {
                       </div>
                     )}
 
+                    {/* Botonera de Chat compacta con ícono de enviar flecha SVG (cero deformaciones ni overflow) */}
                     <form onSubmit={handleEnviarMensaje} className="flex items-center gap-2 pt-2 border-t border-slate-700/60">
                       <input type="file" ref={fileInputRef} onChange={handleSeleccionarArchivo} className="hidden" accept="image/*,.txt,.doc,.docx,.pdf,.png,.jpg,.jpeg,.gif" />
                       <button type="button" onClick={() => fileInputRef.current?.click()} className="p-2.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-600 rounded-xl transition shrink-0 flex items-center justify-center" title="Adjuntar archivo">
                         <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.48-2.02-4.5-4.5-4.5S6 2.52 6 5v12.5c0 3.31 2.69 6 6 6s6-2.69 6-6V6h-1.5z"/></svg>
                       </button>
-                      <input type="text" placeholder="Escribe un mensaje..." value={nuevoMensaje} onChange={(e) => setNuevoMensaje(e.target.value)} className={`flex-1 px-3 py-2 border rounded-xl text-xs placeholder-slate-400 focus:outline-none ${theme.inputBg}`} />
-                      <button type="submit" className={`px-3 py-2 text-xs rounded-xl transition ${theme.accent}`}>Enviar</button>
+                      <input type="text" placeholder="Escribe un mensaje..." value={nuevoMensaje} onChange={(e) => setNuevoMensaje(e.target.value)} className={`flex-1 min-w-0 px-3 py-2 border rounded-xl text-xs placeholder-slate-400 focus:outline-none ${theme.inputBg}`} />
+                      <button type="submit" className={`p-2.5 rounded-xl transition shrink-0 flex items-center justify-center ${theme.accent}`} title="Enviar mensaje">
+                        <svg className="w-4 h-4 fill-current transform rotate-90" viewBox="0 0 24 24">
+                          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                      </button>
                     </form>
                   </div>
                 )}
