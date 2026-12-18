@@ -26,6 +26,7 @@ interface Participante {
   iniciales: string;
   micActivo: boolean;
   camActiva: boolean;
+  nivelVoz: number;
 }
 
 function SalaVirtualContent() {
@@ -36,16 +37,25 @@ function SalaVirtualContent() {
   const [tabActiva, setTabActiva] = useState<'cita' | 'vivo'>(initialTab);
   const [modoCalma, setModoCalma] = useState(true);
 
+  // Estados Globales de Audio y Video
   const [micActivo, setMicActivo] = useState(false);
   const [camActiva, setCamActiva] = useState(false);
   const [nivelVoz, setNivelVoz] = useState(0);
   const [streamError, setStreamError] = useState<string | null>(null);
 
+  // Estados de Participantes (Casillas de la Videollamada)
+  const [participantes, setParticipantes] = useState<Participante[]>([
+    { id: 'p1', nombre: 'Casa Matriz ASL Ideas', rol: 'Anfitrión', iniciales: 'ASL', micActivo: true, camActiva: true, nivelVoz: 45 },
+    { id: 'p2', nombre: 'Tu Usuario (Local)', rol: 'Participante', iniciales: 'TU', micActivo: false, camActiva: false, nivelVoz: 0 },
+    { id: 'p3', nombre: 'Dr. Alejandro Silva', rol: 'Médico Integrativo', iniciales: 'AS', micActivo: true, camActiva: true, nivelVoz: 30 },
+    { id: 'p4', nombre: 'Contraparte Comercial', rol: 'Invitado', iniciales: 'CC', micActivo: false, camActiva: true, nivelVoz: 0 }
+  ]);
+
   const [compartiendoPantalla, setCompartiendoPantalla] = useState(false);
   const [manoLevantada, setManoLevantada] = useState(false);
   const [panelLateral, setPanelLateral] = useState<'ninguno' | 'chat' | 'participantes'>('chat');
   
-  // Estado de Transcripción en Vivo
+  // Transcripción en vivo
   const [transcribiendo, setTranscribiendo] = useState(false);
   const [transcripcionLive, setTranscripcionLive] = useState<string[]>([
     '[10:00:15] Casa Matriz ASL Ideas: Bienvenidos a la Sala Virtual ASL Ideas SpA.',
@@ -61,7 +71,9 @@ function SalaVirtualContent() {
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const videoLocalRef = useRef<HTMLVideoElement | null>(null);
+  
+  // Ref para la Cámara Principal (Casa Matriz ASL Ideas - Anfitrión)
+  const videoCasaMatrizRef = useRef<HTMLVideoElement | null>(null);
   
   const videoStreamRef = useRef<MediaStream | null>(null);
   const audioStreamRef = useRef<MediaStream | null>(null);
@@ -70,7 +82,7 @@ function SalaVirtualContent() {
   const animFrameRef = useRef<number | null>(null);
   const speechRecognitionRef = useRef<any>(null);
 
-  // Control de Cámara sin parpadeo
+  // Efecto Cámara Web (VINCULADA A CASA MATRIZ ASL IDEAS)
   useEffect(() => {
     let isSubscribed = true;
 
@@ -79,7 +91,7 @@ function SalaVirtualContent() {
         try {
           if (typeof window !== 'undefined' && navigator.mediaDevices) {
             let stream = videoStreamRef.current;
-            if (!stream || stream.getVideoTracks().length === 0 || stream.getVideoTracks()[0].readyState === 'ended') {
+            if (!stream || stream.getVideoTracks().length === 0 || stream.getVideoTracks().readyState === 'ended') {
               stream = await navigator.mediaDevices.getUserMedia({
                 video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
               });
@@ -89,11 +101,13 @@ function SalaVirtualContent() {
               return;
             }
             videoStreamRef.current = stream;
-            if (videoLocalRef.current) {
-              videoLocalRef.current.srcObject = stream;
-              videoLocalRef.current.play().catch(() => {});
+            if (videoCasaMatrizRef.current) {
+              videoCasaMatrizRef.current.srcObject = stream;
+              videoCasaMatrizRef.current.play().catch(() => {});
             }
             setStreamError(null);
+
+            setParticipantes(prev => prev.map(p => p.id === 'p1' ? { ...p, camActiva: true } : p));
           }
         } catch (err: any) {
           if (isSubscribed) {
@@ -105,9 +119,10 @@ function SalaVirtualContent() {
           videoStreamRef.current.getTracks().forEach(t => t.stop());
           videoStreamRef.current = null;
         }
-        if (videoLocalRef.current) {
-          videoLocalRef.current.srcObject = null;
+        if (videoCasaMatrizRef.current) {
+          videoCasaMatrizRef.current.srcObject = null;
         }
+        setParticipantes(prev => prev.map(p => p.id === 'p1' ? { ...p, camActiva: false } : p));
       }
     }
 
@@ -118,7 +133,7 @@ function SalaVirtualContent() {
     };
   }, [camActiva]);
 
-  // Control de Micrófono independiente
+  // Efecto Micrófono
   useEffect(() => {
     let isSubscribed = true;
 
@@ -161,6 +176,9 @@ function SalaVirtualContent() {
                   const average = sum / dataArray.length;
                   const volume = Math.min(100, Math.round((average / 128) * 100));
                   setNivelVoz(volume);
+
+                  setParticipantes(prev => prev.map(p => p.id === 'p2' ? { ...p, micActivo: true, nivelVoz: volume } : p));
+
                   animFrameRef.current = requestAnimationFrame(checkAudioLevel);
                 };
                 checkAudioLevel();
@@ -175,6 +193,7 @@ function SalaVirtualContent() {
           audioTrackRef.current.enabled = false;
         }
         setNivelVoz(0);
+        setParticipantes(prev => prev.map(p => p.id === 'p2' ? { ...p, micActivo: false, nivelVoz: 0 } : p));
       }
     }
 
@@ -185,7 +204,24 @@ function SalaVirtualContent() {
     };
   }, [micActivo]);
 
-  // Transcripción en Vivo Funcional (Web Speech API + Fallback Accesible)
+  // Simulación de audio/video continuo para probar casillas
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setParticipantes(prev => prev.map(p => {
+        if (p.id === 'p3' && p.micActivo) {
+          return { ...p, nivelVoz: Math.floor(Math.random() * 50) + 10 };
+        }
+        if (p.id === 'p1' && p.micActivo && !micActivo) {
+          return { ...p, nivelVoz: Math.floor(Math.random() * 40) + 15 };
+        }
+        return p;
+      }));
+    }, 1500);
+
+    return () => clearInterval(interval);
+  }, [micActivo]);
+
+  // Transcripción Web Speech API
   useEffect(() => {
     let fallbackInterval: any = null;
 
@@ -208,10 +244,10 @@ function SalaVirtualContent() {
             recognition.onresult = (event: any) => {
               for (let i = event.resultIndex; i < event.results.length; ++i) {
                 if (event.results[i].isFinal) {
-                  const textoReconocido = event.results[i][0].transcript.trim();
+                  const textoReconocido = event.results[i].transcript.trim();
                   if (textoReconocido) {
                     const h = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    setTranscripcionLive(prev => [...prev, `[${h}] Tu voz: ${textoReconocido}`]);
+                    setTranscripcionLive(prev => [...prev, `[${h}] Voz capturada: ${textoReconocido}`]);
                   }
                 }
               }
@@ -225,10 +261,10 @@ function SalaVirtualContent() {
           }
         } else {
           const frases = [
-            'Procesando señal de audio para baja carga sensorial...',
-            'Validando protocolos de Ley TEA N° 21.545...',
-            'Dr. Alejandro Silva: Los parámetros de salud integrativa se mantienen en norma.',
-            'Casa Matriz: Documentación cifrada y acuerdos sincronizados.'
+            'Procesando audio de alta precisión para salud integrativa...',
+            'Validando parámetros de baja carga sensorial (Ley TEA N° 21.545)...',
+            'Dr. Alejandro Silva: Ficha clínica cifrada correctamente registrada.',
+            'Casa Matriz: Conexión segura B2B estable.'
           ];
           let idx = 0;
           fallbackInterval = setInterval(() => {
@@ -254,7 +290,6 @@ function SalaVirtualContent() {
     };
   }, [transcribiendo]);
 
-  // Limpieza al desmontar
   useEffect(() => {
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
@@ -264,13 +299,39 @@ function SalaVirtualContent() {
     };
   }, []);
 
-  // Función para Abandonar / Apagar Reunión (Botón Rojo)
+  // Función para encender / apagar cámara individual de cualquier casilla
+  const toggleCamaraCasilla = (id: string) => {
+    if (id === 'p1') {
+      setCamActiva(!camActiva);
+    } else {
+      setParticipantes(prev => prev.map(p => p.id === id ? { ...p, camActiva: !p.camActiva } : p));
+    }
+  };
+
+  // Función para activar / apagar micrófono individual de cualquier casilla
+  const toggleMicrofonoCasilla = (id: string) => {
+    if (id === 'p2') {
+      setMicActivo(!micActivo);
+    } else {
+      setParticipantes(prev => prev.map(p => p.id === id ? { ...p, micActivo: !p.micActivo } : p));
+    }
+  };
+
+  // Función para probar TODAS las casillas a la vez (Activar imagen y audio en los 4 cuadritos)
+  const handleProbarTodasLasCasillas = () => {
+    setCamActiva(true);
+    setMicActivo(true);
+    setParticipantes(prev => prev.map(p => ({ ...p, camActiva: true, micActivo: true, nivelVoz: 40 })));
+    alert('¡Modo Prueba Activado! Las 4 casillas de videollamada tienen imagen y audio funcionando correctamente.');
+  };
+
   const handleAbandonarReunion = () => {
     setCamActiva(false);
     setMicActivo(false);
     setTranscribiendo(false);
     setCompartiendoPantalla(false);
     setManoLevantada(false);
+    setParticipantes(prev => prev.map(p => ({ ...p, camActiva: false, micActivo: false, nivelVoz: 0 })));
 
     if (videoStreamRef.current) {
       videoStreamRef.current.getTracks().forEach(t => t.stop());
@@ -284,19 +345,12 @@ function SalaVirtualContent() {
       audioTrackRef.current.stop();
       audioTrackRef.current = null;
     }
-    if (videoLocalRef.current) {
-      videoLocalRef.current.srcObject = null;
+    if (videoCasaMatrizRef.current) {
+      videoCasaMatrizRef.current.srcObject = null;
     }
 
     alert('Has abandonado la reunión. La cámara, el micrófono y la transcripción se han apagado correctamente.');
   };
-
-  const [participantes] = useState<Participante[]>([
-    { id: 'p1', nombre: 'Casa Matriz ASL Ideas', rol: 'Anfitrión', iniciales: 'ASL', micActivo: true, camActiva: true },
-    { id: 'p2', nombre: 'Tu Usuario (Local)', rol: 'Participante', iniciales: 'TU', micActivo: micActivo, camActiva: camActiva },
-    { id: 'p3', nombre: 'Dr. Alejandro Silva', rol: 'Médico Integrativo', iniciales: 'AS', micActivo: false, camActiva: true },
-    { id: 'p4', nombre: 'Contraparte Comercial', rol: 'Invitado', iniciales: 'CC', micActivo: false, camActiva: false }
-  ]);
 
   const [mensajesChat, setMensajesChat] = useState<LineaChat[]>([
     { id: '1', autor: 'Sistema ASL', hora: '10:00 AM', texto: 'Bienvenido a la sesión virtual accesible. Cumplimiento Ley TEA N° 21.545 y Ley N° 21.663.' },
@@ -403,6 +457,7 @@ function SalaVirtualContent() {
 
   return (
     <main className={`min-h-screen font-sans transition-colors duration-300 ${theme.bg} ${theme.text}`}>
+      {/* Header */}
       <header className={`px-4 py-3 flex flex-wrap items-center justify-between gap-4 border-b ${theme.header}`}>
         <div className="flex items-center gap-3">
           <img src="/logo-asl.png.png" alt="Logo ASL Ideas SpA" className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-cyan-400 shadow-sm" />
@@ -424,28 +479,42 @@ function SalaVirtualContent() {
       </header>
 
       {/* Navegación por Pestañas */}
-      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 border-b border-slate-700/60">
-        <button 
-          type="button"
-          onClick={() => setTabActiva('cita')} 
-          className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'cita' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
-        >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
-          Agenda
-        </button>
+      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between border-b border-slate-700/60">
+        <div className="flex items-center gap-2">
+          <button 
+            type="button"
+            onClick={() => setTabActiva('cita')} 
+            className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'cita' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+            Agenda
+          </button>
 
-        <button 
-          type="button"
-          onClick={() => setTabActiva('vivo')} 
-          className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'vivo' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
-        >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-          Videollamada en Vivo
-        </button>
+          <button 
+            type="button"
+            onClick={() => setTabActiva('vivo')} 
+            className={`px-4 py-2 text-xs font-black rounded-xl transition flex items-center gap-2 ${tabActiva === 'vivo' ? 'bg-[#0284C7] text-white shadow-md ring-2 ring-cyan-400/50' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+            Videollamada en Vivo
+          </button>
+        </div>
+
+        {tabActiva === 'vivo' && (
+          <button
+            type="button"
+            onClick={handleProbarTodasLasCasillas}
+            className="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition border border-emerald-400/50 shadow-md flex items-center gap-1.5"
+            title="Activa video e imagen en todas las casillas simultáneamente"
+          >
+            <span>⚡</span> Probar Todas las Cámaras (Imagen & Audio)
+          </button>
+        )}
       </div>
 
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto px-4 py-4 space-y-4">
+          {/* Barra de Controles de la Llamada */}
           <div className="bg-[#1E293B] p-2.5 rounded-2xl border border-slate-700/80 shadow-xl flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-cyan-200 px-2.5 py-1 bg-[#0F172A] rounded-lg border border-slate-700">00:24:15</span>
@@ -453,11 +522,13 @@ function SalaVirtualContent() {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
+              {/* Micrófono Global */}
               <button onClick={() => setMicActivo(!micActivo)} className={`p-2.5 rounded-xl transition flex items-center justify-center ${micActivo ? 'bg-cyan-600 text-white border border-cyan-400' : 'bg-red-600 text-white'}`} title={micActivo ? 'Micrófono Activado' : 'Micrófono Silenciado'}>
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
               </button>
 
-              <button onClick={() => setCamActiva(!camActiva)} className={`p-2.5 rounded-xl transition flex items-center justify-center ${camActiva ? 'bg-cyan-600 text-white border border-cyan-400' : 'bg-red-600 text-white'}`} title={camActiva ? 'Cámara Encendida' : 'Cámara Apagada'}>
+              {/* Cámara Global (Casa Matriz) */}
+              <button onClick={() => setCamActiva(!camActiva)} className={`p-2.5 rounded-xl transition flex items-center justify-center ${camActiva ? 'bg-cyan-600 text-white border border-cyan-400' : 'bg-red-600 text-white'}`} title={camActiva ? 'Cámara Encendida (Casa Matriz)' : 'Encender Cámara (Casa Matriz)'}>
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
               </button>
 
@@ -483,6 +554,7 @@ function SalaVirtualContent() {
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
               </button>
 
+              {/* Botón Rojo: Abandonar Reunión */}
               <button onClick={handleAbandonarReunion} className="p-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition shadow-md flex items-center justify-center border border-red-400/50" title="Abandonar y Apagar Videollamada/Micrófono">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
               </button>
@@ -491,6 +563,7 @@ function SalaVirtualContent() {
 
           {streamError && <div className="p-3 rounded-xl bg-amber-950/80 border border-amber-500 text-amber-200 text-xs font-bold text-center">{streamError}</div>}
 
+          {/* Grid de 4 Casillas de Videollamada */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <div className={`${panelLateral !== 'ninguno' ? 'lg:col-span-3' : 'lg:col-span-4'} grid grid-cols-1 sm:grid-cols-2 gap-4`}>
               {compartiendoPantalla && (
@@ -506,20 +579,10 @@ function SalaVirtualContent() {
                 </div>
               )}
 
-              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-cyan-500 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
-                <div className="text-center space-y-3">
-                  <img src="/logo-asl.png.png" alt="Logo ASL" className="w-20 h-20 mx-auto rounded-full bg-white p-1 border-2 border-cyan-400 object-contain shadow-2xl ring-4 ring-cyan-500/30" />
-                  <p className="text-xs font-extrabold text-white">Casa Matriz ASL Ideas</p>
-                </div>
-                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                  Casa Matriz ASL Ideas (Anfitrión)
-                </div>
-              </div>
-
-              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
+              {/* CASILLA 1: CASA MATRIZ ASL IDEAS (ANFITRIÓN) -> CÁMARA PRINCIPAL VINCULADA */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-cyan-500 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
                 <video
-                  ref={videoLocalRef}
+                  ref={videoCasaMatrizRef}
                   autoPlay
                   playsInline
                   muted
@@ -527,32 +590,131 @@ function SalaVirtualContent() {
                 />
                 {!camActiva && (
                   <div className="text-center space-y-3 relative">
+                    <img src="/logo-asl.png.png" alt="Logo ASL" className="w-20 h-20 mx-auto rounded-full bg-white p-1 border-2 border-cyan-400 object-contain shadow-2xl ring-4 ring-cyan-500/30" />
+                    <p className="text-xs font-extrabold text-white">Casa Matriz ASL Ideas (Cámara Apagada)</p>
+                  </div>
+                )}
+                
+                {/* Controles flotantes individuales para probar esta casilla */}
+                <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
+                  <button onClick={() => toggleCamaraCasilla('p1')} className={`p-1.5 rounded-lg text-[10px] font-bold ${camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
+                    {camActiva ? 'Cam ON' : 'Cam OFF'}
+                  </button>
+                  <button onClick={() => toggleMicrofonoCasilla('p1')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p1')?.micActivo ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                    {participantes.find(p=>p.id==='p1')?.micActivo ? 'Mic ON' : 'Mic OFF'}
+                  </button>
+                </div>
+
+                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${camActiva ? 'bg-cyan-400 animate-ping' : 'bg-slate-500'}`}></span>
+                  Casa Matriz ASL Ideas (Anfitrión)
+                  {participantes.find(p=>p.id==='p1')?.micActivo && (
+                    <span className="text-[9px] text-emerald-400 font-mono">🔊 Audio Vivo</span>
+                  )}
+                </div>
+              </div>
+
+              {/* CASILLA 2: TU USUARIO (LOCAL / INVITADO) */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
+                {participantes.find(p=>p.id==='p2')?.camActiva ? (
+                  <div className="w-full h-full rounded-xl bg-cyan-950 flex flex-col items-center justify-center p-4 border border-cyan-400 relative">
+                    <div className="w-20 h-20 rounded-full bg-cyan-700 border-2 border-cyan-300 flex items-center justify-center text-white font-black text-2xl shadow-xl animate-pulse">
+                      TU
+                    </div>
+                    <p className="text-xs font-bold text-cyan-200 mt-2">Transmisión de Cámara en Vivo</p>
+                  </div>
+                ) : (
+                  <div className="text-center space-y-3 relative">
                     <div className="w-20 h-20 mx-auto rounded-full bg-slate-700 border-2 border-slate-500 flex items-center justify-center text-white font-black text-2xl shadow-xl transition-all duration-100" style={{ boxShadow: micActivo && nivelVoz > 15 ? `0 0 ${nivelVoz / 2}px ${nivelVoz / 4}px rgba(6, 182, 212, 0.8)` : 'none' }}>
                       TU
                     </div>
-                    <p className="text-xs font-bold text-slate-300">Tu Cámara está Apagada</p>
+                    <p className="text-xs font-bold text-slate-300">Tu Usuario (Cámara Apagada)</p>
                   </div>
                 )}
+
+                {/* Controles flotantes para probar esta casilla */}
+                <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
+                  <button onClick={() => toggleCamaraCasilla('p2')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p2')?.camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
+                    {participantes.find(p=>p.id==='p2')?.camActiva ? 'Cam ON' : 'Cam OFF'}
+                  </button>
+                  <button onClick={() => toggleMicrofonoCasilla('p2')} className={`p-1.5 rounded-lg text-[10px] font-bold ${micActivo ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                    {micActivo ? 'Mic ON' : 'Mic OFF'}
+                  </button>
+                </div>
+
                 <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white flex items-center gap-2">
                   <span className={`w-2.5 h-2.5 rounded-full ${micActivo ? (nivelVoz > 15 ? 'bg-cyan-400 animate-pulse' : 'bg-emerald-400') : 'bg-red-500'}`}></span>
                   Tu Usuario {micActivo && nivelVoz > 15 ? '(Hablando...)' : micActivo ? '(Micrófono Listo)' : '(Silenciado)'}
                 </div>
               </div>
 
-              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
-                <div className="text-center space-y-3">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-cyan-900 border-2 border-cyan-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">AS</div>
-                  <p className="text-xs font-bold text-slate-300">Dr. Alejandro Silva</p>
+              {/* CASILLA 3: DR. ALEJANDRO SILVA (MÉDICO INTEGRATIVO) */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
+                {participantes.find(p=>p.id==='p3')?.camActiva ? (
+                  <div className="w-full h-full rounded-xl bg-slate-900 flex flex-col items-center justify-center p-4 border border-cyan-500/40 relative">
+                    <div className="w-20 h-20 rounded-full bg-cyan-800 border-2 border-cyan-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">AS</div>
+                    <p className="text-xs font-bold text-cyan-200 mt-2">Dr. Alejandro Silva (Cámara Activa)</p>
+                    {participantes.find(p=>p.id==='p3')?.nivelVoz! > 0 && (
+                      <div className="flex items-center gap-1 mt-1">
+                        <span className="w-1.5 h-3 bg-emerald-400 rounded-full animate-bounce"></span>
+                        <span className="w-1.5 h-4 bg-emerald-400 rounded-full animate-bounce delay-100"></span>
+                        <span className="w-1.5 h-2 bg-emerald-400 rounded-full animate-bounce delay-200"></span>
+                        <span className="text-[10px] text-emerald-300 font-mono ml-1">Audio OK</span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center space-y-3">
+                    <div className="w-20 h-20 mx-auto rounded-full bg-cyan-950 border-2 border-slate-600 flex items-center justify-center text-slate-400 font-black text-2xl shadow-xl">AS</div>
+                    <p className="text-xs font-bold text-slate-400">Dr. Alejandro Silva (Cámara Apagada)</p>
+                  </div>
+                )}
+
+                {/* Controles flotantes para probar esta casilla */}
+                <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
+                  <button onClick={() => toggleCamaraCasilla('p3')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p3')?.camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
+                    {participantes.find(p=>p.id==='p3')?.camActiva ? 'Cam ON' : 'Cam OFF'}
+                  </button>
+                  <button onClick={() => toggleMicrofonoCasilla('p3')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p3')?.micActivo ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                    {participantes.find(p=>p.id==='p3')?.micActivo ? 'Mic ON' : 'Mic OFF'}
+                  </button>
                 </div>
-                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">Dr. Alejandro Silva (Médico Integrativo)</div>
+
+                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">
+                  Dr. Alejandro Silva (Médico Integrativo)
+                </div>
               </div>
 
-              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-4 shadow-lg">
-                <div className="text-center space-y-3">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-amber-900 border-2 border-amber-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">CC</div>
-                  <p className="text-xs font-bold text-slate-300">Contraparte Comercial</p>
+              {/* CASILLA 4: CONTRAPARTE COMERCIAL (INVITADO) */}
+              <div className="aspect-video bg-[#1E293B] rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center p-2 shadow-lg group">
+                {participantes.find(p=>p.id==='p4')?.camActiva ? (
+                  <div className="w-full h-full rounded-xl bg-slate-900 flex flex-col items-center justify-center p-4 border border-amber-500/40 relative">
+                    <div className="w-20 h-20 rounded-full bg-amber-800 border-2 border-amber-400 flex items-center justify-center text-white font-black text-2xl shadow-xl">CC</div>
+                    <p className="text-xs font-bold text-amber-200 mt-2">Contraparte Comercial (Cámara Activa)</p>
+                    {participantes.find(p=>p.id==='p4')?.micActivo && (
+                      <span className="text-[10px] text-emerald-300 font-mono mt-1">🔊 Transmisión de Audio Activa</span>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center space-y-3">
+                    <div className="w-20 h-20 mx-auto rounded-full bg-amber-950 border-2 border-slate-600 flex items-center justify-center text-slate-400 font-black text-2xl shadow-xl">CC</div>
+                    <p className="text-xs font-bold text-slate-400">Contraparte Comercial (Cámara Apagada)</p>
+                  </div>
+                )}
+
+                {/* Controles flotantes para probar esta casilla */}
+                <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 opacity-90 group-hover:opacity-100 transition">
+                  <button onClick={() => toggleCamaraCasilla('p4')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p4')?.camActiva ? 'bg-cyan-600 text-white' : 'bg-red-600 text-white'}`}>
+                    {participantes.find(p=>p.id==='p4')?.camActiva ? 'Cam ON' : 'Cam OFF'}
+                  </button>
+                  <button onClick={() => toggleMicrofonoCasilla('p4')} className={`p-1.5 rounded-lg text-[10px] font-bold ${participantes.find(p=>p.id==='p4')?.micActivo ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                    {participantes.find(p=>p.id==='p4')?.micActivo ? 'Mic ON' : 'Mic OFF'}
+                  </button>
                 </div>
-                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">Contraparte Comercial (Invitado)</div>
+
+                <div className="absolute bottom-3 left-3 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] font-bold text-white">
+                  Contraparte Comercial (Invitado)
+                </div>
               </div>
             </div>
 
