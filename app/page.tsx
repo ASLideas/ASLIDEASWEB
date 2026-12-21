@@ -158,8 +158,52 @@ export default function HomePage() {
         </p>
       </section>
 
+      {/* SECCION VIDEO PRINCIPAL ASL IDEAS SPA (VOCERA VALERIA) */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <div className="bg-[#1C2A3A] p-4 sm:p-6 rounded-3xl border-2 border-[#52796F]/60 shadow-2xl space-y-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
+            <div>
+              <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                Presentacion General ASL Ideas SpA
+              </span>
+              <h3 className="text-lg sm:text-xl font-extrabold text-white mt-1">
+                Valeria — Vocera Digital de ASL Ideas SpA
+              </h3>
+            </div>
+            <span className="text-xs text-[#90B2D9] font-semibold bg-[#131F2D] px-3 py-1 rounded-lg border border-slate-700">
+              Subtitulos Adaptados (Ley TEA N 21.545)
+            </span>
+          </div>
+
+          <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#84A59D]/40 shadow-inner">
+            <iframe
+              src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
+              title="ASL Ideas: Tecnologia Accesible para PYMEs"
+              className="absolute top-0 left-0 w-full h-full border-0"
+              allow="encrypted-media; fullscreen"
+              allowFullScreen
+              loading="lazy"
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-slate-300">
+            <p className="text-center sm:text-left">
+              Descubre como apoyamos a emprendimientos, profesionales de la salud y comercios asociados.
+            </p>
+            <Link
+              href="/sala-virtual?tab=cita"
+              className="px-4 py-2 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold rounded-xl transition text-center shadow whitespace-nowrap min-h-[40px] flex items-center justify-center"
+            >
+              Agendar Reunion de Atencion
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* GRID DE LAS 4 OFICINAS VIRTUALES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         
+        {/* OFICINA 01: ASL IDEAS SPA */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -200,6 +244,7 @@ export default function HomePage() {
           </Link>
         </div>
 
+        {/* OFICINA 02: LAWENMOLL CON SU VIDEO CORRESPONDIENTE */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -273,6 +318,7 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* OFICINA 03: WELLNESS WEB APP */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -313,6 +359,7 @@ export default function HomePage() {
           </Link>
         </div>
 
+        {/* OFICINA 04: BIENESTAR */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
