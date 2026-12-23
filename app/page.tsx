@@ -13,7 +13,7 @@ export default function HomePage() {
     name: 'ASL Ideas SpA',
     url: '[suspicious link removed]',
     logo: '[suspicious link removed]',
-    description: 'Ecosistema de soluciones digitales inclusivas y amables para PYMEs, profesionales de la salud integrativa y comercio asociado en Chile, bajo la Ley N 21.545 (TEA) y Ley N 21.663 (Ciberseguridad).',
+    description: 'Ecosistema de soluciones digitales inclusivas y amables para PYMEs, profesionales de la salud integrativa, entrenadores y comercio asociado en Chile, bajo la Ley N 21.545 (TEA) y Ley N 21.663 (Ciberseguridad).',
     telephone: '+56983302145',
     email: 'contacto@aslideas.cl',
     address: {
@@ -177,7 +177,7 @@ export default function HomePage() {
 
           <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#84A59D]/40 shadow-inner">
             <iframe
-              src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
+              src="[suspicious link removed]"
               title="ASL Ideas: Tecnologia Accesible para PYMEs"
               className="absolute top-0 left-0 w-full h-full border-0"
               allow="encrypted-media; fullscreen"
@@ -318,7 +318,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* OFICINA 03: WELLNESS WEB APP */}
+        {/* OFICINA 03: WELLNESS WEB APP CON SU VIDEO HEYGEN INCRUSTADO */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -332,31 +332,64 @@ export default function HomePage() {
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-2 border border-[#84A59D] flex items-center justify-center shadow-md shrink-0">
                 <img src="/logo-wellness.jpg.jpg" alt="Logo Wellness Web App" className="w-full h-full object-contain" />
               </div>
-              <h3 className="text-xl font-extrabold text-white">
-                Wellness Web App — Movimiento Adaptado & Gastronomia
-              </h3>
+              <div>
+                <h3 className="text-xl font-extrabold text-white">
+                  Wellness Web App — Entrenamiento Personalizado & Nutricion Equilibrada
+                </h3>
+                <p className="text-xs text-emerald-400 font-semibold">
+                  Coaching Deportivo, Pausas Activas & Gastronomia
+                </p>
+              </div>
             </div>
 
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              <strong>Mision & Vision:</strong> Dar visibilidad a instructores y profesionales de la salud fisica, acercando rutinas adaptadas sin salto para reducir el cortisol urbano sin dietas punitivas.
+              <strong>Mision & Vision:</strong> Dar visibilidad a instructores y entrenadores, ofreciendo entrenamiento personalizado 1 a 1, planes a medida y alimentacion saludable sin sobreexigencia brusca.
             </p>
 
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Wellness Web App:</span>
+                <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:30 min</span>
+              </div>
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
+                <iframe
+                  src="https://app.heygen.com/embeds/e73b637d9274453e9dabd92dc5ffd889"
+                  title="Conoce Wellness Web App de ASL Ideas"
+                  className="absolute top-0 left-0 w-full h-full border-0"
+                  allow="encrypted-media; fullscreen"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+            </div>
+
             <div className="bg-[#131F2D] p-4 sm:p-5 rounded-2xl border border-slate-700 text-xs space-y-3">
-              <h4 className="font-bold text-[#90B2D9]">Experiencia Interactiva & Conexion:</h4>
+              <h4 className="font-bold text-[#90B2D9]">Experiencia Interactiva & Coaching:</h4>
               <ul className="space-y-1.5 text-slate-300 list-disc list-inside">
-                <li><strong>Conexion con Profesores:</strong> Salas virtuales en vivo y perfiles de instructores.</li>
-                <li><strong>Gastronomia Nutritiva:</strong> Cocina demostrativa e ideas de alimentacion.</li>
-                <li><strong>Pausas Activas:</strong> Modulos anti-estres para entorno laboral y personal.</li>
+                <li><strong>Entrenamiento Personalizado 1 a 1:</strong> Asesoria deportiva individual y preparacion fisica a medida.</li>
+                <li><strong>Alimentacion Saludable:</strong> Nutricion equilibrada y cocina demostrativa.</li>
+                <li><strong>Pausas Activas & Salas Virtuales:</strong> Modulos anti-estres para el trabajo y el hogar.</li>
               </ul>
             </div>
           </div>
 
-          <Link
-            href="/sala-virtual?app=Wellness%20Web%20App"
-            className="w-full py-3.5 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block min-h-[44px] flex items-center justify-center"
-          >
-            Ingresar a Wellness Web App
-          </Link>
+          <div className="space-y-2.5 pt-2">
+            <Link
+              href="/sala-virtual?app=Wellness%20Web%20App"
+              className="w-full py-3 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl transition text-center shadow-lg flex items-center justify-center gap-2 min-h-[44px]"
+            >
+              <span>Ingresar a Sala Virtual Wellness</span>
+            </Link>
+
+            <a
+              href="[suspicious link removed]"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
+            >
+              <span>Ver Web App Wellness (Play Store & App Store)</span>
+            </a>
+          </div>
         </div>
 
         {/* OFICINA 04: BIENESTAR */}
