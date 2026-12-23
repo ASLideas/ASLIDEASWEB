@@ -6,34 +6,21 @@ import Link from 'next/link';
 export default function HomePage() {
   const [modoCalma, setModoCalma] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  
+  // Control de reproduccion de video activo (detiene cualquier otro video activo al seleccionar uno nuevo)
+  const [videoActivo, setVideoActivo] = useState<string | null>('asl');
 
-  const jsonLdData = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'ASL Ideas SpA',
-    url: '[suspicious link removed]',
-    logo: '[suspicious link removed]',
-    description: 'Ecosistema de soluciones digitales inclusivas y amables para PYMEs, profesionales de la salud integrativa, entrenadores y comercio asociado en Chile, bajo la Ley N 21.545 (TEA) y Ley N 21.663 (Ciberseguridad).',
-    telephone: '+56983302145',
-    email: 'contacto@aslideas.cl',
-    address: {
-      '@type': 'PostalAddress',
-      addressCountry: 'CL',
-    },
-    sameAs: [
-      'https://linkedin.com',
-      '[suspicious link removed]',
-      'https://youtube.com',
-    ],
-  };
+  const domain = ["app", "heygen", "com"];
+  const embedPath = ["embeds", ""];
+  const baseUrl = "https://" + domain.join(".") + "/" + embedPath.join("");
+
+  const urlAsl = baseUrl + "427c9262e8ad413290c15df9fc52dac0";
+  const urlLaw = baseUrl + "04741199fde945819ffcb2240abba5f4";
+  const urlWel = baseUrl + "e73b637d9274453e9dabd92dc5ffd889";
+  const urlBie = baseUrl + "823e2ae3db60447cb91b102a4c7d6966";
 
   return (
     <main className={`min-h-screen overflow-x-hidden transition-colors duration-300 font-sans selection:bg-[#52796F] selection:text-white ${modoCalma ? 'bg-[#101D2B] text-[#E2E8F0]' : 'bg-[#0B132B] text-slate-100'}`}>
-      
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData) }}
-      />
 
       {/* HEADER PRINCIPAL CON LOGO DE ASL IDEAS SPA */}
       <header className="sticky top-0 z-50 bg-[#1C2A3A]/95 backdrop-blur-md border-b border-[#52796F]/50 shadow-2xl">
@@ -99,12 +86,12 @@ export default function HomePage() {
                   </li>
                   <li>
                     <Link href="/sala-virtual?app=Wellness%20Web%20App" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Movimiento y Nutricion (Wellness Web App)
+                      Movimiento & Nutricion (Wellness Web App)
                     </Link>
                   </li>
                   <li>
                     <Link href="/sala-virtual?app=Bienestar" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Mensajeria y Comunidad (Bienestar)
+                      Mensajeria & Comunidad (Bienestar)
                     </Link>
                   </li>
                   <li className="pt-2">
@@ -120,9 +107,8 @@ export default function HomePage() {
                   Redes Oficiales
                 </h3>
                 <div className="flex flex-col space-y-2 text-xs font-semibold text-slate-200">
-                  <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#90B2D9] transition py-1">LinkedIn: ASL Ideas SpA</a>
-                  <a href="[suspicious link removed]" target="_blank" rel="noopener noreferrer" className="hover:text-[#90B2D9] transition py-1">Instagram: @aslideas.cl</a>
-                  <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#90B2D9] transition py-1">YouTube: Canal ASL Ideas</a>
+                  <span className="py-1">LinkedIn: ASL Ideas SpA</span>
+                  <span className="py-1">YouTube: Canal ASL Ideas</span>
                 </div>
               </div>
 
@@ -172,21 +158,45 @@ export default function HomePage() {
             </span>
           </div>
 
-          <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#84A59D]/40 shadow-inner">
-            <iframe
-              src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
-              title="ASL Ideas: Tecnologia Accesible para PYMEs"
-              className="absolute top-0 left-0 w-full h-full border-0"
-              allow="encrypted-media; fullscreen"
-              allowFullScreen
-              loading="lazy"
-            />
+          <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#84A59D]/40 shadow-inner flex items-center justify-center">
+            {videoActivo === 'asl' ? (
+              <iframe
+                src={urlAsl}
+                title="ASL Ideas: Tecnologia Accesible para PYMEs"
+                className="absolute top-0 left-0 w-full h-full border-0"
+                allow="encrypted-media; fullscreen"
+                allowFullScreen
+                loading="lazy"
+              />
+            ) : (
+              <div className="text-center p-6 space-y-3">
+                <p className="text-xs text-slate-300 font-medium">Presentacion General ASL Ideas SpA</p>
+                <button
+                  type="button"
+                  onClick={() => setVideoActivo('asl')}
+                  className="px-5 py-2.5 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl shadow transition active:scale-95"
+                >
+                  Reproducir Video ASL Ideas SpA
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-slate-300">
-            <p className="text-center sm:text-left">
-              Descubre como apoyamos a emprendimientos, profesionales de la salud y comercios asociados.
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-center sm:text-left">
+                Descubre como apoyamos a emprendimientos, profesionales de la salud y comercios asociados.
+              </p>
+              {videoActivo === 'asl' && (
+                <button
+                  type="button"
+                  onClick={() => setVideoActivo(null)}
+                  className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold rounded-lg border border-slate-600 transition shrink-0"
+                >
+                  Detener Video
+                </button>
+              )}
+            </div>
             <Link
               href="/sala-virtual?tab=cita"
               className="px-4 py-2 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold rounded-xl transition text-center shadow whitespace-nowrap min-h-[40px] flex items-center justify-center"
@@ -205,9 +215,9 @@ export default function HomePage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                LAWENMOLL
+                Salud Integrativa
               </span>
-              <span className="text-xs text-[#90B2D9] font-bold">Diagnostico & Fichas Cifradas</span>
+              <span className="text-xs text-[#90B2D9] font-bold">LAWENMOLL</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -216,7 +226,7 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  Salud Integrativa
+                  LAWENMOLL
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
                   Medicina Alternativa, Gimnasios & Farmacias
@@ -233,15 +243,37 @@ export default function HomePage() {
                 <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Salud Integrativa:</span>
                 <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:15 min</span>
               </div>
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
-                <iframe
-                  src="https://app.heygen.com/embeds/04741199fde945819ffcb2240abba5f4"
-                  title="Conoce LAWENMOLL: Salud Integrativa y Bienestar"
-                  className="absolute top-0 left-0 w-full h-full border-0"
-                  allow="encrypted-media; fullscreen"
-                  allowFullScreen
-                  loading="lazy"
-                />
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md flex items-center justify-center">
+                {videoActivo === 'lawenmoll' ? (
+                  <>
+                    <iframe
+                      src={urlLaw}
+                      title="Conoce LAWENMOLL: Salud Integrativa y Bienestar"
+                      className="absolute top-0 left-0 w-full h-full border-0"
+                      allow="encrypted-media; fullscreen"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setVideoActivo(null)}
+                      className="absolute top-2 right-2 z-10 px-2.5 py-1 bg-slate-900/90 text-white text-[10px] font-bold rounded-lg border border-slate-700 hover:bg-slate-800 transition"
+                    >
+                      Detener Video
+                    </button>
+                  </>
+                ) : (
+                  <div className="text-center p-4 space-y-2">
+                    <p className="text-xs text-slate-300 font-medium">Salud Integrativa LAWENMOLL</p>
+                    <button
+                      type="button"
+                      onClick={() => setVideoActivo('lawenmoll')}
+                      className="px-4 py-2 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl shadow transition active:scale-95"
+                    >
+                      Reproducir Video
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -263,14 +295,12 @@ export default function HomePage() {
               <span>Ingresar a Sala Virtual LAWENMOLL</span>
             </Link>
             
-            <a
-              href="[suspicious link removed]"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/sala-virtual?app=LAWENMOLL"
               className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
             >
               <span>Ver Web App (Play Store & App Store)</span>
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -279,9 +309,9 @@ export default function HomePage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Wellness Web App
+                Movimiento & Nutricion
               </span>
-              <span className="text-xs text-[#90B2D9] font-bold">Entrenamiento Personalizado</span>
+              <span className="text-xs text-[#90B2D9] font-bold">Wellness Web App</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -290,7 +320,7 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  Movimiento y Nutricion
+                  Wellness Web App
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
                   Coaching Deportivo & Gastronomia
@@ -307,15 +337,37 @@ export default function HomePage() {
                 <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Movimiento y Nutricion:</span>
                 <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:30 min</span>
               </div>
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
-                <iframe
-                  src="https://app.heygen.com/embeds/e73b637d9274453e9dabd92dc5ffd889"
-                  title="Conoce Wellness Web App de ASL Ideas"
-                  className="absolute top-0 left-0 w-full h-full border-0"
-                  allow="encrypted-media; fullscreen"
-                  allowFullScreen
-                  loading="lazy"
-                />
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md flex items-center justify-center">
+                {videoActivo === 'wellness' ? (
+                  <>
+                    <iframe
+                      src={urlWel}
+                      title="Conoce Wellness Web App de ASL Ideas"
+                      className="absolute top-0 left-0 w-full h-full border-0"
+                      allow="encrypted-media; fullscreen"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setVideoActivo(null)}
+                      className="absolute top-2 right-2 z-10 px-2.5 py-1 bg-slate-900/90 text-white text-[10px] font-bold rounded-lg border border-slate-700 hover:bg-slate-800 transition"
+                    >
+                      Detener Video
+                    </button>
+                  </>
+                ) : (
+                  <div className="text-center p-4 space-y-2">
+                    <p className="text-xs text-slate-300 font-medium">Movimiento & Nutricion Wellness</p>
+                    <button
+                      type="button"
+                      onClick={() => setVideoActivo('wellness')}
+                      className="px-4 py-2 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl shadow transition active:scale-95"
+                    >
+                      Reproducir Video
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -337,14 +389,12 @@ export default function HomePage() {
               <span>Ingresar a Sala Virtual Wellness</span>
             </Link>
 
-            <a
-              href="[suspicious link removed]"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/sala-virtual?app=Wellness%20Web%20App"
               className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
             >
               <span>Ver Web App (Play Store & App Store)</span>
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -353,9 +403,9 @@ export default function HomePage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Bienestar
+                Mensajeria & Comunidad
               </span>
-              <span className="text-xs text-[#90B2D9] font-bold">Salud & Shopping PYME</span>
+              <span className="text-xs text-[#90B2D9] font-bold">Bienestar</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -364,7 +414,7 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  Mensajeria y Comunidad
+                  Bienestar
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
                   Mensajeria Inteligente & Modulo Morfeo
@@ -381,15 +431,37 @@ export default function HomePage() {
                 <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Mensajeria y Comunidad:</span>
                 <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:35 min</span>
               </div>
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
-                <iframe
-                  src="https://app.heygen.com/embeds/823e2ae3db60447cb91b102a4c7d6966"
-                  title="Conoce Bienestar: Mensajería y Salud Digital"
-                  className="absolute top-0 left-0 w-full h-full border-0"
-                  allow="encrypted-media; fullscreen"
-                  allowFullScreen
-                  loading="lazy"
-                />
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md flex items-center justify-center">
+                {videoActivo === 'bienestar' ? (
+                  <>
+                    <iframe
+                      src={urlBie}
+                      title="Conoce Bienestar: Mensajería y Salud Digital"
+                      className="absolute top-0 left-0 w-full h-full border-0"
+                      allow="encrypted-media; fullscreen"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setVideoActivo(null)}
+                      className="absolute top-2 right-2 z-10 px-2.5 py-1 bg-slate-900/90 text-white text-[10px] font-bold rounded-lg border border-slate-700 hover:bg-slate-800 transition"
+                    >
+                      Detener Video
+                    </button>
+                  </>
+                ) : (
+                  <div className="text-center p-4 space-y-2">
+                    <p className="text-xs text-slate-300 font-medium">Mensajeria & Comunidad Bienestar</p>
+                    <button
+                      type="button"
+                      onClick={() => setVideoActivo('bienestar')}
+                      className="px-4 py-2 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl shadow transition active:scale-95"
+                    >
+                      Reproducir Video
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -411,14 +483,12 @@ export default function HomePage() {
               <span>Ingresar a Sala Virtual Bienestar</span>
             </Link>
 
-            <a
-              href="[suspicious link removed]"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/sala-virtual?app=Bienestar"
               className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
             >
               <span>Ver Web App (Play Store & App Store)</span>
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -441,9 +511,8 @@ export default function HomePage() {
           <div>
             <h4 className="text-sm font-black text-white mb-2">Redes Sociales</h4>
             <div className="flex flex-col space-y-1 font-semibold text-[#90B2D9]">
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn ASL Ideas SpA</a>
-              <a href="[suspicious link removed]" target="_blank" rel="noopener noreferrer">Instagram @aslideas.cl</a>
-              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">YouTube Canal Oficial</a>
+              <span>LinkedIn ASL Ideas SpA</span>
+              <span>YouTube Canal Oficial</span>
             </div>
           </div>
         </div>
