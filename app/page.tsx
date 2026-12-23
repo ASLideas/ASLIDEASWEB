@@ -392,7 +392,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* OFICINA 04: BIENESTAR */}
+        {/* OFICINA 04: BIENESTAR CON SU VIDEO HEYGEN INCRUSTADO */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -406,31 +406,64 @@ export default function HomePage() {
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-2 border border-[#84A59D] flex items-center justify-center shadow-md shrink-0">
                 <img src="/logo-bienestar.png.png" alt="Logo Bienestar" className="w-full h-full object-contain" />
               </div>
-              <h3 className="text-xl font-extrabold text-white">
-                Bienestar — Mensajeria & Shopping PYME
-              </h3>
+              <div>
+                <h3 className="text-xl font-extrabold text-white">
+                  Bienestar — Mensajeria Hibrida, Salud & Shopping PYME
+                </h3>
+                <p className="text-xs text-emerald-400 font-semibold">
+                  Mensajeria Inteligente, Modulo Morfeo & Comunidad
+                </p>
+              </div>
             </div>
 
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              <strong>Mision & Vision:</strong> Fomentar una comunicacion fluida y amena. Cuidar la salud emocional diaria, el descanso reparador (Modulo Morfeo) y dar visibilidad a productos de PYMEs locales.
+              <strong>Mision & Vision:</strong> Plataforma hibrida de mensajeria inteligente que une la cercania del chat directo con amigos, canales de comunidad y atencion directa para emprendimientos y PYMEs.
             </p>
 
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Bienestar:</span>
+                <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:35 min</span>
+              </div>
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
+                <iframe
+                  src="https://app.heygen.com/embeds/823e2ae3db60447cb91b102a4c7d6966"
+                  title="Conoce Bienestar: Mensajería y Salud Digital"
+                  className="absolute top-0 left-0 w-full h-full border-0"
+                  allow="encrypted-media; fullscreen"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+            </div>
+
             <div className="bg-[#131F2D] p-4 sm:p-5 rounded-2xl border border-slate-700 text-xs space-y-3">
-              <h4 className="font-bold text-[#90B2D9]">Modulos de Bienestar & Marketplace:</h4>
+              <h4 className="font-bold text-[#90B2D9]">Modulos de Mensajeria & Marketplace:</h4>
               <ul className="space-y-1.5 text-slate-300 list-disc list-inside">
-                <li><strong>Salud & Habitos:</strong> Horas medicas, hidratacion, animo y descanso REM.</li>
-                <li><strong>Modulo Morfeo:</strong> Seguimiento para un sueño profundo y reparador.</li>
-                <li><strong>Chat, Agenda & Shopping:</strong> Espacio para empoderar y visibilizar PYMEs.</li>
+                <li><strong>Mensajeria Hibrida & Canales:</strong> Chats individuales, grupos de contacto, canales tematicos y conexion directa con emprendedores.</li>
+                <li><strong>Modulo Morfeo & Salud Emocional:</strong> Seguimiento del descanso reparador, registro de estado de animo, hidratacion y horas medicas.</li>
+                <li><strong>Sabiduria Ancestral & Marketplace:</strong> Recetarios herbolarios nativos, fichas coleccionables descargables y productos de bienestar.</li>
               </ul>
             </div>
           </div>
 
-          <Link
-            href="/sala-virtual?app=Bienestar"
-            className="w-full py-3.5 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block min-h-[44px] flex items-center justify-center"
-          >
-            Ingresar a Bienestar
-          </Link>
+          <div className="space-y-2.5 pt-2">
+            <Link
+              href="/sala-virtual?app=Bienestar"
+              className="w-full py-3 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl transition text-center shadow-lg flex items-center justify-center gap-2 min-h-[44px]"
+            >
+              <span>Ingresar a Sala Virtual Bienestar</span>
+            </Link>
+
+            <a
+              href="[suspicious link removed]"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
+            >
+              <span>Ver Web App Bienestar (Play Store & App Store)</span>
+            </a>
+          </div>
         </div>
 
       </section>
