@@ -35,12 +35,13 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData) }}
       />
 
+      {/* HEADER PRINCIPAL CON LOGO DE ASL IDEAS SPA */}
       <header className="sticky top-0 z-50 bg-[#1C2A3A]/95 backdrop-blur-md border-b border-[#52796F]/50 shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
           
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[#52796F] flex items-center justify-center font-black text-white text-lg sm:text-xl shadow-lg border border-[#84A59D]/50 shrink-0">
-              ASL
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white p-1.5 border border-[#84A59D]/50 flex items-center justify-center shadow-lg shrink-0">
+              <img src="/logo-asl.png.png" alt="Logo ASL Ideas SpA" className="w-full h-full object-contain" />
             </div>
             <div>
               <h1 className="text-lg sm:text-2xl font-black tracking-tight text-[#90B2D9]">
@@ -93,22 +94,22 @@ export default function HomePage() {
                 <ul className="space-y-2 text-xs font-bold text-slate-200">
                   <li>
                     <Link href="/sala-virtual?app=ASL%20Ideas%20SpA" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Oficina 01: Casa Matriz ASL Ideas SpA
+                      ASL Ideas SpA
                     </Link>
                   </li>
                   <li>
                     <Link href="/sala-virtual?app=LAWENMOLL" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Oficina 02: LAWENMOLL Salud Integrativa
+                      LAWENMOLL Salud Integrativa
                     </Link>
                   </li>
                   <li>
                     <Link href="/sala-virtual?app=Wellness%20Web%20App" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Oficina 03: Wellness Web App
+                      Wellness Web App
                     </Link>
                   </li>
                   <li>
                     <Link href="/sala-virtual?app=Bienestar" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Oficina 04: Bienestar y Shopping PYME
+                      Bienestar y Shopping PYME
                     </Link>
                   </li>
                   <li className="pt-2">
@@ -146,6 +147,7 @@ export default function HomePage() {
         )}
       </header>
 
+      {/* BANNER PRINCIPAL */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-center space-y-4">
         <span className="inline-block bg-[#52796F]/30 text-[#90B2D9] border border-[#52796F] text-[11px] sm:text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
           Red Cuerpo y Alma — Tecnologia Accesible
@@ -158,7 +160,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* SECCION VIDEO PRINCIPAL ASL IDEAS SPA (VOCERA VALERIA) */}
+      {/* SECCION VIDEO PRINCIPAL DE ASL IDEAS SPA (VOCERA VALERIA) */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
         <div className="bg-[#1C2A3A] p-4 sm:p-6 rounded-3xl border-2 border-[#52796F]/60 shadow-2xl space-y-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
@@ -200,58 +202,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* GRID DE LAS 4 OFICINAS VIRTUALES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+      {/* GRILLA CON LAS 3 PLATAFORMAS (LAWENMOLL, WELLNESS Y BIENESTAR) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         
-        {/* OFICINA 01: ASL IDEAS SPA */}
+        {/* LAWENMOLL */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Oficina 01
+                Salud Integrativa
               </span>
-              <span className="text-xs text-[#90B2D9] font-bold">Casa Matriz & Red de Colaboradores</span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-2 border border-[#84A59D] flex items-center justify-center shadow-md shrink-0">
-                <img src="/logo-asl.png.png" alt="Logo ASL Ideas SpA" className="w-full h-full object-contain" />
-              </div>
-              <h3 className="text-xl font-extrabold text-white">
-                ASL Ideas SpA — Quienes Somos & Red Cuerpo y Alma
-              </h3>
-            </div>
-
-            <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              <strong>Quienes Somos:</strong> Fundados por una Diseñadora Grafica con neurodivergencia (TEA 1 / TDAH) y condiciones cronicas, transformamos la vivencia del autocuidado eliminando la sobrecarga sensorial.
-            </p>
-
-            <div className="bg-[#131F2D] p-4 sm:p-5 rounded-2xl border border-slate-700 text-xs space-y-3">
-              <h4 className="font-bold text-[#90B2D9]">Beneficios de Suscribirse y Ser Colaborador:</h4>
-              <ul className="space-y-1.5 text-slate-300 list-disc list-inside">
-                <li><strong>Red de Colaboradores:</strong> Favorecido para multiplicar alcance y potenciar tu visibilidad.</li>
-                <li><strong>Cumplimiento Normativo:</strong> Asesoria en Ley N 21.545 (TEA) y Ciberseguridad Ley N 21.663.</li>
-                <li><strong>Vitrinas Accesibles:</strong> Software amable con baja carga sensorial.</li>
-              </ul>
-            </div>
-          </div>
-
-          <Link
-            href="/sala-virtual?app=ASL%20Ideas%20SpA"
-            className="w-full py-3.5 bg-[#52796F] hover:bg-[#676E5E] text-white font-bold text-xs rounded-xl transition text-center shadow-lg block min-h-[44px] flex items-center justify-center"
-          >
-            Ingresar a Casa Matriz & Red de Colaboradores
-          </Link>
-        </div>
-
-        {/* OFICINA 02: LAWENMOLL CON SU VIDEO CORRESPONDIENTE */}
-        <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Oficina 02
-              </span>
-              <span className="text-xs text-[#90B2D9] font-bold">Diagnostico, Telemedicina & Comercio Aliado</span>
+              <span className="text-xs text-[#90B2D9] font-bold">Diagnostico & Fichas Cifradas</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -260,10 +221,10 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  LAWENMOLL — Salud Integrativa & Fichas Cifradas
+                  LAWENMOLL
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
-                  Medicina Alternativa, Gimnasios, Farmacias & Gastronomia
+                  Medicina Alternativa, Gimnasios & Farmacias
                 </p>
               </div>
             </div>
@@ -318,14 +279,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* OFICINA 03: WELLNESS WEB APP CON SU VIDEO HEYGEN INCRUSTADO */}
+        {/* WELLNESS WEB APP */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Oficina 03
+                Movimiento & Nutricion
               </span>
-              <span className="text-xs text-[#90B2D9] font-bold">Mente, Cuerpo & Gastronomia</span>
+              <span className="text-xs text-[#90B2D9] font-bold">Entrenamiento Personalizado</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -334,10 +295,10 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  Wellness Web App — Entrenamiento Personalizado & Nutricion Equilibrada
+                  Wellness Web App
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
-                  Coaching Deportivo, Pausas Activas & Gastronomia
+                  Coaching Deportivo & Gastronomia
                 </p>
               </div>
             </div>
@@ -392,14 +353,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* OFICINA 04: BIENESTAR CON SU VIDEO HEYGEN INCRUSTADO */}
+        {/* BIENESTAR */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Oficina 04
+                Mensajeria & Comunidad
               </span>
-              <span className="text-xs text-[#90B2D9] font-bold">Mensajeria, Salud & Shopping PYME</span>
+              <span className="text-xs text-[#90B2D9] font-bold">Salud & Shopping PYME</span>
             </div>
 
             <div className="flex items-center gap-4">
@@ -408,10 +369,10 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  Bienestar — Mensajeria Hibrida, Salud & Shopping PYME
+                  Bienestar
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
-                  Mensajeria Inteligente, Modulo Morfeo & Comunidad
+                  Mensajeria Inteligente & Modulo Morfeo
                 </p>
               </div>
             </div>
@@ -468,6 +429,7 @@ export default function HomePage() {
 
       </section>
 
+      {/* PIE DE PAGINA */}
       <footer id="contacto" className="bg-[#162231] border-t border-[#52796F]/50 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-slate-300">
           <div>
