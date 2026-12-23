@@ -93,23 +93,18 @@ export default function HomePage() {
                 </h3>
                 <ul className="space-y-2 text-xs font-bold text-slate-200">
                   <li>
-                    <Link href="/sala-virtual?app=ASL%20Ideas%20SpA" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      ASL Ideas SpA
-                    </Link>
-                  </li>
-                  <li>
                     <Link href="/sala-virtual?app=LAWENMOLL" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      LAWENMOLL Salud Integrativa
+                      Salud Integrativa (LAWENMOLL)
                     </Link>
                   </li>
                   <li>
                     <Link href="/sala-virtual?app=Wellness%20Web%20App" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Wellness Web App
+                      Movimiento y Nutricion (Wellness Web App)
                     </Link>
                   </li>
                   <li>
                     <Link href="/sala-virtual?app=Bienestar" onClick={() => setMenuAbierto(false)} className="hover:text-[#90B2D9] transition block py-1.5 px-2 rounded-lg hover:bg-slate-800/50">
-                      Bienestar y Shopping PYME
+                      Mensajeria y Comunidad (Bienestar)
                     </Link>
                   </li>
                   <li className="pt-2">
@@ -147,7 +142,7 @@ export default function HomePage() {
         )}
       </header>
 
-      {/* BANNER PRINCIPAL */}
+      {/* BANNER PRINCIPAL DE PROPUESTA DE VALOR */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-center space-y-4">
         <span className="inline-block bg-[#52796F]/30 text-[#90B2D9] border border-[#52796F] text-[11px] sm:text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
           Red Cuerpo y Alma — Tecnologia Accesible
@@ -179,7 +174,7 @@ export default function HomePage() {
 
           <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#84A59D]/40 shadow-inner">
             <iframe
-              src="[suspicious link removed]"
+              src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
               title="ASL Ideas: Tecnologia Accesible para PYMEs"
               className="absolute top-0 left-0 w-full h-full border-0"
               allow="encrypted-media; fullscreen"
@@ -202,15 +197,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* GRILLA CON LAS 3 PLATAFORMAS (LAWENMOLL, WELLNESS Y BIENESTAR) */}
+      {/* GRILLA CON LAS 3 PLATAFORMAS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         
-        {/* LAWENMOLL */}
+        {/* SALUD INTEGRATIVA (LAWENMOLL) */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Salud Integrativa
+                LAWENMOLL
               </span>
               <span className="text-xs text-[#90B2D9] font-bold">Diagnostico & Fichas Cifradas</span>
             </div>
@@ -221,7 +216,7 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  LAWENMOLL
+                  Salud Integrativa
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
                   Medicina Alternativa, Gimnasios & Farmacias
@@ -235,7 +230,7 @@ export default function HomePage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion LAWENMOLL:</span>
+                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Salud Integrativa:</span>
                 <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:15 min</span>
               </div>
               <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
@@ -274,17 +269,17 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
             >
-              <span>Ver Web App LAWENMOLL (Play Store & App Store)</span>
+              <span>Ver Web App (Play Store & App Store)</span>
             </a>
           </div>
         </div>
 
-        {/* WELLNESS WEB APP */}
+        {/* MOVIMIENTO Y NUTRICION (WELLNESS WEB APP) */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Movimiento & Nutricion
+                Wellness Web App
               </span>
               <span className="text-xs text-[#90B2D9] font-bold">Entrenamiento Personalizado</span>
             </div>
@@ -295,7 +290,7 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  Wellness Web App
+                  Movimiento y Nutricion
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
                   Coaching Deportivo & Gastronomia
@@ -309,7 +304,7 @@ export default function HomePage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Wellness Web App:</span>
+                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Movimiento y Nutricion:</span>
                 <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:30 min</span>
               </div>
               <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
@@ -348,17 +343,17 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
             >
-              <span>Ver Web App Wellness (Play Store & App Store)</span>
+              <span>Ver Web App (Play Store & App Store)</span>
             </a>
           </div>
         </div>
 
-        {/* BIENESTAR */}
+        {/* MENSAJERIA Y COMUNIDAD (BIENESTAR) */}
         <div className="bg-[#1C2A3A] p-6 sm:p-8 rounded-3xl border-2 border-[#52796F]/50 shadow-2xl flex flex-col justify-between space-y-6 hover:border-[#52796F] transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="bg-[#52796F] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                Mensajeria & Comunidad
+                Bienestar
               </span>
               <span className="text-xs text-[#90B2D9] font-bold">Salud & Shopping PYME</span>
             </div>
@@ -369,7 +364,7 @@ export default function HomePage() {
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-white">
-                  Bienestar
+                  Mensajeria y Comunidad
                 </h3>
                 <p className="text-xs text-emerald-400 font-semibold">
                   Mensajeria Inteligente & Modulo Morfeo
@@ -383,7 +378,7 @@ export default function HomePage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Bienestar:</span>
+                <span className="text-[11px] font-bold text-[#90B2D9]">Presentacion Mensajeria y Comunidad:</span>
                 <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-medium">1:35 min</span>
               </div>
               <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#52796F]/60 shadow-md">
@@ -422,7 +417,7 @@ export default function HomePage() {
               rel="noopener noreferrer"
               className="w-full py-3 bg-[#1C2A3A] hover:bg-[#243547] text-[#90B2D9] hover:text-white font-bold text-xs rounded-xl transition text-center shadow border border-[#52796F]/60 flex items-center justify-center gap-2 min-h-[44px]"
             >
-              <span>Ver Web App Bienestar (Play Store & App Store)</span>
+              <span>Ver Web App (Play Store & App Store)</span>
             </a>
           </div>
         </div>
