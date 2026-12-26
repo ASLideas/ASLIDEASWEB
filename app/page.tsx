@@ -1,18 +1,20 @@
-import FormularioAgendamiento from '@/components/FormularioAgendamiento';
+import Link from 'next/link';
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 py-12 px-4">
-      <div className="max-w-4xl mx-auto mb-8 text-center">
-        <h1 className="text-3xl font-black text-white sm:text-4xl tracking-tight">
-          ASL Ideas SpA
-        </h1>
-        <p className="mt-2 text-sm text-cyan-400 font-medium">
-          Estrategia de Salud Digital Inclusiva & Agendamiento de Citas B2B
-        </p>
-      </div>
-
-      <FormularioAgendamiento />
+    <main className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center">
+      <h1 className="text-4xl font-extrabold text-cyan-400 mb-4 tracking-tight">
+        ASL Ideas SpA
+      </h1>
+      <p className="text-lg text-slate-300 max-w-xl mb-8">
+        Estrategia de Salud Digital Inclusiva
+      </p>
+      <Link
+        href="/sala-virtual"
+        className="px-8 py-4 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl shadow-lg shadow-cyan-950 transition-all text-lg"
+      >
+        Entrar a la Sala Virtual B2B
+      </Link>
     </main>
   );
 }
