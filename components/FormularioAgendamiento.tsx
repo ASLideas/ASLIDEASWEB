@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CHILE_DATA } from '@/lib/chileData';
+import { CHILE_DATA } from '../lib/chileData';
 
 export default function FormularioAgendamiento() {
   const [modo, setModo] = useState<'agendar' | 'cancelar'>('agendar');
   
-  // Estados de Agendamiento
   const [nombre, setNombre] = useState('');
   const [apellidos, setApellidos] = useState('');
   const [rut, setRut] = useState('');
@@ -22,11 +21,9 @@ export default function FormularioAgendamiento() {
   const [fechaCita, setFechaCita] = useState('');
   const [horaCita, setHoraCita] = useState('');
 
-  // Estados de Interfaz y Respuesta
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
 
-  // Filtros dinámicos de ubicación
   const regionObj = CHILE_DATA.find((r) => r.region === regionSel);
   const provinciasDisponibles = regionObj ? regionObj.provincias : [];
   const provinciaObj = provinciasDisponibles.find((p) => p.provincia === provinciaSel);
@@ -61,7 +58,7 @@ export default function FormularioAgendamiento() {
       const data = await res.json();
 
       if (res.ok) {
-        setMensaje({ tipo: 'exito', texto: '¡Agendamiento registrado exitosamente! Se ha enviado la confirmación por correo.' });
+        setMensaje({ tipo: 'exito', texto: 'Agendamiento registrado exitosamente. Se ha enviado la confirmacion por correo.' });
         setNombre('');
         setApellidos('');
         setRut('');
@@ -74,10 +71,10 @@ export default function FormularioAgendamiento() {
         setFechaCita('');
         setHoraCita('');
       } else {
-        setMensaje({ tipo: 'error', texto: data.error || 'Ocurrió un error al agendar la cita.' });
+        setMensaje({ tipo: 'error', texto: data.error || 'Ocurrio un error al agendar la cita.' });
       }
     } catch (err) {
-      setMensaje({ tipo: 'error', texto: 'Error de conexión. Inténtalo nuevamente.' });
+      setMensaje({ tipo: 'error', texto: 'Error de conexion. Intentalo nuevamente.' });
     } finally {
       setLoading(false);
     }
@@ -101,10 +98,10 @@ export default function FormularioAgendamiento() {
         setMensaje({ tipo: 'exito', texto: 'Tu cita ha sido cancelada exitosamente.' });
         setRut('');
       } else {
-        setMensaje({ tipo: 'error', texto: data.error || 'No se encontró una cita activa para el RUT ingresado.' });
+        setMensaje({ tipo: 'error', texto: data.error || 'No se encontro una cita activa para el RUT ingresado.' });
       }
     } catch (err) {
-      setMensaje({ tipo: 'error', texto: 'Error de comunicación con el servidor.' });
+      setMensaje({ tipo: 'error', texto: 'Error de comunicacion con el servidor.' });
     } finally {
       setLoading(false);
     }
@@ -112,7 +109,6 @@ export default function FormularioAgendamiento() {
 
   return (
     <div className="w-full max-w-4xl mx-auto p-6 bg-white rounded-2xl shadow-xl border border-teal-100">
-      {/* Pestañas de Navegación */}
       <div className="flex rounded-xl bg-slate-100 p-1 mb-8">
         <button
           type="button"
@@ -121,7 +117,7 @@ export default function FormularioAgendamiento() {
             modo === 'agendar' ? 'bg-teal-700 text-white shadow-md' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
-          ��� Agendar Cita
+          Agendar Cita
         </button>
         <button
           type="button"
@@ -130,11 +126,10 @@ export default function FormularioAgendamiento() {
             modo === 'cancelar' ? 'bg-rose-700 text-white shadow-md' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
-          ❌ Cancelar Cita por RUT
+          Cancelar Cita por RUT
         </button>
       </div>
 
-      {/* Alertas */}
       {mensaje && (
         <div
           className={`p-4 mb-6 rounded-xl text-sm font-medium border ${
@@ -147,7 +142,6 @@ export default function FormularioAgendamiento() {
         </div>
       )}
 
-      {/* Formulario de Agendamiento */}
       {modo === 'agendar' && (
         <form onSubmit={handleAgendar} className="space-y-6">
           <div className="border-b pb-4">
@@ -190,21 +184,21 @@ export default function FormularioAgendamiento() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Categoría Tributaria *</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Categoria Tributaria *</label>
                 <select
                   value={tipoCategoria}
                   onChange={(e) => setTipoCategoria(e.target.value)}
                   className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none bg-white"
                 >
-                  <option value="2da_categoria">Persona Natural (2ª Cat.)</option>
-                  <option value="1era_categoria">Empresa / Institución (1ª Cat.)</option>
+                  <option value="2da_categoria">Persona Natural (2a Cat.)</option>
+                  <option value="1era_categoria">Empresa / Institucion (1a Cat.)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Nombre Fantasía / Servicio</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Nombre Fantasia / Servicio</label>
                 <input
                   type="text"
-                  placeholder="Nombre de fantasía o prestación"
+                  placeholder="Nombre de fantasia o prestacion"
                   value={empresaFantasia}
                   onChange={(e) => setEmpresaFantasia(e.target.value)}
                   className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"
@@ -214,7 +208,7 @@ export default function FormularioAgendamiento() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Correo Electrónico *</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Correo Electronico *</label>
                 <input
                   type="email"
                   required
@@ -225,7 +219,7 @@ export default function FormularioAgendamiento() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Teléfono (opcional)</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Telefono (opcional)</label>
                 <input
                   type="tel"
                   placeholder="+56 9 1234 5678"
@@ -238,10 +232,10 @@ export default function FormularioAgendamiento() {
           </div>
 
           <div className="border-b pb-4">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">2. Servicio & Ubicación Geográfica</h3>
+            <h3 className="text-lg font-bold text-slate-800 mb-4">2. Servicio & Ubicacion Geografica</h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Área / Motivo *</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Area / Motivo *</label>
                 <select
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value)}
@@ -250,14 +244,14 @@ export default function FormularioAgendamiento() {
                   <option value="lawenmoll">Lawenmoll</option>
                   <option value="wellness">Wellness</option>
                   <option value="bienestar">Bienestar</option>
-                  <option value="proximas_apps">Próximas Apps</option>
-                  <option value="disenos">Diseños</option>
+                  <option value="proximas_apps">Proximas Apps</option>
+                  <option value="disenos">Disenos</option>
                   <option value="otros">Otros</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Región *</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Region *</label>
                 <select
                   required
                   value={regionSel}
@@ -268,7 +262,7 @@ export default function FormularioAgendamiento() {
                   }}
                   className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none bg-white"
                 >
-                  <option value="">Selecciona Región...</option>
+                  <option value="">Selecciona Region...</option>
                   {CHILE_DATA.map((r) => (
                     <option key={r.region} value={r.region}>
                       {r.region}
@@ -319,7 +313,7 @@ export default function FormularioAgendamiento() {
           </div>
 
           <div>
-            <h3 className="text-lg font-bold text-slate-800 mb-4">3. Coordinación de Fecha y Hora</h3>
+            <h3 className="text-lg font-bold text-slate-800 mb-4">3. Coordinacion de Fecha y Hora</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1">Fecha de la Cita *</label>
@@ -354,7 +348,6 @@ export default function FormularioAgendamiento() {
         </form>
       )}
 
-      {/* Pestaña de Cancelación por RUT */}
       {modo === 'cancelar' && (
         <form onSubmit={handleCancelar} className="space-y-6 max-w-lg mx-auto py-4">
           <div className="text-center">
