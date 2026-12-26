@@ -27,7 +27,7 @@ export default function HomePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Boton Cuadrado de 3 Lineas (Menu Desplegable) */}
+          {/* Boton Cuadrado de 3 Lineas */}
           <div className="relative">
             <button
               type="button"
@@ -40,7 +40,6 @@ export default function HomePage() {
               <span className="w-5 h-0.5 bg-white rounded-full"></span>
             </button>
 
-            {/* Desplegable Vertical de Menu */}
             {menuAbierto && (
               <div className="absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-[#52796F]/30 p-4 z-50 space-y-3">
                 <div className="border-b border-slate-200 pb-2">
