@@ -10,12 +10,11 @@ export default function HomePage() {
   return (
     <main className={`min-h-screen transition-colors duration-300 ${modoCalma ? 'bg-[#101D2B] text-[#E0E6ED]' : 'bg-[#FAF8F5] text-[#2C3E35]'}`}>
       
-      {/* Header Principal con Logos & Alto Contraste */}
+      {/* Header Principal con Logo Oficial & Alto Contraste */}
       <header className={`max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4 border-b ${modoCalma ? 'bg-[#182635] border-[#78ACE9]/30 text-white' : 'bg-[#1B4D3E] border-[#52796F] text-white shadow-md'}`}>
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#52796F] flex items-center justify-center font-black text-white text-xl shadow-lg border border-[#A8B58A]/40 overflow-hidden">
-            <img src="/LOGO_asl.png" alt="ASL Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
-            <span className="text-white font-black text-lg">ASL</span>
+          <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center p-1 border border-[#A8B58A]/40 shadow-lg overflow-hidden">
+            <img src="/logo-asl.png.png" alt="ASL Ideas SpA Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <h1 className="text-xl md:text-2xl font-black tracking-tight text-white flex items-center gap-2">
@@ -44,14 +43,8 @@ export default function HomePage() {
             {menuAbierto && (
               <div className="absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-[#52796F]/30 p-4 z-50 space-y-3">
                 <div className="border-b border-slate-200 pb-2">
-                  <p className="text-xs font-bold text-[#1B4D3E] uppercase tracking-wider">Salas & Agenda</p>
+                  <p className="text-xs font-bold text-[#1B4D3E] uppercase tracking-wider">Apps & Agenda</p>
                   <ul className="mt-1 space-y-1 text-xs">
-                    <li>
-                      <Link href="/sala-virtual?app=ASL%20Ideas%20SpA" className="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
-                        <span className="w-2 h-2 rounded-full bg-[#1B4D3E]"></span>
-                        Casa Matriz ASL Ideas SpA
-                      </Link>
-                    </li>
                     <li>
                       <Link href="/sala-virtual?app=LAWENMOLL" className="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
                         <span className="w-2 h-2 rounded-full bg-[#52796F]"></span>
@@ -106,7 +99,7 @@ export default function HomePage() {
             {modoCalma ? 'Modo Calma Activo (TEA)' : 'Activar Modo Calma (TEA)'}
           </button>
           <Link
-            href="/sala-virtual"
+            href="/sala-virtual?tab=cita"
             className="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition shadow-md border border-slate-600"
           >
             Sala Virtual B2B
@@ -127,41 +120,36 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* Secciones de las 4 Oficinas Virtuales con Videos Incrustados y Logos */}
+      {/* Tarjetas de las Apps con Videos Incrustados de HeyGen y Logos */}
       <section className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-2 gap-8">
         
-        {/* OFICINA 01 */}
+        {/* APP 01: ASL Ideas SpA */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#1B4D3E] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
-                  <img src="/LOGO_asl.png" alt="ASL Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
-                  <span>ASL</span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1 border border-[#52796F]/30 shadow-sm overflow-hidden">
+                  <img src="/logo-asl.png.png" alt="ASL Ideas Logo" className="w-full h-full object-contain" />
                 </div>
-                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                  Oficina 01
-                </span>
+                <h3 className="text-xl font-extrabold text-[#1B4D3E]">
+                  ASL Ideas SpA
+                </h3>
               </div>
               <span className="text-xs text-[#52796F] font-bold">Casa Matriz & Alianzas B2B</span>
             </div>
 
-            <h3 className="text-xl font-extrabold text-[#1B4D3E]">
-              ASL Ideas SpA — Quienes Somos & Red Cuerpo y Alma
-            </h3>
-
-            {/* Video Incrustado / Player Oficina 01 */}
-            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+            {/* Video HeyGen Incrustado 01 */}
+            <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900">
               <iframe
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
-                title="Video Presentacion ASL Ideas SpA"
-                className="w-full h-full object-cover border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                width="100%"
+                height="100%"
+                src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
+                title="ASL Ideas: Tecnología Accesible para PYMEs"
+                frameBorder="0"
+                allow="encrypted-media; fullscreen;"
                 allowFullScreen
+                className="w-full h-full"
               ></iframe>
-              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
-                Video Oficial Casa Matriz
-              </div>
             </div>
 
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
@@ -185,38 +173,33 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* OFICINA 02 */}
+        {/* APP 02: LAWENMOLL */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#52796F] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
-                  <img src="/LOGO_lawenmoll.png" alt="Lawenmoll Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
-                  <span>LW</span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1 border border-[#52796F]/30 shadow-sm overflow-hidden">
+                  <img src="/logo-lawenmoll.jpg.png" alt="LAWENMOLL Logo" className="w-full h-full object-contain" />
                 </div>
-                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                  Oficina 02
-                </span>
+                <h3 className="text-xl font-extrabold text-[#1B4D3E]">
+                  LAWENMOLL
+                </h3>
               </div>
               <span className="text-xs text-[#52796F] font-bold">Diagnostico & Telemedicina</span>
             </div>
 
-            <h3 className="text-xl font-extrabold text-[#1B4D3E]">
-              LAWENMOLL — Salud Integrativa & Fichas Cifradas
-            </h3>
-
-            {/* Video Incrustado / Player Oficina 02 */}
-            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+            {/* Video HeyGen Incrustado 02 */}
+            <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900">
               <iframe
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
-                title="Video Demostrativo LAWENMOLL Telemedicina"
-                className="w-full h-full object-cover border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                width="100%"
+                height="100%"
+                src="https://app.heygen.com/embeds/04741199fde945819ffcb2240abba5f4"
+                title="Conoce LAWENMOLL: Salud Integrativa y Bienestar"
+                frameBorder="0"
+                allow="encrypted-media; fullscreen;"
                 allowFullScreen
+                className="w-full h-full"
               ></iframe>
-              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
-                Demostracion Ficha SOAP & Telemedicina
-              </div>
             </div>
 
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
@@ -240,38 +223,33 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* OFICINA 03 */}
+        {/* APP 03: Wellness Web App */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#B08D4B] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
-                  <img src="/LOGO_wellness.png" alt="Wellness Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
-                  <span>WL</span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1 border border-[#52796F]/30 shadow-sm overflow-hidden">
+                  <img src="/logo-wellness.jpg.jpg" alt="Wellness Web App Logo" className="w-full h-full object-contain" />
                 </div>
-                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                  Oficina 03
-                </span>
+                <h3 className="text-xl font-extrabold text-[#1B4D3E]">
+                  Wellness Web App
+                </h3>
               </div>
               <span className="text-xs text-[#52796F] font-bold">Mente, Cuerpo & Gastronomia</span>
             </div>
 
-            <h3 className="text-xl font-extrabold text-[#1B4D3E]">
-              Wellness Web App — Movimiento Adaptado & Gastronomia Consciente
-            </h3>
-
-            {/* Video Incrustado / Player Oficina 03 */}
-            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+            {/* Video HeyGen Incrustado 03 */}
+            <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900">
               <iframe
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
-                title="Video Rutinas Wellness & Pausas Activas"
-                className="w-full h-full object-cover border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                width="100%"
+                height="100%"
+                src="https://app.heygen.com/embeds/e73b637d9274453e9dabd92dc5ffd889"
+                title="Conoce Wellness Web App de ASL Ideas"
+                frameBorder="0"
+                allow="encrypted-media; fullscreen;"
                 allowFullScreen
+                className="w-full h-full"
               ></iframe>
-              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
-                Rutinas Adaptadas & Gastronomia
-              </div>
             </div>
 
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
@@ -295,38 +273,33 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* OFICINA 04 */}
+        {/* APP 04: Bienestar */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#101D2B] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
-                  <img src="/LOGO_bienestar.png" alt="Bienestar Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
-                  <span>BN</span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1 border border-[#52796F]/30 shadow-sm overflow-hidden">
+                  <img src="/logo-bienestar.png.png" alt="Bienestar Logo" className="w-full h-full object-contain" />
                 </div>
-                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                  Oficina 04
-                </span>
+                <h3 className="text-xl font-extrabold text-[#1B4D3E]">
+                  Bienestar
+                </h3>
               </div>
               <span className="text-xs text-[#52796F] font-bold">Mensajeria, Salud & Shopping PYME</span>
             </div>
 
-            <h3 className="text-xl font-extrabold text-[#1B4D3E]">
-              Bienestar — App de Mensajeria, Salud Holistica & Conexion Comercial
-            </h3>
-
-            {/* Video Incrustado / Player Oficina 04 */}
-            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+            {/* Video HeyGen Incrustado 04 */}
+            <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900">
               <iframe
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
-                title="Video App Bienestar & Marketplace PYME"
-                className="w-full h-full object-cover border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                width="100%"
+                height="100%"
+                src="https://app.heygen.com/embeds/823e2ae3db60447cb91b102a4c7d6966"
+                title="Conoce Bienestar: Mensajería y Salud Digital"
+                frameBorder="0"
+                allow="encrypted-media; fullscreen;"
                 allowFullScreen
+                className="w-full h-full"
               ></iframe>
-              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
-                App Mensajeria & Shopping PYME
-              </div>
             </div>
 
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">

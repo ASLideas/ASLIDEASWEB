@@ -6,9 +6,9 @@ import FormularioAgendamiento from '@/components/FormularioAgendamiento';
 
 function SalaVirtualContent() {
   const searchParams = useSearchParams();
-  const initialTab = (searchParams.get('tab') as any) || 'vivo';
+  const initialTab = (searchParams.get('tab') as any) || 'cita';
 
-  const [tabActiva, setTabActiva] = useState<'vivo' | 'cita'>(initialTab === 'cita' ? 'cita' : 'vivo');
+  const [tabActiva, setTabActiva] = useState<'cita' | 'vivo'>(initialTab === 'vivo' ? 'vivo' : 'cita');
   const [modoCalma, setModoCalma] = useState(false);
   const [pantallaGrid, setPantallaGrid] = useState<'1' | '2' | '4'>('1');
   const [herramientaActiva, setHerramientaActiva] = useState<'principal' | 'invitar' | 'archivos' | 'notas' | 'imprimir'>('principal');
@@ -49,7 +49,6 @@ function SalaVirtualContent() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
-  const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
     if (camActiva) {
@@ -140,8 +139,8 @@ function SalaVirtualContent() {
       {/* Encabezado Superior */}
       <header className={`max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 mb-6 p-4 rounded-2xl border shadow-lg ${modoCalma ? 'bg-[#182635] border-[#78ACE9]/30 text-white' : 'bg-[#1B4D3E] border-[#52796F] text-white'}`}>
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#52796F] border border-[#A8B58A] flex items-center justify-center font-black text-white text-lg">
-            ASL
+          <div className="w-10 h-10 rounded-xl bg-white p-1 border border-[#A8B58A] flex items-center justify-center font-black text-[#1B4D3E] text-lg overflow-hidden">
+            <img src="/logo-asl.png.png" alt="ASL Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <h1 className="text-lg md:text-xl font-bold tracking-tight">Casa Matriz ASL Ideas SpA</h1>
@@ -166,19 +165,8 @@ function SalaVirtualContent() {
         </div>
       </header>
 
-      {/* Navegacion por Pestanas Principales */}
+      {/* Navegacion por Pestanas (AGENDA PRIMERO, LUEGO VIDEO REUNION) */}
       <div className="max-w-7xl mx-auto mb-6 flex flex-wrap gap-2 border-b border-[#52796F]/30 pb-3">
-        <button
-          type="button"
-          onClick={() => setTabActiva('vivo')}
-          className={`px-5 py-2.5 text-xs font-black rounded-xl transition ${
-            tabActiva === 'vivo'
-              ? (modoCalma ? 'bg-[#78ACE9] text-[#101D2B]' : 'bg-[#52796F] text-white shadow-md')
-              : (modoCalma ? 'bg-[#182635] text-[#90B2D9]' : 'bg-white text-[#52796F] border border-[#52796F]/30 hover:bg-[#FAF8F5]')
-          }`}
-        >
-          Sala Virtual en Vivo
-        </button>
         <button
           type="button"
           onClick={() => setTabActiva('cita')}
@@ -190,12 +178,29 @@ function SalaVirtualContent() {
         >
           Agenda / Agendar Cita B2B
         </button>
+        <button
+          type="button"
+          onClick={() => setTabActiva('vivo')}
+          className={`px-5 py-2.5 text-xs font-black rounded-xl transition ${
+            tabActiva === 'vivo'
+              ? (modoCalma ? 'bg-[#78ACE9] text-[#101D2B]' : 'bg-[#52796F] text-white shadow-md')
+              : (modoCalma ? 'bg-[#182635] text-[#90B2D9]' : 'bg-white text-[#52796F] border border-[#52796F]/30 hover:bg-[#FAF8F5]')
+          }`}
+        >
+          Sala Virtual en Vivo (Video Reunión)
+        </button>
       </div>
 
-      {/* PESTANA 1: SALA VIRTUAL EN VIVO */}
+      {/* PESTANA 1: AGENDAR CITA B2B (PRIMERO) */}
+      {tabActiva === 'cita' && (
+        <section className="max-w-4xl mx-auto animate-fadeIn">
+          <FormularioAgendamiento />
+        </section>
+      )}
+
+      {/* PESTANA 2: SALA VIRTUAL EN VIVO (DESPUES) */}
       {tabActiva === 'vivo' && (
         <section className="max-w-7xl mx-auto space-y-6">
-          
           <div className={`p-4 rounded-2xl border shadow-md flex flex-wrap items-center justify-between gap-4 ${modoCalma ? 'bg-[#182635] border-[#78ACE9]/30' : 'bg-white border-[#52796F]/40'}`}>
             <div className="flex items-center gap-3">
               <label className="text-xs font-extrabold uppercase tracking-wider text-[#52796F]">
@@ -536,13 +541,6 @@ function SalaVirtualContent() {
             </div>
           )}
 
-        </section>
-      )}
-
-      {/* PESTANA 2: AGENDAR CITA B2B CON EL COMPONENTE FORMULARIOAGENDAMIENTO */}
-      {tabActiva === 'cita' && (
-        <section className="max-w-4xl mx-auto animate-fadeIn">
-          <FormularioAgendamiento />
         </section>
       )}
 
