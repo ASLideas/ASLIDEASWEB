@@ -12,14 +12,14 @@ export default function SalaVirtualPage() {
       <header className="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row items-center justify-between border-b border-slate-800 pb-6 gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-black text-cyan-400 tracking-tight">
-            SALA VIRTUAL B2B ‚Äî ASL IDEAS SpA
+            SALA VIRTUAL B2B -- ASL IDEAS SpA
           </h1>
           <p className="text-xs md:text-sm text-slate-400">
             Modulo Inclusivo de Agendamiento & Videollamada en Vivo
           </p>
         </div>
 
-        {/* Botones de Navegaci√≥n de la Sala Virtual */}
+        {/* Botones de Navegacion de la Sala Virtual */}
         <div className="flex bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/80">
           <button
             onClick={() => setTabActiva('agenda')}
@@ -29,7 +29,7 @@ export default function SalaVirtualPage() {
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            Ì≥Ö Agenda / Agendar Cita
+            Agenda / Agendar Cita
           </button>
           <button
             onClick={() => setTabActiva('videollamada')}
@@ -39,12 +39,12 @@ export default function SalaVirtualPage() {
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            Ì≥π Videollamada en Vivo (Teams)
+            Videollamada en Vivo (Teams)
           </button>
         </div>
       </header>
 
-      {/* Contenido Principal seg√∫n la pesta√±a activa */}
+      {/* Contenido Principal segun la pestana activa */}
       <section className="max-w-6xl mx-auto">
         {tabActiva === 'agenda' && (
           <div className="animate-fadeIn">
