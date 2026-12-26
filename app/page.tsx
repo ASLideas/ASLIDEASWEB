@@ -10,14 +10,15 @@ export default function HomePage() {
   return (
     <main className={`min-h-screen transition-colors duration-300 ${modoCalma ? 'bg-[#101D2B] text-[#E0E6ED]' : 'bg-[#FAF8F5] text-[#2C3E35]'}`}>
       
-      {/* Header Principal con Alto Contraste */}
+      {/* Header Principal con Logos & Alto Contraste */}
       <header className={`max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4 border-b ${modoCalma ? 'bg-[#182635] border-[#78ACE9]/30 text-white' : 'bg-[#1B4D3E] border-[#52796F] text-white shadow-md'}`}>
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#52796F] flex items-center justify-center font-black text-white text-xl shadow-lg border border-[#A8B58A]/40">
-            ASL
+          <div className="w-12 h-12 rounded-2xl bg-[#52796F] flex items-center justify-center font-black text-white text-xl shadow-lg border border-[#A8B58A]/40 overflow-hidden">
+            <img src="/LOGO_asl.png" alt="ASL Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+            <span className="text-white font-black text-lg">ASL</span>
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight text-white">
+            <h1 className="text-xl md:text-2xl font-black tracking-tight text-white flex items-center gap-2">
               ASL Ideas SpA
             </h1>
             <p className="text-xs text-[#A8B58A]">
@@ -27,7 +28,7 @@ export default function HomePage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Boton Cuadrado de 3 Lineas */}
+          {/* Boton Cuadrado de 3 Lineas (Menu Desplegable) */}
           <div className="relative">
             <button
               type="button"
@@ -46,27 +47,31 @@ export default function HomePage() {
                   <p className="text-xs font-bold text-[#1B4D3E] uppercase tracking-wider">Salas & Agenda</p>
                   <ul className="mt-1 space-y-1 text-xs">
                     <li>
-                      <Link href="/sala-virtual?app=ASL%20Ideas%20SpA" className="block py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                      <Link href="/sala-virtual?app=ASL%20Ideas%20SpA" className="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                        <span className="w-2 h-2 rounded-full bg-[#1B4D3E]"></span>
                         Casa Matriz ASL Ideas SpA
                       </Link>
                     </li>
                     <li>
-                      <Link href="/sala-virtual?app=LAWENMOLL" className="block py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                      <Link href="/sala-virtual?app=LAWENMOLL" className="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                        <span className="w-2 h-2 rounded-full bg-[#52796F]"></span>
                         LAWENMOLL Telemedicina
                       </Link>
                     </li>
                     <li>
-                      <Link href="/sala-virtual?app=Wellness%20Web%20App" className="block py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                      <Link href="/sala-virtual?app=Wellness%20Web%20App" className="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                        <span className="w-2 h-2 rounded-full bg-[#B08D4B]"></span>
                         Wellness Web App
                       </Link>
                     </li>
                     <li>
-                      <Link href="/sala-virtual?app=Bienestar" className="block py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                      <Link href="/sala-virtual?app=Bienestar" className="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#FAF8F5] text-slate-700 hover:text-[#1B4D3E]">
+                        <span className="w-2 h-2 rounded-full bg-[#101D2B]"></span>
                         Bienestar & Shopping PYME
                       </Link>
                     </li>
                     <li>
-                      <Link href="/sala-virtual?tab=cita" className="block py-1 px-2 rounded bg-[#52796F] text-white font-bold text-center mt-2 hover:bg-[#1B4D3E]">
+                      <Link href="/sala-virtual?tab=cita" className="block py-1.5 px-2 rounded bg-[#52796F] text-white font-bold text-center mt-2 hover:bg-[#1B4D3E]">
                         Agendar Cita B2B
                       </Link>
                     </li>
@@ -122,24 +127,47 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* Secciones de las 4 Oficinas Virtuales */}
+      {/* Secciones de las 4 Oficinas Virtuales con Videos Incrustados y Logos */}
       <section className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-2 gap-8">
         
         {/* OFICINA 01 */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 01
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[#1B4D3E] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
+                  <img src="/LOGO_asl.png" alt="ASL Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                  <span>ASL</span>
+                </div>
+                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  Oficina 01
+                </span>
+              </div>
               <span className="text-xs text-[#52796F] font-bold">Casa Matriz & Alianzas B2B</span>
             </div>
+
             <h3 className="text-xl font-extrabold text-[#1B4D3E]">
               ASL Ideas SpA — Quienes Somos & Red Cuerpo y Alma
             </h3>
+
+            {/* Video Incrustado / Player Oficina 01 */}
+            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+              <iframe
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
+                title="Video Presentacion ASL Ideas SpA"
+                className="w-full h-full object-cover border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
+                Video Oficial Casa Matriz
+              </div>
+            </div>
+
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
               <strong>Quienes Somos:</strong> Fundados por una Diseñadora Grafica con neurodivergencia (TEA 1 / TDAH) y condiciones cronicas, transformamos la vivencia del autocuidado eliminando la sobrecarga sensorial y la culpa.
             </p>
+
             <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#52796F]/20 text-xs space-y-2">
               <h4 className="font-bold text-[#1B4D3E]">Beneficios de Suscribirse y Ser Colaborador B2B:</h4>
               <ul className="space-y-1 text-slate-700 list-disc list-inside">
@@ -159,19 +187,42 @@ export default function HomePage() {
 
         {/* OFICINA 02 */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 02
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[#52796F] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
+                  <img src="/LOGO_lawenmoll.png" alt="Lawenmoll Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                  <span>LW</span>
+                </div>
+                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  Oficina 02
+                </span>
+              </div>
               <span className="text-xs text-[#52796F] font-bold">Diagnostico & Telemedicina</span>
             </div>
+
             <h3 className="text-xl font-extrabold text-[#1B4D3E]">
               LAWENMOLL — Salud Integrativa & Fichas Cifradas
             </h3>
+
+            {/* Video Incrustado / Player Oficina 02 */}
+            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+              <iframe
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
+                title="Video Demostrativo LAWENMOLL Telemedicina"
+                className="w-full h-full object-cover border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
+                Demostracion Ficha SOAP & Telemedicina
+              </div>
+            </div>
+
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
               Plataforma inteligente de evaluacion metabolica y seguimiento clinico integrativo, diseñada para conectar pacientes con terapeutas y medicos de forma segura.
             </p>
+
             <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#52796F]/20 text-xs space-y-2">
               <h4 className="font-bold text-[#1B4D3E]">Caracteristicas Principales:</h4>
               <ul className="space-y-1 text-slate-700 list-disc list-inside">
@@ -191,19 +242,42 @@ export default function HomePage() {
 
         {/* OFICINA 03 */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 03
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[#B08D4B] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
+                  <img src="/LOGO_wellness.png" alt="Wellness Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                  <span>WL</span>
+                </div>
+                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  Oficina 03
+                </span>
+              </div>
               <span className="text-xs text-[#52796F] font-bold">Mente, Cuerpo & Gastronomia</span>
             </div>
+
             <h3 className="text-xl font-extrabold text-[#1B4D3E]">
               Wellness Web App — Movimiento Adaptado & Gastronomia Consciente
             </h3>
+
+            {/* Video Incrustado / Player Oficina 03 */}
+            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+              <iframe
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
+                title="Video Rutinas Wellness & Pausas Activas"
+                className="w-full h-full object-cover border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
+                Rutinas Adaptadas & Gastronomia
+              </div>
+            </div>
+
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
               Espacio visual e interactivo para conectar mente y cuerpo. Rutinas de ejercicio sin salto para proteger tus articulaciones y reducir el cortisol urbano, junto a recetas saludables sin dietas punitivas.
             </p>
+
             <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#52796F]/20 text-xs space-y-2">
               <h4 className="font-bold text-[#1B4D3E]">Experiencia Interactiva & Conexion:</h4>
               <ul className="space-y-1 text-slate-700 list-disc list-inside">
@@ -223,19 +297,42 @@ export default function HomePage() {
 
         {/* OFICINA 04 */}
         <div className="bg-white p-6 rounded-3xl border-2 border-[#52796F]/40 shadow-xl flex flex-col justify-between space-y-5">
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
-                Oficina 04
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[#101D2B] flex items-center justify-center text-white text-xs font-black overflow-hidden border border-[#A8B58A]">
+                  <img src="/LOGO_bienestar.png" alt="Bienestar Logo" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
+                  <span>BN</span>
+                </div>
+                <span className="bg-[#1B4D3E] text-white text-[10px] font-black px-3 py-1 rounded-full uppercase">
+                  Oficina 04
+                </span>
+              </div>
               <span className="text-xs text-[#52796F] font-bold">Mensajeria, Salud & Shopping PYME</span>
             </div>
+
             <h3 className="text-xl font-extrabold text-[#1B4D3E]">
               Bienestar — App de Mensajeria, Salud Holistica & Conexion Comercial
             </h3>
+
+            {/* Video Incrustado / Player Oficina 04 */}
+            <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-md">
+              <iframe
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ?controls=1&rel=0"
+                title="Video App Bienestar & Marketplace PYME"
+                className="w-full h-full object-cover border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+              <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-mono">
+                App Mensajeria & Shopping PYME
+              </div>
+            </div>
+
             <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
               App interactiva de comunicacion y retroalimentacion en salud. Permite gestionar tu vida diaria, cuidar tu salud emocional y conectar con las mejores PYMEs y emprendimientos.
             </p>
+
             <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#52796F]/20 text-xs space-y-2">
               <h4 className="font-bold text-[#1B4D3E]">Modulos de Bienestar & Marketplace:</h4>
               <ul className="space-y-1 text-slate-700 list-disc list-inside">
