@@ -6,7 +6,7 @@ export interface RegionChile {
   }[];
 }
 
-export const CHILE_DATA: RegionChile[] = [
+const CHILE_DATA: RegionChile[] = [
   {
     region: "Arica y Parinacota",
     provincias: [
