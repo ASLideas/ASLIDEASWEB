@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 
 export default function HomePage() {
-  const [modoCalma, setModoCalma] = useState<boolean>(true);
-  const [menuAbierto, setMenuAbierto] = useState<boolean>(false);
+  const [modoCalma, setModoCalma] = useState(true);
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   return (
     <main className={`min-h-screen transition-colors duration-300 font-sans ${modoCalma ? 'bg-[#101D2B] text-[#E0E6ED]' : 'bg-[#FAF8F5] text-[#2C3E35]'}`}>
       
-      {/* HEADER PRINCIPAL CON BOTÓN DE MENÚ A LA DERECHA DEL TODO */}
+      {/* HEADER PRINCIPAL CON BOTÓN DE MENÚ A LA DERECHA */}
       <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors ${modoCalma ? 'bg-[#182635]/95 border-[#78ACE9]/30 text-white' : 'bg-[#1B4D3E]/95 border-[#52796F]/30 text-white'} px-4 py-3.5 shadow-md`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           
@@ -21,8 +21,8 @@ export default function HomePage() {
                 src="/logo-asl.png.png" 
                 alt="Logo ASL Ideas SpA" 
                 className="w-full h-full object-contain"
-                onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-                  (e.currentTarget as HTMLElement).style.display = 'none';
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
                 }}
               />
             </div>
@@ -197,7 +197,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECCIÓN DEL VIDEO INSTITUCIONAL HEYGEN */}
+      {/* SECCIÓN DEL VIDEO INSTITUCIONAL HEYGEN (VIDEO 1) */}
       <section className="max-w-5xl mx-auto px-4 mb-16">
         <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl border-4 border-[#52796F] shadow-2xl space-y-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-700 pb-4">
@@ -217,12 +217,12 @@ export default function HomePage() {
           </div>
 
           {/* Reproductor 01: ASL Ideas SpA */}
-          <div className="relative w-full rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl bg-slate-950 min-h-[250px] sm:min-h-[380px]">
+          <div className="relative w-full rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl bg-slate-950">
             <iframe
-              src="${url1}"
+              src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
               title="ASL Ideas: Tecnología Accesible para PYMEs"
-              style={{ width: '100%', height: '100%', minHeight: '350px', border: 'none' }}
-              allow="autoplay; encrypted-media; fullscreen;"
+              className="w-full h-[300px] sm:h-[420px] rounded-2xl border-0"
+              allow="autoplay; encrypted-media; fullscreen"
               allowFullScreen
             ></iframe>
           </div>
@@ -232,7 +232,7 @@ export default function HomePage() {
       {/* TARJETAS DE LAS 3 PLATAFORMAS (LAWENMOLL, Wellness Web App, Bienestar) */}
       <section className="max-w-7xl mx-auto px-4 pb-16 grid grid-cols-1 md:grid-cols-3 gap-8">
 
-        {/* APP 01: LAWENMOLL */}
+        {/* APP 01: LAWENMOLL (VIDEO 2) */}
         <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-5 ${
           modoCalma ? 'bg-[#182635] border-[#78ACE9]/30 text-white' : 'bg-white border-[#52796F]/40 text-[#1B4D3E]'
         }`}>
@@ -250,12 +250,12 @@ export default function HomePage() {
             </div>
 
             {/* Reproductor 02: LAWENMOLL */}
-            <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900">
               <iframe
-                src="${url2}"
+                src="https://app.heygen.com/embeds/04741199fde945819ffcb2240abba5f4"
                 title="Conoce LAWENMOLL: Salud Integrativa y Bienestar"
-                style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
-                allow="autoplay; encrypted-media; fullscreen;"
+                className="w-full h-[240px] rounded-2xl border-0"
+                allow="autoplay; encrypted-media; fullscreen"
                 allowFullScreen
               ></iframe>
             </div>
@@ -283,7 +283,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* APP 02: Wellness Web App */}
+        {/* APP 02: Wellness Web App (VIDEO 3) */}
         <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-5 ${
           modoCalma ? 'bg-[#182635] border-[#78ACE9]/30 text-white' : 'bg-white border-[#52796F]/40 text-[#1B4D3E]'
         }`}>
@@ -301,12 +301,12 @@ export default function HomePage() {
             </div>
 
             {/* Reproductor 03: Wellness Web App */}
-            <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900">
               <iframe
-                src="${url3}"
+                src="https://app.heygen.com/embeds/e73b637d9274453e9dabd92dc5ffd889"
                 title="Conoce Wellness Web App de ASL Ideas"
-                style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
-                allow="autoplay; encrypted-media; fullscreen;"
+                className="w-full h-[240px] rounded-2xl border-0"
+                allow="autoplay; encrypted-media; fullscreen"
                 allowFullScreen
               ></iframe>
             </div>
@@ -334,7 +334,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* APP 03: Bienestar */}
+        {/* APP 03: Bienestar (VIDEO 4) */}
         <div className={`p-6 rounded-3xl border-2 shadow-xl flex flex-col justify-between space-y-5 ${
           modoCalma ? 'bg-[#182635] border-[#78ACE9]/30 text-white' : 'bg-white border-[#52796F]/40 text-[#1B4D3E]'
         }`}>
@@ -352,12 +352,12 @@ export default function HomePage() {
             </div>
 
             {/* Reproductor 04: Bienestar */}
-            <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
+            <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900">
               <iframe
-                src="${url4}"
+                src="https://app.heygen.com/embeds/823e2ae3db60447cb91b102a4c7d6966"
                 title="Conoce Bienestar: Mensajería y Salud Digital"
-                style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
-                allow="autoplay; encrypted-media; fullscreen;"
+                className="w-full h-[240px] rounded-2xl border-0"
+                allow="autoplay; encrypted-media; fullscreen"
                 allowFullScreen
               ></iframe>
             </div>
