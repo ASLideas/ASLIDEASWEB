@@ -65,14 +65,14 @@ export default function SalaVirtualPage() {
   const handleEnviarMensaje = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nuevoMensaje.trim()) return;
-    const remitenteSombre = formData.nombre ? formData.nombre : 'Usuario';
+    const remitenteNombre = formData.nombre ? formData.nombre : 'Usuario';
     const remitenteEmpresa = formData.empresa ? formData.empresa : 'Invitado B2B';
     const remitenteStr = `${remitenteNombre} (${remitenteEmpresa})`;
     
     setMensajesChat([
       ...mensajesChat,
       { 
-        remitente: remitenteStr, 
+        remitente: remitenteStr,
         texto: nuevoMensaje, 
         hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
       }
@@ -80,7 +80,7 @@ export default function SalaVirtualPage() {
     setNuevoMensaje('');
   };
 
-  const bgMain = modoCalma ? 'bg-[#101D2B] text-[#E0E6ED]' : 'bg-[#FAF8F5] text--[#2C3E35]';
+  const bgMain = modoCalma ? 'bg-[#101D2B] text--[#E0E6ED]' : 'bg-[#FAF8F5] text--[#2C3E35]';
   const headerBg = modoCalma ? 'bg-[#182635]/95 border-[#78ACE9]/30 text-white' : 'bg-[#1B4D3E]/95 border-[#52796F]/30 text-white';
   const btnCalmaClass = modoCalma 
     ? 'bg-[#78ACE9] text-[#101D2B] border-white hover:bg-[#90B2D9]'
@@ -336,7 +336,7 @@ export default function SalaVirtualPage() {
                     </div>
                   </div>
 
-                  <div>
+                  <div.>
                     <label className="block text-xs font-bold mb-1">Mensaje u Observaciones</label>
                     <textarea
                       name="mensaje"
@@ -350,12 +350,12 @@ export default function SalaVirtualPage() {
 
                   <button
                     type="submit"
-                    className="w-full py-3 bg-[#B08D4B] hover:bg-[#96773D] text-white font-black text-sm rounded-xl transition shadow-lg mt-4"
+                    className="w-full py-3 bg-[#B08D4B] hover:bg-[#96773DE text-white font-black text-sm rounded-xl transition shadow-lg mt-4"
                   >
-                    Confirmar y Agendar Cita B2B
+                    Comformar y Agendar Cita B2B
                   </button>
                 </form>
-              ))}
+              )}
 
             </div>
           </div>
@@ -402,7 +402,7 @@ export default function SalaVirtualPage() {
                   onClick={() => setChatAbierto(!chatAbierto)}
                   className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#52796F] text-white hover:bg-[#1B4D3E] transition"
                 >
-                  💬 Chat ({mensajesChat.length})
+                  Chat ({mensajesChat.length})
                 </button>
               </div>
             </div>
@@ -412,14 +412,14 @@ export default function SalaVirtualPage() {
                 
                 <div className="relative rounded-2xl bg-slate-950 border-2 border-[#52796F] overflow-hidden min-h-[220px] sm:min-h-[280px] flex items-center justify-center shadow-md">
                   <div className="text-center p-4">
-                    <div className="w-16 h-16 rounded-2xl bg-white p-2 border-2 border-emerald-400 mx-auto shadow-md overflow-hidden mb-2">
+                    <div className="w-16 h-16 rounded-2xl bg-white p-2 border-2 border-emerald-400-mx-auto shadow-md overflow-hidden mb-2">
                       <img src="/logo-asl.png.png" alt="ASL" className="w-full h-full object-contain" />
                     </div>
                     <p className="text-sm font-black text-white">ASL Ideas SpA - Casa Matriz</p>
-                    <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Anfitrión de la Sesión</p>
+                    <p className="text-[10px] text-emerald-400 focus:outline-none font-bold uppercase tracking-wider">Anfitrión de la Sesi�n</p>
                   </div>
-                  <div className="absolute bottom-3 left-3 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] text-white focus:outline-medium">
-                    🏢 Equipo ASL (Moderador)
+                  <div className="absolute bottom-3 left-3 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] text-white font-medium">
+                    Equipo ASL (Moderador)
                   </div>
                 </div>
 
@@ -430,7 +430,7 @@ export default function SalaVirtualPage() {
                         {formData.nombre ? formData.nombre.charAt(0).toUpperCase() : 'U'}
                       </div>
                       <p className="text-sm font-bold text-white">
-                        {formData.nombre ? `${formData.nombre} ${formData.apellido}`` : 'Invitado B2B'}
+                        {formData.nombre ? `${formData.nombre} ${formData.apellido}` : 'Invitado B2B'}
                       </p>
                       <p className="text-[10px] text-slate-400">{formData.empresa || 'Empresa Registrada'}</p>
                     </div>
@@ -438,7 +438,7 @@ export default function SalaVirtualPage() {
                     <div className="text-center text-slate-500">
                       <p className="text-xs">Cámara Desactivada</p>
                     </div>
-                   )}
+                  )}
                   <div className="absolute bottom-3 left-3 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 text-[11px] text-white focus:outline-medium">
                     Tú ({micActivo ? 'Micrófono Activo' : 'Muteado'})
                   </div>
@@ -449,4 +449,4 @@ export default function SalaVirtualPage() {
               {chatAbierto && (
                 <div className="bg-slate-900 border-2 border-slate-700 rounded-2xl p-4 flex flex-col justify-between h-[360px] sm:h-full shadow-lg">
                   <div>
-                    <h4 className="text-xs font-bold text-white border-b border-slate-700 pb-4ȁ���́����ɍ�͔��Ʌ������ݥ��Ȉ�(������������������������Ё������I�չ�͸(�����������������������(���������������������؁�����9�����������ȸԁ��ൠ�l�����t��ٕə��ܵ൅�Ѽ��ȴĈ�(��������������������������ͅ�����й������͜����ऀ����(�������������������������؁��������􁍱���9���􉉜�ͱ�є����������ȸԁɽչ����ᰁ��ɑ�ȁ��ɑ�ȵͱ�є�����ѕ�е�́�������Ĉ�(���������������������������؁�����9���􉙱����ѕ�̵���ѕȁ���ѥ�䵉��ݕ���ѕ�еl����t�ѕ�еͱ�є������(���������������������������������������9���􉙽�е�����ѕ�еl����t����͜�ɕ��ѕ�ѕ�������(������������������������������������͜���Ʌ�������(��������������������������𽑥��(����������������������������������9����ѕ�еͱ�є��������͜�ѕ�ѽ����(������������������������𽑥��(�������������������������(��������������������𽑥��(������������������𽑥��((�������������������ɴ���MՉ������������٥��5��ͅ��􁍱���9����д́���������Ȉ�(������������������������(���������������������������ѕ�Ј(����������������������������������͍ɥ���ո����ͅ������(����������������������م�Ք���Օٽ5��ͅ���(������������������������������졔�����͕�9Օٽ5��ͅ�����хɝ�йم�Ք��(���������������������������9����ܵ�ձ����́��ĸԁѕ�е�́���ͱ�є�������ɑ�ȁ��ɑ�ȵͱ�є�����ɽչ����ᰁѕ�еݡ�є��������ѱ��������������鉽ɑ�ȵl����t�(����������������������(�����������������������ѽ�(����������������������������Չ��Ј(���������������������������9������́��ĸԁ���l������t�ѕ�еݡ�є����е�����ѕ�е�́ɽչ����ᰁ��ٕ�鉜�l����t��Ʌ�ͥѥ���(���������������������(�����������������������٥��(�����������������������ѽ��(������������������𽙽ɴ�(����������������𽑥��(����������������((������������𽑥��((����������𽑥��(����������((�������͕�ѥ���(����𽵅���(����)�(
+                    <h4 className="text-xs font-bold text-white border-b border-slate-700 pb-4ȁ���́����ɍ�͔��Ʌ������ݥ��Ȉ�(������������������������Ё������I�չ�͸(�����������������������(���������������������؁�����9�����������ȸԁ��ൠ�l�����t��ٕə��ܵ൅�Ѽ��ȴĈ�(��������������������������ͅ�����й������͜����ऀ����(�������������������������؁��������􁍱���9���􉉜�ͱ�є����������ȸԁɽչ����ᰁ���ͱ�є�����ѕ�е�́�������ā��̈�(���������������������������؁�����9���􉙱����ѕ�̵���ѕȁ���ѥ�䵉��ݕ���ѕ�еl����t�ѕ�еͱ�є������(���������������������������������������9���􉙽�е�����ѕ�еl����t����͜�ɕ��ѕ�ѕ�������(������������������������������������͜���Ʌ�������(��������������������������𽑥��(����������������������������������9����ѕ�еͱ�є��������͜�ѕ�ѽ����(������������������������𽑥��(�������������������������(��������������������𽑥��(������������������𽑥��((�������������������ɴ���MՉ������������٥��5��ͅ��􁍱���9����д́���������Ȉ�(������������������������(���������������������������ѕ�Ј(����������������������������������͍ɥ���ո����ͅ������(����������������������م�Ք���Օٽ5��ͅ���(������������������������������졔�����͕�9Օٽ5��ͅ�����хɝ�йم�Ք��(���������������������������9����ܵ�ձ����́��ĸԁѕ�е�́���ͱ�є�������ɑ�ȁ��ɑ�ȵͱ�є�����ɽչ����ᰁѕ�еݡ�є��������ѱ��������������鉽ɑ�ȵl����t�(����������������������(�����������������������ѽ�(����������������������������Չ��Ј(���������������������������9������́��ĸԁ���l������t�ѕ�еݡ�є����е�����ѕ�е�́ɽչ����ᰁ��ٕ�鉜�l����t��Ʌ�ͥѥ���(���������������������(�����������������������٥��(�����������������������ѽ��(������������������𽙽ɴ�(����������������𽑥��(����������������((������������𽑥��((����������𽑥��(����������((�������͕�ѥ���(����𽵅���(����)�(
