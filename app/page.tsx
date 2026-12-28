@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 
 export default function HomePage() {
-  // Modo Calma (TEA) activado por defecto
   const [modoCalma, setModoCalma] = useState<boolean>(true);
   const [menuAbierto, setMenuAbierto] = useState<boolean>(false);
 
@@ -161,7 +160,6 @@ export default function HomePage() {
       <section className="max-w-6xl mx-auto px-4 mb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           
-          {/* TARJETA MISIÓN */}
           <div className={`p-6 sm:p-8 rounded-3xl border-2 shadow-lg space-y-4 transition ${
             modoCalma ? 'bg-[#182635] border-[#78ACE9]/30 text-white' : 'bg-white border-[#52796F]/30 text-[#1B4D3E]'
           }`}>
@@ -179,7 +177,6 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* TARJETA VISIÓN */}
           <div className={`p-6 sm:p-8 rounded-3xl border-2 shadow-lg space-y-4 transition ${
             modoCalma ? 'bg-[#182635] border-[#B08D4B]/40 text-white' : 'bg-white border-[#B08D4B]/40 text-[#1B4D3E]'
           }`}>
@@ -219,10 +216,10 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Reproductor de Video Incrustado 01 de HeyGen */}
+          {/* Reproductor 01: ASL Ideas SpA */}
           <div className="relative w-full rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl bg-slate-950 min-h-[250px] sm:min-h-[380px]">
             <iframe
-              src="[suspicious link removed]"
+              src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
               title="ASL Ideas: Tecnología Accesible para PYMEs"
               style={{ width: '100%', height: '100%', minHeight: '350px', border: 'none' }}
               allow="autoplay; encrypted-media; fullscreen;"
@@ -252,10 +249,10 @@ export default function HomePage() {
               <span className="text-xs font-bold text-[#78ACE9]">Diagnóstico & Telemedicina</span>
             </div>
 
-            {/* Video HeyGen Incrustado 02 */}
+            {/* Reproductor 02: LAWENMOLL */}
             <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
               <iframe
-                src="[suspicious link removed]"
+                src="https://app.heygen.com/embeds/04741199fde945819ffcb2240abba5f4"
                 title="Conoce LAWENMOLL: Salud Integrativa y Bienestar"
                 style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
                 allow="autoplay; encrypted-media; fullscreen;"
@@ -303,10 +300,10 @@ export default function HomePage() {
               <span className="text-xs font-bold text-[#78ACE9]">Mente, Cuerpo & Gastronomía</span>
             </div>
 
-            {/* Video HeyGen Incrustado 03 */}
+            {/* Reproductor 03: Wellness Web App */}
             <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
               <iframe
-                src="[suspicious link removed]"
+                src="https://app.heygen.com/embeds/e73b637d9274453e9dabd92dc5ffd889"
                 title="Conoce Wellness Web App de ASL Ideas"
                 style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
                 allow="autoplay; encrypted-media; fullscreen;"
@@ -354,7 +351,7 @@ export default function HomePage() {
               <span className="text-xs font-bold text-[#78ACE9]">Mensajería, Salud & Shopping PYME</span>
             </div>
 
-            {/* Video HeyGen Incrustado 04 */}
+            {/* Reproductor 04: Bienestar */}
             <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
               <iframe
                 src="[suspicious link removed]"
