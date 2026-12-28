@@ -1,4 +1,4 @@
-export interface RegionChile {
+interface RegionChile {
   region: string;
   provincias: {
     provincia: string;
