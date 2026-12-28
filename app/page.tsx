@@ -219,7 +219,7 @@ export default function HomePage() {
           {/* Reproductor 01: ASL Ideas SpA */}
           <div className="relative w-full rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl bg-slate-950 min-h-[250px] sm:min-h-[380px]">
             <iframe
-              src="https://app.heygen.com/embeds/427c9262e8ad413290c15df9fc52dac0"
+              src="${url1}"
               title="ASL Ideas: Tecnología Accesible para PYMEs"
               style={{ width: '100%', height: '100%', minHeight: '350px', border: 'none' }}
               allow="autoplay; encrypted-media; fullscreen;"
@@ -252,7 +252,7 @@ export default function HomePage() {
             {/* Reproductor 02: LAWENMOLL */}
             <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
               <iframe
-                src="https://app.heygen.com/embeds/04741199fde945819ffcb2240abba5f4"
+                src="${url2}"
                 title="Conoce LAWENMOLL: Salud Integrativa y Bienestar"
                 style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
                 allow="autoplay; encrypted-media; fullscreen;"
@@ -303,7 +303,7 @@ export default function HomePage() {
             {/* Reproductor 03: Wellness Web App */}
             <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
               <iframe
-                src="https://app.heygen.com/embeds/e73b637d9274453e9dabd92dc5ffd889"
+                src="${url3}"
                 title="Conoce Wellness Web App de ASL Ideas"
                 style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
                 allow="autoplay; encrypted-media; fullscreen;"
@@ -354,7 +354,7 @@ export default function HomePage() {
             {/* Reproductor 04: Bienestar */}
             <div className="relative w-full rounded-2xl overflow-hidden border border-[#52796F]/30 shadow-md bg-slate-900 min-h-[200px] sm:min-h-[240px]">
               <iframe
-                src="[suspicious link removed]"
+                src="${url4}"
                 title="Conoce Bienestar: Mensajería y Salud Digital"
                 style={{ width: '100%', height: '100%', minHeight: '240px', border: 'none' }}
                 allow="autoplay; encrypted-media; fullscreen;"
