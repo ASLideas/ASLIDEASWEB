@@ -9,7 +9,8 @@ interface FormData {
   nombre: string;
   apellido: string;
   empresa: string;
-  rutEmpresa: string;
+  tipoRut: 'empresa' | 'natural';
+  rut: string;
   correo: string;
   telefono: string;
   region: string;
@@ -42,13 +43,14 @@ function SalaVirtualContent() {
     nombre: '',
     apellido: '',
     empresa: '',
-    rutEmpresa: '',
+    tipoRut: 'empresa',
+    rut: '',
     correo: '',
     telefono: '',
     region: '',
     provincia: '',
     comuna: '',
-    servicio: 'LAWENMOLL Telemedicina',
+    servicio: 'DISEÑO',
     fecha: '',
     hora: '',
     mensaje: ''
@@ -157,7 +159,7 @@ function SalaVirtualContent() {
                 Casa Matriz ASL Ideas SpA - Sala Virtual B2B
               </h1>
               <p className="text-[10px] sm:text-xs text-[#A8B58A] font-bold uppercase tracking-wider">
-                Diseño Accesible (Ley TEA N° 21.545) & Ciberseguridad Ley N° 21.663
+                Diseño, Aplicaciones & Visualización de Vitrinas Virtuales (Ley TEA N° 21.545)
               </p>
             </div>
           </div>
@@ -182,7 +184,6 @@ function SalaVirtualContent() {
       </header>
 
       <section className="max-w-7xl mx-auto px-4 py-6">
-        {/* NAVEGACIÓN PRINCIPAL DE PESTAÑAS */}
         <div className="flex flex-wrap items-center justify-center gap-3 border-b border-slate-700/40 pb-4">
           <button
             type="button"
@@ -212,19 +213,23 @@ function SalaVirtualContent() {
           </button>
         </div>
 
-        {/* PESTAÑA 1: AGENDAR CITA */}
         {activeTab === 'cita' && (
           <div className="max-w-3xl mx-auto mt-8">
             <div className={`p-6 sm:p-8 rounded-3xl border-2 shadow-2xl space-y-6 ${formCardClass}`}>
               <div className="border-b border-slate-700/40 pb-4">
-                <span className="bg-[#B08D4B]/20 text-[#B08D4B] text-[10px] font-black px-3 py-1 rounded-full uppercase border border-[#B08D4B]/40">
-                  PASO 1
-                </span>
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="bg-[#B08D4B]/20 text-[#B08D4B] text-[10px] font-black px-3 py-1 rounded-full uppercase border border-[#B08D4B]/40">
+                    PASO 1
+                  </span>
+                  <span className="text-[10px] bg-emerald-500/10 text-emerald-400 px-2.5 py-0.5 rounded-lg font-bold border border-emerald-500/20">
+                    Especialistas en Diseño y Vitrinas Virtuales
+                  </span>
+                </div>
                 <h2 className="text-xl sm:text-2xl font-black mt-2">
                   Agendar Cita / Reserva Previa B2B
                 </h2>
                 <p className={`text-xs sm:text-sm mt-1 ${formSubtextClass}`}>
-                  Completa tus datos para reservar tu sesión en cualquier región, provincia y comuna de Chile.
+                  Completa tus datos para agendar tu sesión sobre diseño, aplicaciones y vitrinas virtuales en cualquier región de Chile.
                 </p>
               </div>
 
@@ -235,7 +240,7 @@ function SalaVirtualContent() {
                   </div>
                   <h3 className="text-lg font-black text-emerald-400">¡Cita Agendada Exitosamente!</h3>
                   <p className="text-xs text-slate-300">
-                    Estimado/a <strong>{formData.nombre} {formData.apellido}</strong> de <strong>{formData.empresa}</strong>, hemos registrado tu sesión para el <strong>{formData.fecha}</strong> a las <strong>{formData.hora} hrs</strong> en la comuna de <strong>{formData.comuna}</strong> ({formData.provincia}, {formData.region}).
+                    Estimado/a <strong>{formData.nombre} {formData.apellido}</strong> de <strong>{formData.empresa}</strong> ({formData.tipoRut === 'empresa' ? 'RUT Empresa' : 'RUT Persona Natural'}: {formData.rut || 'No especificado'}), hemos registrado tu sesión de <strong>{formData.servicio}</strong> para el <strong>{formData.fecha}</strong> a las <strong>{formData.hora} hrs</strong> en la comuna de <strong>{formData.comuna}</strong> ({formData.provincia}, {formData.region}).
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
                     <button
@@ -286,7 +291,7 @@ function SalaVirtualContent() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs font-bold mb-1">Empresa / Institución *</label>
                       <input
@@ -299,13 +304,30 @@ function SalaVirtualContent() {
                         className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-900/60 border border-slate-700 text-white focus:outline-none focus:border-[#78ACE9]"
                       />
                     </div>
+
                     <div>
-                      <label className="block text-xs font-bold mb-1">RUT Empresa (Opcional)</label>
+                      <label className="block text-xs font-bold mb-1">Tipo de RUT *</label>
+                      <select
+                        name="tipoRut"
+                        value={formData.tipoRut}
+                        onChange={(e) => setFormData({ ...formData, tipoRut: e.target.value as 'empresa' | 'natural' })}
+                        className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-900/60 border border-slate-700 text-white focus:outline-none focus:border-[#78ACE9]"
+                      >
+                        <option value="empresa">RUT Empresa (Jurídico)</option>
+                        <option value="natural">RUT Persona Natural</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold mb-1">
+                        {formData.tipoRut === 'empresa' ? 'RUT Empresa *' : 'RUT Persona Natural *'}
+                      </label>
                       <input
                         type="text"
-                        name="rutEmpresa"
-                        placeholder="76.123.456-7"
-                        value={formData.rutEmpresa}
+                        name="rut"
+                        required
+                        placeholder={formData.tipoRut === 'empresa' ? '76.123.456-7' : '12.345.678-9'}
+                        value={formData.rut}
                         onChange={handleChange}
                         className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-900/60 border border-slate-700 text-white focus:outline-none focus:border-[#78ACE9]"
                       />
@@ -400,17 +422,18 @@ function SalaVirtualContent() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-bold mb-1">Servicio de Interés</label>
+                      <label className="block text-xs font-bold mb-1">Servicio de Interés / Área *</label>
                       <select
                         name="servicio"
                         value={formData.servicio}
                         onChange={handleChange}
                         className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-900/60 border border-slate-700 text-white focus:outline-none focus:border-[#78ACE9]"
                       >
-                        <option value="LAWENMOLL Telemedicina">LAWENMOLL Telemedicina</option>
-                        <option value="Wellness Web App">Wellness Web App</option>
-                        <option value="Bienestar & Shopping PYME">Bienestar & Shopping PYME</option>
-                        <option value="Consultoría Salud Digital / Ley TEA">Consultoría Salud Digital / Ley TEA</option>
+                        <option value="LAWENMOLL">LAWENMOLL</option>
+                        <option value="WELLNESS">WELLNESS</option>
+                        <option value="BIENESTAR">BIENESTAR</option>
+                        <option value="DISEÑO">DISEÑO</option>
+                        <option value="OTRAS CONSULTAS">OTRAS CONSULTAS</option>
                       </select>
                     </div>
 
@@ -445,7 +468,7 @@ function SalaVirtualContent() {
                       <textarea
                         name="mensaje"
                         rows={3}
-                        placeholder="Indica cualquier requerimiento especial..."
+                        placeholder="Detalla tu requerimiento de diseño, solución o aplicación..."
                         value={formData.mensaje}
                         onChange={handleChange}
                         className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-900/60 border border-slate-700 text-white focus:outline-none focus:border-[#78ACE9]"
