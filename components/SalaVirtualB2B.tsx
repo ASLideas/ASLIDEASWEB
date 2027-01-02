@@ -1,7 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CHILE_DATA, RegionChile } from '../app/sala-virtual/chileData';
+
+export interface SalaVirtualB2BProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+  initialApp?: string;
+  appLogo?: string;
+}
 
 interface FormData {
   nombre: string;
@@ -26,7 +33,12 @@ interface MensajeChat {
   hora: string;
 }
 
-export default function SalaVirtualB2B() {
+export default function SalaVirtualB2B({
+  isOpen = true,
+  onClose,
+  initialApp = 'DISEÑO',
+  appLogo = '/logo-asl.png.png'
+}: SalaVirtualB2BProps) {
   const [modoCalma, setModoCalma] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<'cita' | 'cancelar' | 'teams'>('cita');
 
@@ -42,11 +54,18 @@ export default function SalaVirtualB2B() {
     region: '',
     provincia: '',
     comuna: '',
-    servicio: 'DISEÑO',
+    servicio: initialApp || 'DISEÑO',
     fecha: '',
     hora: '',
     mensaje: ''
   });
+
+  useEffect(() => {
+    if (initialApp) {
+      setFormData((prev) => ({ ...prev, servicio: initialApp }));
+    }
+  }, [initialApp]);
+
   const [formEnviado, setFormEnviado] = useState<boolean>(false);
 
   // Formulario Cancelar Reunión
@@ -64,6 +83,8 @@ export default function SalaVirtualB2B() {
   ]);
   const [nuevoMensaje, setNuevoMensaje] = useState<string>('');
 
+  if (isOpen === false) return null;
+
   const handleRegionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const reg = e.target.value;
     setFormData((prev) => ({ ...prev, region: reg, provincia: '', comuna: '' }));
@@ -74,7 +95,7 @@ export default function SalaVirtualB2B() {
     setFormData((prev) => ({ ...prev, provincia: prov, comuna: '' }));
   };
 
-  // 1. Tipado explícito de Búsqueda Geográfica
+  // Búsqueda geográfica con tipos explícitos para TypeScript
   const regionObj = CHILE_DATA.find((r: RegionChile) => r.region === formData.region);
   const provinciasDisponibles = regionObj ? regionObj.provincias : [];
 
@@ -143,21 +164,40 @@ export default function SalaVirtualB2B() {
     <div className={`w-full transition-colors duration-300 font-sans rounded-3xl p-4 sm:p-6 ${bgMain}`}>
       {/* HEADER DE CONTROL */}
       <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl border mb-6 ${headerBg}`}>
-        <div>
-          <h2 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
-            Componente Sala Virtual B2B
-          </h2>
-          <p className="text-[10px] sm:text-xs text-[#A8B58A] font-bold uppercase tracking-wider">
-            Diseño Accesible (Ley TEA N° 21.545) & Ciberseguridad Ley N° 21.663
-          </p>
+        <div className="flex items-center gap-3">
+          {appLogo && (
+            <div className="w-10 h-10 rounded-xl bg-white p-1 border border-white/40 shadow-sm flex items-center justify-center overflow-hidden">
+              <img src={appLogo} alt="Logo ASL Ideas SpA" className="w-full h-full object-contain" />
+            </div>
+          )}
+          <div>
+            <h2 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+              Sala Virtual B2B - ASL Ideas SpA
+            </h2>
+            <p className="text-[10px] sm:text-xs text-[#A8B58A] font-bold uppercase tracking-wider">
+              Diseño Accesible (Ley TEA N° 21.545) & Ciberseguridad Ley N° 21.663
+            </p>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setModoCalma(!modoCalma)}
-          className={`px-3 py-1.5 text-xs font-bold rounded-xl transition border ${btnCalmaClass}`}
-        >
-          {modoCalma ? 'Modo Calma Oscuro' : 'Modo Calma Claro'}
-        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setModoCalma(!modoCalma)}
+            className={`px-3 py-1.5 text-xs font-bold rounded-xl transition border ${btnCalmaClass}`}
+          >
+            {modoCalma ? 'Modo Calma Oscuro' : 'Modo Calma Claro'}
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-1.5 text-xs font-bold rounded-xl bg-rose-600 text-white hover:bg-rose-700 transition"
+            >
+              ✕ Cerrar
+            </button>
+          )}
+        </div>
       </div>
 
       {/* PESTAÑAS */}
@@ -600,7 +640,7 @@ export default function SalaVirtualB2B() {
               <div className="relative rounded-2xl bg-slate-950 border-2 border-[#52796F] overflow-hidden min-h-[220px] sm:min-h-[280px] flex items-center justify-center shadow-md">
                 <div className="text-center p-4">
                   <div className="w-16 h-16 rounded-2xl bg-white p-2 border-2 border-emerald-400 mx-auto shadow-md overflow-hidden mb-2">
-                    <img src="/logo-asl.png.png" alt="ASL" className="w-full h-full object-contain" />
+                    <img src={appLogo || '/logo-asl.png.png'} alt="ASL" className="w-full h-full object-contain" />
                   </div>
                   <p className="text-sm font-black text-white">ASL Ideas SpA - Casa Matriz</p>
                   <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Anfitrión de la Sesión</p>
@@ -664,7 +704,7 @@ export default function SalaVirtualB2B() {
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 bg-[#52796F] text-white font-bold text-xs rounded-xl hover:bg-[#1B4D3E] transition"
+                    className="px-3 py-1.5 bg-[#52796F] text-[#white] font-bold text-xs rounded-xl hover:bg-[#1B4D3E] transition"
                   >
                     Enviar
                   </button>
